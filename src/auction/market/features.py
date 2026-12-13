@@ -143,6 +143,57 @@ def load_market_year(year: int, data_dir: Path = DATA) -> MarketYear:
     )
 
 
+POOL_FILE = "pool.csv"
+
+
+@dataclass(frozen=True)
+class TargetPool:
+    """A coming auction's inputs: the listed players and each team's state. No outcomes."""
+
+    year: int
+    players: tuple[PlayerRow, ...]
+    names: dict[str, str]  # player_id -> listed name, for the valuation link
+    teams: tuple[TeamRow, ...]
+
+
+def load_target_pool(year: int, data_dir: Path = DATA) -> TargetPool:
+    """Read ``data/<year>/pool.csv`` and ``teams.csv`` for an auction not yet held."""
+    directory = data_dir / str(year)
+    meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
+    if not meta.get("pre_auction"):
+        raise ValueError(f"data/{year} is a recorded auction, not a target pool")
+    rules = load_rules(year)
+    mega = meta.get("auction_type") == "mega"
+    capped_reliable = bool(meta.get("capped_reliable", False))
+    with open(directory / POOL_FILE, newline="", encoding="utf-8") as f:
+        rows = sorted(csv.DictReader(f), key=lambda r: int(r["seq"]))
+    with open(directory / "teams.csv", newline="", encoding="utf-8") as f:
+        team_rows = list(csv.DictReader(f))
+    players = tuple(
+        PlayerRow(
+            r["player_id"],
+            int(r["base_price_lakh"]),
+            r["role"],
+            r["origin"] == "overseas",
+            (r["capped"] == "capped") if capped_reliable else None,
+            mega,
+        )
+        for r in rows
+    )
+    teams = tuple(
+        TeamRow(
+            t["team"],
+            int(t["starting_purse"]),
+            rules.squad_max - int(t["retained_count"]),
+            rules.overseas_cap - int(t["retained_overseas"]),
+        )
+        for t in team_rows
+    )
+    return TargetPool(
+        year, players, {r["player_id"]: r["player_name"] for r in rows}, teams
+    )
+
+
 def capped_usable(years: list[MarketYear]) -> bool:
     """Capped status is a feature only when every year in play has a reliable value."""
     return all(y.capped_reliable for y in years)

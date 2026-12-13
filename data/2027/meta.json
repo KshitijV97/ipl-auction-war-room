@@ -1,0 +1,34 @@
+{
+  "year": 2027,
+  "auction_type": "mini",
+  "pre_auction": true,
+  "row_order_is_lot_order": true,
+  "pool_is_shortlist": true,
+  "shortlist_scope": "official_list",
+  "floor_available": false,
+  "capped_reliable": true,
+  "sources": [
+    "pool: iplt20.com /api/bff/auction/2027/to-be-auctioned (official); seq = serialNo, the published lot order (accelerated rounds and re-entries on the day are not known in advance)",
+    "pool cross-check: every row of the official auction list PDF (3 December 2026) agrees with the feed on serial number, name, nationality, reserve price and capped status (the list's 'Associate' rows, 2 players, take the feed's capped status)",
+    "teams starting_purse, retained_count, retained_overseas: iplt20.com /api/bff/auction/2027/teams (official purseRemaining, totalPlayers, overseas); published_final_purse is blank until the auction is held"
+  ],
+  "gaps": [
+    "Pre-auction snapshot: there are no outcomes, so this year is a prediction target, never a training or evaluation year.",
+    "Lot order is the published list order; accelerated rounds on the day will reorder unsold and late-nominated players.",
+    "The list can change before 16 December (withdrawals); rebuild and re-check from a fresh fetch if it does."
+  ],
+  "shortlist_source": {
+    "url": "https://www.iplt20.com/cms/files/jot2qw8s50z1/1C2rzkzPKzoAooxX6DUxJ2/98f575a1549feb25c4834476e1cfd4cb/TATA_IPL_2027_Auction_List_3rd_December.pdf",
+    "announcement": "https://www.iplt20.com/auction/2027/to-be-auctioned",
+    "retrieved": "2026-12-12",
+    "path": "raw/2027/iplt20_auction_list.pdf",
+    "sha256": "50dfb5ba5a9d73b70c4766ef6e6b6dd163274e352d7bb4a6013b2cdf36e37fb8",
+    "counts": {
+      "listed": 282
+    }
+  },
+  "raw_sha256": {
+    "raw/2027/iplt20_api_teams.json": "871ac6702711a0d6978ab4286e6f762b63226ba896c786c5c6a0881d54e21eb5",
+    "raw/2027/iplt20_api_to_be_auctioned.json": "461c7c6cd57a3bc48a7fcda1e9fda22e68ebc54f4a04d14745ccc547c9f0f13a"
+  }
+}

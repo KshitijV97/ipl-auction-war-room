@@ -40,6 +40,10 @@ jobs:
         run: bash scripts/wheel_smoke.sh
       - name: Dataset cross-checks
         run: uv run python scripts/check_2026_dataset.py
+      - name: 2027 pool rebuilds from the committed official files
+        run: |
+          uv run --with pdfplumber python scripts/build_2027_dataset.py
+          git diff --exit-code data/2027
       - name: Market dataset cross-checks
         run: uv run python scripts/check_market_datasets.py
       - name: Committed replay report is current

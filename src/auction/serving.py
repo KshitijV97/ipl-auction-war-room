@@ -25,7 +25,9 @@ RULES = ROOT / "rules"
 SCHEMA_VERSION = 1
 COMPONENTS = ("price", "buyer", "p_sold", "points", "fmv")
 MARKET = ("price", "buyer", "p_sold")
-TARGET_FILES = ("meta.json", "sales.csv", "teams.csv", "team_aliases.csv")
+# A target auction has not happened: its pool carries no outcomes (pool.csv,
+# not sales.csv). See auction.market.features.load_target_pool.
+TARGET_FILES = ("meta.json", "pool.csv", "teams.csv", "team_aliases.csv")
 VALUATION_INPUTS = (
     "valuation/auction_dates.json",
     "valuation/id_overrides.csv",
