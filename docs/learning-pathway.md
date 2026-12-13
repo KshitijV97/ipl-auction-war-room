@@ -1787,8 +1787,9 @@ The main data and reports:
 
 | Path | What it holds |
 |---|---|
-| `data/<year>/sales.csv` | The auction rows: player, base price, role, origin, status, price, buyer. |
-| `data/<year>/teams.csv` | Starting purse, retained count, retained overseas, published final purse. |
+| `data/<year>/sales.csv` | A recorded auction's rows: player, base price, role, origin, status, price, buyer. |
+| `data/<year>/pool.csv` | An auction not yet held (2027): the official list in lot order, with set, base price, role, origin and capped status, and no outcome columns. |
+| `data/<year>/teams.csv` | Starting purse, retained count, retained overseas, published final purse (blank before the auction). |
 | `data/valuation/player_matches.csv.gz` | One row per player per match, with the counting stats. |
 | `data/valuation/verdict.json` | The committed valuation verdict and the served FMV curve. |
 | `data/backtest/2026.json` | The one-shot 2026 record. |

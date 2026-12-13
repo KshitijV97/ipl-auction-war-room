@@ -38,14 +38,22 @@ def test_2027_recipe_includes_2026_deliberately(manifest):
     assert manifest.components["p_sold"].population == "shortlist"
 
 
-def test_dry_run_reports_every_components_years_and_fails_on_missing_inputs(manifest):
+def test_dry_run_reports_every_components_years_and_passes_with_the_2027_pool(manifest):
     text, code = serving.dry_run(2027)
     for name in COMPONENTS:
         years = ", ".join(map(str, manifest.years(name)))
         assert f"| {name} | {years} |" in text
     assert "Recipe check: ok" in text
-    assert "data/2027/sales.csv is missing" in text
-    assert code == 1  # no 2027 pool on disk: refuse rather than fall back
+    assert "Target inputs: present" in text
+    assert code == 0
+
+
+def test_a_target_without_its_pool_is_refused(manifest, tmp_path):
+    (tmp_path / "2027").mkdir()
+    (tmp_path / "2027" / "sales.csv").write_text("seq\n")  # outcomes, not a pool
+    missing = serving.target_input_problems(manifest, tmp_path)
+    assert "data/2027/pool.csv is missing" in missing
+    assert "data/2027/teams.csv is missing" in missing
 
 
 def test_a_missing_manifest_fails_clearly():
@@ -157,3 +165,17 @@ def test_value_pool_trains_on_the_manifest_seasons(manifest, monkeypatch, record
 def test_value_pool_refuses_a_manifest_for_another_auction(manifest):
     with pytest.raises(ValueError, match="manifest is for 2027, not 2026"):
         valuation_predict.value_pool(2026, [], rows=[], manifest=manifest)
+
+
+def test_the_2027_pool_serves_end_to_end(manifest, recorded):
+    from auction.market.features import load_target_pool
+
+    pool = load_target_pool(2027)
+    out = market_predict.predict(
+        list(pool.players), [True] * len(pool.players), pool.teams, manifest=manifest
+    )
+    assert len(out) == len(pool.players) == 282
+    for p in out:
+        assert p.p_sold_scope == "shortlist" and 0 < p.p_sold < 1
+        assert set(p.buyer) == {t.team for t in pool.teams}
+        assert sum(p.buyer.values()) == pytest.approx(1.0)
