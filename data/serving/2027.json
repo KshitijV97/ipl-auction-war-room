@@ -76,8 +76,8 @@
     }
   },
   "fmv_curve": {
-    "a": -4.538054,
-    "b": 0.802942,
+    "a": -4.467908,
+    "b": 0.772455,
     "form": "power_liquidity"
   },
   "inputs": {
@@ -102,11 +102,11 @@
     "data/2026/team_aliases.csv": "56046223697b0c0850f3bfd5ad07b2b905ed78b1c18019c199cba88f6cacfa37",
     "data/2026/teams.csv": "5784bcc31256f43fa2cabdbafe455e4bf156c22069a04ff4ba648adc1ad25f11",
     "data/valuation/auction_dates.json": "d81850a3829f9bc4acb27148184c1fc75518c4652820909b1ac8d3f69a240752",
-    "data/valuation/id_overrides.csv": "606ae8deb942cccad2a2d8a209d9012be7d8d49352b4615791c90171856d43c2",
+    "data/valuation/id_overrides.csv": "c5feb01b4a78b78e1ac3f047a451e2137b2892f504eb5ca75e2d6a0e9e0f44a0",
     "data/valuation/names.csv": "9957941c65d2572ca94d11461f4cb359f3a41fbb4fc4f663ac500263cc4a6bf6",
     "data/valuation/people.csv": "098f9c7eb957157fde079c2887d7373e2539e4aa03d8f053a7b964886a3f9cd1",
     "data/valuation/player_matches.csv.gz": "b5c9626391b192a2187dd4360448db8b2aaeda36e3f62ec94c48b4e6cb3c5aa9",
-    "data/valuation/verdict.json": "652373eb21b73f5f9b49326b20a9fbefffc312dcec8a5d8669a9775febe96a13",
+    "data/valuation/verdict.json": "ee9bfb89698dfe17d80f413979363a76540a716050ffe6f0bb67a151cab74d3e",
     "rules/2023.json": "5d41dc75e1746ccaba468e30ef0706ed44824d2b0002126daeab4abb8d684fde",
     "rules/2024.json": "5026f2dd0af01739873aa237ec75bee564b228b3fa3499c69b3b8973bc45505d",
     "rules/2025.json": "9fb935d72e005f3c4aa483c2c5d4eb57c6da43589b18648acfdeb387ca0d9bfc",
