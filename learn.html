@@ -12,7 +12,7 @@
   <meta name="author" content="Kshitij Vengurlekar">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://kshitijv97.github.io/ipl-auction-war-room/learn.html">
-  <meta name="theme-color" content="#1e3a2b">
+  <meta name="theme-color" content="#1f1b5e">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
@@ -313,7 +313,8 @@ against 1.115, 1.354 against 1.396)</td>
 <td>Bid ceilings (M5)</td>
 <td>Not built</td>
 <td>No fold verdict. A retrospective 2026 replay keeps every squad
-legal; the ceilings beat a band-median strategy for 3 of 10 teams</td>
+legal; the ceilings beat a band-median strategy for 5 of 10 teams (not
+used to choose the cap: 2026 has been seen)</td>
 <td>Served as an untested walk-away guide: the 2027 sheet</td>
 </tr>
 </tbody>
@@ -3578,19 +3579,21 @@ class="math inline">\(p\)</span> rises, so a binary search over the
 ladder finds it.</p>
 <p>Two more limits cap it. Unspent purse buys nothing after the auction,
 so a team with money to spare would otherwise justify paying its whole
-purse; the <strong>market cap</strong> keeps the ceiling at the going
-rate: the larger of the price band’s median (what players at his base
-price usually fetch) and the FMV median (the fair value of his predicted
-points). An earlier version used the 90th percentiles, but the FMV’s
-90th percentile ran about three times its median, because the
-season-points range starts at zero, and it gave an uncapped ₹30 L batter
-an ₹11.40 Cr ceiling. The <strong>legal limit</strong> is the highest
-bid the rules engine allows. The ceiling is the lowest of the three, and
-the sheet says which one set it.</p>
+purse; the <strong>market cap</strong> keeps the ceiling within what the
+market has paid: the larger of the price band’s 90th percentile (the top
+of what players at his base price have sold for) and the FMV median (the
+fair value of his predicted points). The band is a distribution of real
+sale prices; the FMV interval is not, and its 90th percentile runs about
+three times its median, because the season-points range starts at zero.
+An earlier version used it and gave an uncapped ₹30 L batter an ₹11.40
+Cr ceiling, so only the FMV median counts. The <strong>legal
+limit</strong> is the highest bid the rules engine allows. The ceiling
+is the lowest of the three, and the sheet says which one set it.</p>
 <p>Players with no usable history have only a role-prior value, so they
 are left out of every plan and get a <strong>band-only</strong> ceiling:
-the band’s median, which is usually the base price, or the legal limit
-if lower.</p>
+the band’s 90th percentile, or the legal limit if lower. It says how far
+the market has gone for players at that base price, not what he is
+worth.</p>
 <p>The first 2027 run exposed a property of the method. Every team
 values players the same way, so the ten best plans overlap: across the
 league there are only 10 distinct first-choice players. Only one team
@@ -3612,15 +3615,14 @@ target.</p>
 <blockquote>
 <p><strong>How far to trust it.</strong> The ceilings have no
 independent test. A retrospective replay of 2026 kept every squad legal
-and beat a “pay up to the band median” strategy for only 3 of 10 teams
-with the median cap (5 of 10 with the 90th percentiles), and its league
-total fell below both that strategy and the teams’ real buys. 2026 had
-been seen, so neither figure is a test. The <a
-href="../reports/readiness-2027.md">readiness note</a> shows that the
-price band covers sale prices better than the FMV interval, which is why
-the cap uses medians, not the top of either range. Use the sheet as a
-guide to where a team should stop, with its own judgement on squad fit
-on top.</p>
+and beat a “pay up to the band median” strategy for 5 of 10 teams, with
+a league total above both that strategy and the teams’ real buys. 2026
+had been seen, so this is not a test, and it was not used to choose the
+cap. The <a href="../reports/readiness-2027.md">readiness note</a> shows
+that the price band covers sale prices better than the FMV interval,
+which is why the cap takes the top of the band but only the median of
+the FMV. Use the sheet as a guide to where a team should stop, with its
+own judgement on squad fit on top.</p>
 </blockquote>
 <p><em>Where this lives: <code>src/auction/ceiling/</code>
 (<code>ilp.py</code>, <code>sheet.py</code>, <code>replay.py</code>),

@@ -126,7 +126,7 @@
           <strong>Record one frozen test.</strong> An earlier pipeline was scored once on the 2026 auction, and its result is preserved. Later changes use earlier auction folds for evaluation. The current full pipeline has no independent 2026 test.
         </li>
         <li class="done">
-          <strong>Choose the bid ceiling.</strong> An integer program picks the best squad a team can still afford under every rule, and each player's ceiling is the highest price at which that plan still wants him, capped at his going rate and by the rules. Every team gets three tiers of targets, because the ten plans want many of the same players. <a href="ipl-2027-bid-ceilings.html">See the 2027 ceilings.</a>
+          <strong>Choose the bid ceiling.</strong> An integer program picks the best squad a team can still afford under every rule, and each player's ceiling is the highest price at which that plan still wants him, capped at the top of what the market has paid for players like him (or his fair value, if higher) and by the rules. Every team gets three tiers of targets, because the ten plans want many of the same players. <a href="ipl-2027-bid-ceilings.html">See the 2027 ceilings.</a>
         </li>
       </ol>
 
@@ -193,7 +193,7 @@
           <tr><td>Will the player sell?</td><td>Not scored: the model did not exist yet</td><td>The model beats the base-price sale rate in both auctions (0.468 against 0.487, 0.475 against 0.490)</td><td>Sale model, P(sold | shortlisted)</td></tr>
           <tr><td>Season points</td><td>Baseline 0.545 rank correlation (headline) against model 0.583</td><td>The model does not beat the baseline in every season</td><td>Baseline</td></tr>
           <tr><td>Fair value (FMV)</td><td>Flat-rate baseline only</td><td>The liquidity-scaled power curve beats the flat rate in both auctions (1.083 against 1.115, 1.354 against 1.396)</td><td>Liquidity-scaled power curve, added after the test</td></tr>
-          <tr><td>Bid ceilings</td><td>Not built</td><td>No verdict. A look back at 2026 keeps every squad legal and beats paying up to the band median for 3 of 10 teams</td><td><a href="ipl-2027-bid-ceilings.html">The 2027 sheet</a>, as an untested walk-away guide</td></tr>
+          <tr><td>Bid ceilings</td><td>Not built</td><td>No verdict. A look back at 2026 keeps every squad legal and beats paying up to the band median for 5 of 10 teams (not used to choose the cap: 2026 has been seen)</td><td><a href="ipl-2027-bid-ceilings.html">The 2027 sheet</a>, as an untested walk-away guide</td></tr>
         </tbody>
       </table>
       </div>
