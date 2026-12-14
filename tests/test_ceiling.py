@@ -144,6 +144,18 @@ def test_expected_cost_weights_the_band_median_by_p_sold():
     assert unsure.expected_cost == pytest.approx(0.25 * 300 + 0.75 * 100)
 
 
+def test_fmv_prices_the_points_of_a_calibrated_row_only():
+    # The served band knows only base price: alone, it prices a 350-point player
+    # at his base, the plan fills every slot with cheap stars and the purse never
+    # binds (M5: a 25 Cr ceiling for a 75 L player). The FMV median prices points.
+    star = row("s", 350, 75, q50=80, fmv=480)
+    assert star.market_price == 480 and star.expected_cost == 480
+    assert row("c", 50, 75, q50=80, fmv=60).market_price == 80  # band median higher
+    # An uncalibrated row's FMV is a role prior and never prices it (P1-5).
+    prior = row("p", 350, 75, q50=80, fmv=480, calibrated=False)
+    assert prior.market_price == 80
+
+
 @pytest.mark.parametrize(
     ("cricsheet_id", "no_history", "status"),
     [("x", False, LINKED), ("x", True, THIN_HISTORY), (None, True, NO_RECORD)],
