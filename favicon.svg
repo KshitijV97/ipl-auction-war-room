@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Auction War Room">
-  <rect width="64" height="64" rx="14" fill="#1e3a2b"/>
-  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#cdb37a" stroke-width="2" opacity=".55"/>
-  <rect x="29" y="34" width="6" height="22" rx="3" fill="#cdb37a"/>
-  <circle cx="32" cy="25" r="15" fill="#9e2b25"/>
-  <path d="M22.5 15.5c4.5 5 4.5 14 0 19M41.5 15.5c-4.5 5-4.5 14 0 19" fill="none" stroke="#eceee6" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.2 2.4"/>
+  <rect width="64" height="64" rx="14" fill="#1f1b5e"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#f5b82e" stroke-width="2" opacity=".55"/>
+  <rect x="29" y="34" width="6" height="22" rx="3" fill="#f5b82e"/>
+  <circle cx="32" cy="25" r="15" fill="#b0246a"/>
+  <path d="M22.5 15.5c4.5 5 4.5 14 0 19M41.5 15.5c-4.5 5-4.5 14 0 19" fill="none" stroke="#f1f0f8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.2 2.4"/>
 </svg>

@@ -1,18 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap");
 
 :root {
-  --board: #1e3a2b;
-  --board-deep: #142a1f;
-  --chalk: #eceee6;
-  --page: #f3f5f0;
-  --ink: #1a2420;
-  --muted: #4b5a52;
-  --willow: #cdb37a;
-  --leather: #9e2b25;
-  --rule: #c9d1c8;
+  --board: #1f1b5e;
+  --board-deep: #13103d;
+  --chalk: #f1f0f8;
+  --page: #f4f3fa;
+  --ink: #1a1830;
+  --muted: #52506b;
+  --willow: #f5b82e;
+  --leather: #b0246a;
+  --rule: #cfcde3;
   --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --body: "Source Serif 4", Georgia, serif;
   --measure: 66ch;
+  --board-grad: linear-gradient(120deg, #1c2a86 0%, #2a1f72 55%, #4b1d7c 100%);
 }
 
 *,
@@ -78,7 +79,7 @@ a:hover { color: var(--leather); }
 
 /* Scoreboard hero */
 .board {
-  background: var(--board);
+  background: var(--board) var(--board-grad);
   color: var(--chalk);
   border-bottom: 6px solid var(--board-deep);
 }
@@ -99,7 +100,7 @@ a:hover { color: var(--leather); }
   max-width: 54ch;
   font-size: 1.2rem;
   margin: 0 0 2rem;
-  color: #d5dbd2;
+  color: #dcdaf0;
 }
 .board-controls {
   display: flex;
@@ -113,7 +114,7 @@ a:hover { color: var(--leather); }
   font-size: 1.05rem;
   background: transparent;
   color: var(--chalk);
-  border: 2px solid #4f6b5b;
+  border: 2px solid #5a54a0;
   padding: .35rem .9rem;
   cursor: pointer;
 }
@@ -122,7 +123,7 @@ a:hover { color: var(--leather); }
   color: var(--board-deep);
   border-color: var(--chalk);
 }
-.board-caption { font-size: .95rem; color: #b9c4bc; margin: 0 0 1rem; }
+.board-caption { font-size: .95rem; color: #c3c1dc; margin: 0 0 1rem; }
 
 .slots {
   list-style: none;
@@ -135,7 +136,7 @@ a:hover { color: var(--leather); }
   border: 4px solid var(--board-deep);
 }
 .slot {
-  background: #24453a;
+  background: #29256e;
   padding: .75rem .8rem .7rem;
   display: grid;
   grid-template-rows: auto auto auto;
@@ -155,7 +156,7 @@ a:hover { color: var(--leather); }
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
-.slot .detail { font-size: .85rem; color: #b9c4bc; }
+.slot .detail { font-size: .85rem; color: #c3c1dc; }
 .slot.flip { animation: flip .45s ease-out both; }
 @keyframes flip {
   from { transform: rotateX(80deg); opacity: .2; }
@@ -302,17 +303,17 @@ main { padding: 0 1.5rem; }
   --baseline: #c8641a;
   --good: #1d6b3c;
   --bat: #1b5f9e;
-  --bowl: #9e2b25;
+  --bowl: #b0246a;
   --allr: #7a5d0e;
 }
 
-.hero { background: var(--board); color: var(--chalk); }
+.hero { background: var(--board) var(--board-grad); color: var(--chalk); }
 .hero-inner { max-width: 72rem; margin: 0 auto; padding: 1.75rem 1.5rem 1.5rem; }
 .hero h1 { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1; margin: 0 0 .5rem; max-width: 24ch; }
-.hero p { margin: 0; color: #d5dbd2; max-width: 56ch; }
+.hero p { margin: 0; color: #dcdaf0; max-width: 56ch; }
 
 /* Sticky controls */
-.controls { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(20, 42, 31, .08); }
+.controls { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(19, 16, 61, .08); }
 .controls-inner { max-width: 72rem; margin: 0 auto; padding: .6rem 1.5rem .65rem; display: grid; gap: .5rem; }
 .controls-row { display: flex; gap: .75rem 1.25rem; align-items: center; flex-wrap: wrap; }
 .tabs { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
@@ -351,7 +352,7 @@ main { padding: 0 1.5rem; }
 .bandnote p { background: #fff; border-left: 5px solid var(--model); padding: .7rem 1rem; margin: .4rem 0 0; font-size: .95rem; line-height: 1.5; color: var(--muted); }
 
 /* Avatars */
-.avatar { display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; overflow: hidden; background: var(--tc, #4b5a52); color: var(--tf, #fff); border: 2px solid var(--tc, #4b5a52); }
+.avatar { display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; overflow: hidden; background: var(--tc, #52506b); color: var(--tf, #fff); border: 2px solid var(--tc, #52506b); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; background: #fff; }
 .avatar-initials { font-family: var(--display); font-weight: 800; letter-spacing: .02em; line-height: 1; }
 .avatar--sm { width: 2.5rem; height: 2.5rem; }
@@ -408,7 +409,7 @@ main { padding: 0 1.5rem; }
 .team-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .team-head h3 { margin: 0; font-size: 1.9rem; color: var(--ink); }
 .team-total { font-family: var(--display); font-weight: 900; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.spend { background: #e5eae4; height: .4rem; margin: .35rem 0 .5rem; }
+.spend { background: #e6e5f2; height: .4rem; margin: .35rem 0 .5rem; }
 .spend span { display: block; height: 100%; background: var(--tc); }
 .team-sub { color: var(--muted); font-size: .85rem; margin: 0 0 .7rem; line-height: 1.4; }
 .faces { display: flex; margin: 0 0 .6rem; }
@@ -447,7 +448,7 @@ details.more > summary { cursor: pointer; color: var(--board); font-size: .95rem
 .dotplot .axis-note, .dotplot .key text { fill: var(--muted); font-size: 12px; }
 .dotplot .row-label { font-family: var(--display); font-weight: 800; font-size: 17px; }
 .dotplot .grid { stroke: var(--rule); stroke-width: 1; }
-.dotplot .link { stroke: #8a968e; stroke-width: 2; }
+.dotplot .link { stroke: #8f8cab; stroke-width: 2; }
 .dotplot .mark-model { fill: var(--model); stroke: #fff; stroke-width: 1.5; }
 .dotplot .mark-baseline { fill: var(--baseline); stroke: #fff; stroke-width: 1.5; }
 .dotplot .val { font-variant-numeric: tabular-nums; }
@@ -490,7 +491,7 @@ body.results main { padding: 0 1.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pcard, .team { transition: box-shadow .15s; }
-  .pcard:hover, .team:hover { box-shadow: 0 4px 14px rgba(20, 42, 31, .12); }
+  .pcard:hover, .team:hover { box-shadow: 0 4px 14px rgba(19, 16, 61, .12); }
 }
 
 /* Textbook page: How this was built */
@@ -518,7 +519,7 @@ body.results main { padding: 0 1.5rem; }
   margin: 1.25rem 0;
   padding: .85rem 1rem;
   border-left: 4px solid var(--willow);
-  background: #fbfaf5;
+  background: #fbfbfe;
 }
 .textbook blockquote p { margin: 0 0 .5rem; }
 .textbook blockquote p:last-child { margin-bottom: 0; }
@@ -535,10 +536,10 @@ body.results main { padding: 0 1.5rem; }
   vertical-align: top;
   overflow-wrap: anywhere;
 }
-.textbook th { font-weight: 600; background: #eef1ea; }
+.textbook th { font-weight: 600; background: #ecebf6; }
 .textbook code {
   font-size: .86em;
-  background: #e9ede5;
+  background: #e8e7f3;
   padding: .05rem .25rem;
   overflow-wrap: anywhere;
 }
@@ -584,7 +585,7 @@ body.results main { padding: 0 1.5rem; }
 .glance .source { font-size: .85rem; color: var(--muted); }
 
 /* View switch: 2027 auction vs 2023–2026 results. Same markup and height on both pages, so switching never shifts the layout. */
-.viewswitch { background: var(--board-deep); border-top: 1px solid #2c4a3b; }
+.viewswitch { background: var(--board-deep); border-top: 1px solid #2e2a78; }
 .viewswitch-inner { max-width: 72rem; margin: 0 auto; padding: .6rem 1.5rem .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .viewswitch a {
   display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem;
@@ -592,8 +593,8 @@ body.results main { padding: 0 1.5rem; }
   color: var(--willow); text-decoration: none; line-height: 1.15;
 }
 .viewswitch a b { font-family: var(--display); font-weight: 800; font-size: 1.2rem; letter-spacing: .01em; }
-.viewswitch a span { font-size: .82rem; color: #b9c4bc; }
-.viewswitch a:hover { background: rgba(205, 179, 122, .12); color: var(--willow); }
+.viewswitch a span { font-size: .82rem; color: #c3c1dc; }
+.viewswitch a:hover { background: rgba(245, 184, 46, .14); color: var(--willow); }
 .viewswitch a[aria-current="page"] { background: var(--willow); color: var(--board-deep); }
 .viewswitch a[aria-current="page"] span { color: var(--board-deep); }
 
@@ -618,3 +619,6 @@ body.results main { padding: 0 1.5rem; }
   .slot .purse { font-variant-numeric: tabular-nums; }
   .results-teaser a, .board .cta { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }
+
+/* The scoreboard's team label shares the .team class with the results page's team cards; keep it a plain label. */
+.slot .team { background: none; border: 0; padding: 0; min-width: 0; box-shadow: none; }

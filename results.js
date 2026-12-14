@@ -91,7 +91,7 @@ function initials(name) {
 }
 
 function avatar(p, size) {
-  const [bg, fg] = TEAMS[p.team] || ["#4b5a52", "#fff"];
+  const [bg, fg] = TEAMS[p.team] || ["#52506b", "#fff"];
   const wrap = el("span", { class: `avatar avatar--${size}`, "aria-hidden": "true" });
   wrap.style.setProperty("--tc", bg);
   wrap.style.setProperty("--tf", fg);
@@ -150,7 +150,7 @@ function statusPill(p) {
 /* ---------- Player card (player views) ---------- */
 
 function playerCard(p, showYear) {
-  const [bg, fg] = TEAMS[p.team] || ["#4b5a52", "#fff"];
+  const [bg, fg] = TEAMS[p.team] || ["#52506b", "#fff"];
   const card = el("li", { class: "pcard" });
   card.style.setProperty("--tc", bg);
   card.style.setProperty("--tf", fg);
@@ -199,7 +199,7 @@ function renderTeams(root, list, year) {
   const maxTotal = rows[0].total;
   const grid = el("div", { class: "teamgrid" });
   rows.forEach(({ code, ps, total }) => {
-    const [bg, fg] = TEAMS[code] || ["#4b5a52", "#fff"];
+    const [bg, fg] = TEAMS[code] || ["#52506b", "#fff"];
     const card = el("section", { class: "team" });
     card.style.setProperty("--tc", bg);
     card.style.setProperty("--tf", fg);
