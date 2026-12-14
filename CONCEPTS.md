@@ -22,6 +22,13 @@ A name Cricsheet's names register records for a person besides their scorecard
 name, often the full name (`Cameron Green` for `C Green`). Used to link pool
 players whose scorecard initials are shared by another active player.
 
+### Carried link
+
+A Cricsheet id kept from an earlier auction for the same auction-feed player
+when no name rule links that player this time. It applies last: a current name
+match or a hand-checked override always wins, and a player deliberately left
+unlinked stays unlinked.
+
 ### Season points
 
 The fantasy points a player scores across one IPL season. Used both as the realised outcome of a past season and as the prediction for a future one.
