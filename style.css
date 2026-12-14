@@ -557,6 +557,9 @@ body.results main { padding: 0 1.5rem; }
   color: var(--board);
 }
 .textbook mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+.textbook pre { max-width: 100%; overflow-x: auto; }
+.textbook pre code { overflow-wrap: normal; }
+.textbook mjx-container:not([display="true"]) { display: inline-block !important; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
 @media (max-width: 40rem) {
   .textbook table { display: block; overflow-x: auto; }
 }
@@ -579,3 +582,39 @@ body.results main { padding: 0 1.5rem; }
 .faq dt { font-weight: 600; margin-top: 1rem; }
 .faq dd { margin: .25rem 0 0; }
 .glance .source { font-size: .85rem; color: var(--muted); }
+
+/* View switch: 2027 auction vs 2023–2026 results. Same markup and height on both pages, so switching never shifts the layout. */
+.viewswitch { background: var(--board-deep); border-top: 1px solid #2c4a3b; }
+.viewswitch-inner { max-width: 72rem; margin: 0 auto; padding: .6rem 1.5rem .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.viewswitch a {
+  display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem;
+  padding: .4rem .9rem; border: 2px solid var(--willow); border-radius: 10px;
+  color: var(--willow); text-decoration: none; line-height: 1.15;
+}
+.viewswitch a b { font-family: var(--display); font-weight: 800; font-size: 1.2rem; letter-spacing: .01em; }
+.viewswitch a span { font-size: .82rem; color: #b9c4bc; }
+.viewswitch a:hover { background: rgba(205, 179, 122, .12); color: var(--willow); }
+.viewswitch a[aria-current="page"] { background: var(--willow); color: var(--board-deep); }
+.viewswitch a[aria-current="page"] span { color: var(--board-deep); }
+
+/* Phone polish (375–430px): one-line scrolling nav, thumb-sized controls. */
+@media (max-width: 40rem) {
+  .masthead-inner { padding: .6rem 1rem 0; gap: .25rem; }
+  .masthead nav { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .masthead nav::-webkit-scrollbar { display: none; }
+  .masthead nav a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0 1.1rem 0 0; white-space: nowrap; }
+  .viewswitch-inner { padding: .5rem 1rem .6rem; }
+  .viewswitch a { padding: .35rem .65rem; }
+  .viewswitch a b { font-size: 1.05rem; }
+  .viewswitch a span { font-size: .75rem; }
+  .board-inner { padding-top: 1.75rem; padding-left: 1rem; padding-right: 1rem; }
+  .hero-inner { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .hero p { font-size: 1rem; }
+  .tabs--years button, .tabs button { min-height: 2.75rem; }
+  .board-controls button { min-height: 2.75rem; }
+  .sort select { min-height: 2.75rem; }
+  .jump { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .bandnote summary, details.more > summary, .credits summary { min-height: 2.75rem; padding-top: .55rem; padding-bottom: .55rem; }
+  .slot .purse { font-variant-numeric: tabular-nums; }
+  .results-teaser a, .board .cta { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}

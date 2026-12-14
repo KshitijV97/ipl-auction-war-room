@@ -17,17 +17,19 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IPL Auction War Room">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:title" content="IPL auction results: who bought whom, and for how much">
-  <meta property="og:description" content="Every player sold at the IPL 2023, 2024, 2025 and 2026 auctions, by team and role, with prices against base-price bands. Plus the IPL 2027 Mini Auction purses and open slots.">
+  <meta property="og:title" content="IPL Auction War Room — 2027 Team Purses &amp; 2023–2026 Price Model">
+  <meta property="og:description" content="Interactive explorer for 2027 IPL auction purses, open slots, and 2023–2026 overpays vs. base-price bands.">
   <meta property="og:url" content="https://kshitijv97.github.io/ipl-auction-war-room/">
-  <meta property="og:image" content="https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png">
+  <meta property="og:image" content="https://kshitijv97.github.io/ipl-auction-war-room/og-preview.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="IPL Auction War Room: IPL 2027 Mini Auction, by the numbers. 16 December 2026, ₹130 Cr purse, 10 teams.">
+  <meta property="og:image:alt" content="IPL Auction War Room: 2027 team purses and open slots, and 2023–2026 prices against the baseline model.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="IPL auction results: who bought whom, and for how much">
-  <meta name="twitter:description" content="Every player sold at the IPL 2023, 2024, 2025 and 2026 auctions, by team and role, with prices against base-price bands. Plus the IPL 2027 Mini Auction purses and open slots.">
-  <meta name="twitter:image" content="https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png">
+  <meta name="twitter:title" content="IPL Auction War Room — 2027 Team Purses &amp; 2023–2026 Price Model">
+  <meta name="twitter:description" content="Interactive explorer for 2027 IPL auction purses, open slots, and 2023–2026 overpays vs. base-price bands.">
+  <meta name="twitter:image" content="https://kshitijv97.github.io/ipl-auction-war-room/og-preview.png">
+  <meta name="twitter:image:alt" content="IPL Auction War Room: 2027 team purses and open slots, and 2023–2026 prices against the baseline model.">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -53,9 +55,9 @@
       "isPartOf": {
         "@id": "https://kshitijv97.github.io/ipl-auction-war-room/#website"
       },
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-14",
       "inLanguage": "en-IN",
-      "primaryImageOfPage": "https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png"
+      "primaryImageOfPage": "https://kshitijv97.github.io/ipl-auction-war-room/og-preview.png"
     },
     {
       "@type": "Dataset",
@@ -79,7 +81,9 @@
   ]
 }
   </script>
+  <script>if (new URLSearchParams(location.search).get("view") === "2027") location.replace("ipl-2027-auction.html" + location.hash);</script>
   <link rel="stylesheet" href="style.css">
+  <link rel="prefetch" href="ipl-2027-auction.html">
 </head>
 <body class="results">
   <a class="skip" href="#content">Skip to content</a>
@@ -95,6 +99,13 @@
       </nav>
     </div>
   </header>
+
+  <nav class="viewswitch" aria-label="Choose a view">
+    <div class="viewswitch-inner">
+      <a href="ipl-2027-auction.html"><b>2027 auction</b><span>Purses &amp; open slots</span></a>
+      <a href="./" aria-current="page"><b>2023–2026 results</b><span>Prices vs. baseline model</span></a>
+    </div>
+  </nav>
 
   <section class="hero" aria-labelledby="results-title">
     <div class="hero-inner">

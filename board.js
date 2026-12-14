@@ -55,5 +55,12 @@ function render(key, animate) {
   buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.board === key)));
 }
 
-buttons.forEach((b) => b.addEventListener("click", () => render(b.dataset.board, true)));
-render("2027", true);
+// ?board=2026 opens the after-auction scoreboard; picking a board keeps the link shareable.
+function pick(key) {
+  render(key, true);
+  history.replaceState(null, "", (key === "2027" ? location.pathname : `?board=${key}`) + location.hash);
+}
+
+buttons.forEach((b) => b.addEventListener("click", () => pick(b.dataset.board)));
+const asked = new URLSearchParams(location.search).get("board");
+render(BOARDS[asked] ? asked : "2027", true);

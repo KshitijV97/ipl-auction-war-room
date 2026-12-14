@@ -34,6 +34,7 @@ const TEAMS = {
 
 const VIEWS = {
   teams: { label: "Teams" },
+  all: { label: "All players", blurb: "All players", test: () => true },
   batters: { label: "Batters", blurb: "Batters and wicketkeepers", test: (p) => p.role === "Batter" || p.role === "Wicketkeeper" },
   bowlers: { label: "Bowlers", blurb: "Bowlers", test: (p) => p.role === "Bowler" },
   allrounders: { label: "All-rounders", blurb: "All-rounders", test: (p) => p.role === "All-Rounder" },
@@ -47,6 +48,35 @@ const SORTS = {
   miss: (a, b) => b.price - b.band[2] - (a.price - a.band[2]) || b.price - a.price,
   name: (a, b) => a.name.localeCompare(b.name),
 };
+
+/* ---------- Shareable URLs: ?view=batters&year=all&sort=above-baseline ---------- */
+
+// URL names for the sort keys, so links read well in a thread.
+const SORT_SLUGS = { price: "price", premium: "jump-over-base", miss: "above-baseline", name: "name" };
+const SLUG_SORTS = Object.fromEntries(Object.entries(SORT_SLUGS).map(([k, v]) => [v, k]));
+
+function readURL() {
+  const q = new URLSearchParams(location.search);
+  const view = q.get("view"), year = q.get("year");
+  const sort = SLUG_SORTS[q.get("sort")] || (SORTS[q.get("sort")] ? q.get("sort") : null);
+  if (VIEWS[view]) state.view = view;
+  if (sort) {
+    state.sort = sort;
+    // A sort only applies to player lists, so a bare ?sort= opens every player.
+    if (!VIEWS[view] || view === "teams") state.view = "all";
+  }
+  if (YEARS.includes(year) || year === "all") state.year = year;
+  document.querySelector("[data-sort]").value = state.sort;
+}
+
+function writeURL() {
+  const q = new URLSearchParams();
+  if (state.view !== "teams") q.set("view", state.view);
+  if (state.year !== "2026") q.set("year", state.year);
+  if (state.view !== "teams" && state.sort !== "price") q.set("sort", SORT_SLUGS[state.sort]);
+  const search = q.toString();
+  history.replaceState(null, "", (search ? `?${search}` : location.pathname) + location.hash);
+}
 
 function players(year) {
   const years = year === "all" ? YEARS : [year];
@@ -303,6 +333,7 @@ function update() {
     (y) => { state.year = y; update(); });
   document.querySelector("[data-sort-wrap]").hidden = state.view === "teams";
   renderView();
+  writeURL();
 }
 
 /* ---------- Model results ---------- */
@@ -444,6 +475,7 @@ document.querySelector("[data-sort]").addEventListener("change", (e) => {
   state.sort = e.target.value;
   state.shown = PAGE;
   renderView();
+  writeURL();
 });
 
 const photosReady = fetch("photos.json")
@@ -455,6 +487,7 @@ Promise.all([fetch("results.json").then((r) => r.json()), photosReady])
     DATA = d;
     PHOTOS = ph.photos || {};
     document.querySelector("[data-meta]").textContent = `Generated ${d.generated} from commit ${d.commit}.`;
+    readURL();
     update();
     renderVerdicts(document.querySelector("[data-verdicts]"), d.market_verdicts);
     renderMarket(document.querySelector("[data-market]"), d.market_models);
