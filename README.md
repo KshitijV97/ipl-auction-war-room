@@ -37,7 +37,7 @@ Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>
 | Stage 1 player valuation | Built | The model does not beat the baseline in every held-out season, so the interface serves the baseline. |
 | Market model | Built | Buyer and P(sold \| shortlisted) are narrowly usable (pools reconciled player by player with the official lists); the 2026 record predates the P(sold) model. Price is no better than a base-price lookup. |
 | One-shot 2026 backtest | Recorded | See [`reports/backtest-2026.md`](reports/backtest-2026.md). |
-| Bid-ceiling allocation engine | Not built | Next: an integer program, then simulation. |
+| Bid-ceiling allocation engine | Built (integer program) | A ceiling for every player and team, with history labels. A retrospective 2026 replay keeps every squad legal. Monte Carlo not built. |
 
 ## What has been tested
 
@@ -50,7 +50,7 @@ The one-shot 2026 test scored the pipeline frozen at `m4-freeze`. Several compon
 | P(sold \| shortlisted) | Not scored: the model did not exist yet | The model beats the band sale rate in both folds (0.468 against 0.487, 0.475 against 0.490) | Sale model |
 | Season points | Baseline 0.545 Spearman (headline) against model 0.583 | The model does not beat the baseline in every season | Baseline |
 | FMV | Flat-rate baseline only | The power-liquidity curve beats the flat rate in both folds (1.083 against 1.115, 1.354 against 1.396) | Power-liquidity curve, added after the test |
-| Bid ceilings (M5) | Not built | Not built | Not built; no test |
+| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 5 of 10 teams | Not served yet: the 2027 sheet is M6 |
 
 ## Documentation index
 
@@ -111,6 +111,7 @@ Also useful:
 | [Valuation baseline](reports/valuation-baseline.md) | Per-season scores, FMV rate and the verdict |
 | [2026 backtest](reports/backtest-2026.md) | The single recorded test on 2026 |
 | [2026 retrospective](reports/2026-retrospective-current.md) | Current market-code diagnostic; separate from the frozen test |
+| [Ceiling replay check](reports/ceiling-replay-2026.md) | The M5 ceilings against naive strategies on 2026; retrospective |
 
 ### Learning pathway
 

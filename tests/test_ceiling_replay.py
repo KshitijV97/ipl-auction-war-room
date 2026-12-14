@@ -1,0 +1,79 @@
+"""The 2026 replay check's mechanics on synthetic lots (no 2026 data)."""
+
+from auction.ceiling.inputs import LINKED, NO_RECORD, CeilingInput
+from auction.ceiling.replay import Lot, ReplayCheck, actual_run, run_team
+from auction.ceiling.report import render
+from auction.market.features import PlayerRow, TeamRow
+from auction.rules import load_rules
+
+RULES = load_rules(2026)  # squad 18-25, b_min 30
+
+
+def row(pid, value, base, q50, fmv, calibrated=True, cid="auto"):
+    return CeilingInput(
+        PlayerRow(pid, base, "Batter", False, True, False),
+        pid.upper(),
+        value,
+        (value, value, value),
+        (fmv, fmv, fmv),
+        (float(base), float(q50), 10_000.0),
+        1.0,
+        LINKED if calibrated else NO_RECORD,
+        "exact" if calibrated else "none",
+        calibrated,
+        ("c" + pid) if cid == "auto" else cid,
+    )
+
+
+A = row("a", 100, 30, 30, 250)  # sells for 200: only worth it to the plan and FMV
+B = row("b", 50, 30, 30, 30)  # sells for 30
+LOTS = [Lot(A, 200, "X"), Lot(B, 30, "T")]
+REALISED = {"ca": 120, "cb": 10}
+
+
+def test_the_ceilings_strategy_buys_what_its_plan_prefers():
+    run = run_team("ceilings", TeamRow("T", 300, 8, 8), LOTS, RULES, REALISED)
+    assert [b.player_id for b in run.buys] == ["a", "b"]
+    assert run.points == 130 and run.spend == 230 and run.legal
+
+
+def test_naive_strategies_and_filler():
+    # 16 players: two must still be bought. The band median takes only B.
+    team = TeamRow("T", 300, 9, 8)
+    band = run_team("band_median", team, LOTS, RULES, REALISED)
+    assert [b.player_id for b in band.buys] == ["b"]
+    assert band.filler == 1 and band.squad_size == 18 and band.legal
+    assert band.purse_left == 300 - 30 - 30
+    fmv = run_team("fmv_median", team, LOTS, RULES, REALISED)
+    assert [b.player_id for b in fmv.buys] == ["a", "b"]
+
+
+def test_the_rules_stop_a_purchase():
+    # 200 for A would leave 100, less than the 7 x 30 reserve an 11-player squad needs.
+    run = run_team("fmv_median", TeamRow("T", 300, 15, 8), LOTS, RULES, REALISED)
+    assert [b.player_id for b in run.buys] == ["b"]
+
+
+def test_an_uncalibrated_or_unlinked_player():
+    prior = row("p", 900, 30, 30, 999, calibrated=False, cid=None)
+    lots = [Lot(prior, 30, "X")]
+    team = TeamRow("T", 300, 8, 8)
+    assert run_team("ceilings", team, lots, RULES, REALISED).buys == ()
+    fmv = run_team("fmv_median", team, lots, RULES, REALISED)
+    assert fmv.unlinked == 1 and fmv.points == 0
+
+
+def test_actual_run_and_report():
+    team = TeamRow("T", 300, 8, 8)
+    actual = actual_run(team, LOTS, RULES, REALISED)
+    assert [b.player_id for b in actual.buys] == ["b"] and actual.points == 10
+    runs = {
+        s: run_team(s, team, LOTS, RULES, REALISED)
+        for s in ("ceilings", "band_median", "fmv_median")
+    }
+    runs["actual"] = actual
+    text = render(ReplayCheck({"T": runs}, {"form": "linear", "a": 1, "b": 0}, 2))
+    assert "Legal squads: 4 of 4 runs." in text
+    assert "Ceilings beat band median for 1 of 1 teams" in text
+    assert "| T | 130 (2, ₹2.30 Cr) |" in text
+    assert "retrospective check" in text

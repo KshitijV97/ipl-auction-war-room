@@ -36,6 +36,7 @@ class Entry:
     role: str
     overseas: bool
     base_price: int | None
+    link_source: str = "none"  # Link.source: how cricsheet_id was found
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,9 @@ class ValueRow:
     fmv_lakh: tuple[float, float, float]
     no_history: bool
     source: str
+    link_source: str = (
+        "none"  # Link.source: override, exact, alias, initial, carried or none
+    )
 
 
 def train_years_for(year: int) -> tuple[int, ...]:
@@ -112,6 +116,7 @@ def value_entries(
             curve.interval(prediction.season_points, liquidity),
             prediction.no_history,
             source,
+            entry.link_source,
         )
         for entry, prediction in zip(entries, predictions)
     ]
@@ -126,6 +131,7 @@ def _entries(pool: list[PoolPlayer], links) -> list[Entry]:
             p.role,
             p.overseas,
             p.base_price,
+            link.source,
         )
         for link, p in zip(links.links, pool)
     ]

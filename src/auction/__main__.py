@@ -55,6 +55,12 @@ def main(argv=None) -> int:
         help="resolve a target auction's serving manifest and check it (needs the model extra)",
     )
     sd.add_argument("target", type=int)
+    cr = sub.add_parser(
+        "ceiling-replay",
+        help="replay 2026 with the M5 ceiling engine against naive strategies "
+        "(retrospective; needs the model extra)",
+    )
+    cr.add_argument("--out", type=Path, help="output path (default: stdout)")
     sp = sub.add_parser(
         "serving-pin",
         help="re-pin a serving manifest's input hashes after a deliberate data change",
@@ -87,6 +93,12 @@ def main(argv=None) -> int:
         print(report_path)
         print(record_path)
         return 0
+
+    if args.command == "ceiling-replay":
+        from .ceiling.replay import run as run_ceiling_replay
+        from .ceiling.report import render as render_ceiling
+
+        return _write(render_ceiling(run_ceiling_replay()), args.out)
 
     if args.command == "valuation-report":
         from .valuation.report import write
