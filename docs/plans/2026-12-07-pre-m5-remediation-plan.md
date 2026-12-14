@@ -68,6 +68,8 @@ The buyer model uses pre-auction purse and slots for every historical sale. Its 
 
 **Decision (12 Dec 2026): adopted, not yet done.** Recompute buyer probabilities from the live legal state after each purchase, with rules-engine eligibility and a uniform-weights stress test. The worked sequence is in [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md).
 
+**Status (14 Dec 2026): built; the stress run lands with M5.** `auction.market.live` recomputes buyer probabilities from the legal state after each purchase, with `purchase_check` eligibility and the label "pre-auction model, updated for legal state". The worked sequence passes as a test, and the market report scores the live prior on the verdict folds (1.982 and 1.940 against uniform's 1.997 and 1.994). M5 still has to run uniform weights alongside the model and report where ceilings differ. Details: [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md), Progress.
+
 ### 7. Preserve what the replay can and cannot establish
 
 The 2026 replay matches every published final purse, but its rows are not true lot order. Final totals are strong checks; reserve and squad-margin paths are estimates. Keep the inferred bid ladder marked as an assumption pending a stronger rule source.
