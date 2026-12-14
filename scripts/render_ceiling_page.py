@@ -27,10 +27,15 @@ BOUND = {
     "legal": "legal limit",
     "band_only": "band only",
 }
+TIER_LABELS = {
+    1: ", the best plan",
+    2: ", if every tier 1 target goes elsewhere",
+    3: ", if every tier 1 and tier 2 target goes elsewhere",
+}
 TITLE = "IPL 2027 Bid Ceilings: The Most Each Team Should Pay | IPL Auction War Room"
 DESCRIPTION = (
     "Bid ceilings for every team at the IPL 2027 Mini Auction (16 December 2026): "
-    "first and second choices from a squad-planning integer program, with the limit "
+    "three tiers of targets from a squad-planning integer program, with the limit "
     "that sets each one. An untested walk-away guide, not a price forecast."
 )
 
@@ -71,8 +76,8 @@ def render() -> str:
         teams = list(csv.DictReader(f))
     by_team = defaultdict(lambda: defaultdict(list))
     for r in rows:
-        if r["choice"]:
-            by_team[r["team"]][r["choice"]].append(r)
+        if r["tier"]:
+            by_team[r["team"]][int(r["tier"])].append(r)
     players = {r["player_id"]: r for r in rows}
     band_only = [r for r in players.values() if r["calibrated"] == "0"]
     sections = []
@@ -80,8 +85,6 @@ def render() -> str:
         name = t["team"]
         open_slots = rules.squad_max - int(t["retained_count"])
         open_os = rules.overseas_cap - int(t["retained_overseas"])
-        first = by_team[name]["first"]
-        second = by_team[name]["second"]
         parts = [
             f'      <h3 id="{esc(name.lower())}">{esc(name)}</h3>',
             (
@@ -89,25 +92,21 @@ def render() -> str:
                 f"slots, {open_os} of them overseas.</p>"
             ),
         ]
-        if first:
-            parts += ["      <p><strong>First choices</strong></p>", table(first)]
-        else:
+        if not by_team[name][1]:
             parts.append(
                 "      <p>No calibrated player is worth a bid to this plan.</p>"
             )
-        if second:
-            parts += [
-                (
-                    "      <p><strong>Second choices</strong>, if every first choice "
-                    "goes elsewhere</p>"
-                ),
-                table(second),
-            ]
+        for tier, label in TIER_LABELS.items():
+            if by_team[name][tier]:
+                parts += [
+                    f"      <p><strong>Tier {tier}</strong>{label}</p>",
+                    table(by_team[name][tier]),
+                ]
         sections.append("\n".join(parts))
     jump = " · ".join(
         f'<a href="#{esc(t["team"].lower())}">{esc(t["team"])}</a>' for t in teams
     )
-    distinct = len({r["player_id"] for r in rows if r["choice"] == "first"})
+    distinct = len({r["player_id"] for r in rows if r["tier"] == "1"})
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -161,18 +160,17 @@ def render() -> str:
       <p>Each team's plan picks the squad with the most predicted season points it can afford under every auction rule, at the prices it expects to pay. A player's ceiling is the lowest of three limits, and <em>Set by</em> names the one that binds:</p>
       <ul>
         <li><strong>squad plan</strong>: above this price, the team's best plan is better off without him;</li>
-        <li><strong>market cap</strong>: the top of the market's range for him (the higher of the past-price band's and the fair value's 90th percentile);</li>
+        <li><strong>market cap</strong>: the going rate for him, the higher of what players at his base price usually fetch (the median past price) and the fair value of his predicted points (the FMV median);</li>
         <li><strong>legal limit</strong>: the highest bid the rules allow while keeping enough purse for the squad's remaining minimum slots.</li>
       </ul>
-      <p>Every team values players the same way, so the plans overlap: across the league there are only {distinct} different first-choice players. Most teams will lose most of their first choices, which is why each team also has <strong>second choices</strong>, the best plan once every first choice has gone elsewhere. During the auction, the project's <code>replan</code> command re-solves a team from its live purse and slots.</p>
-      <p>Where the fair value runs far above past prices, the market cap is high: some uncapped ₹30 L players carry ceilings above ₹10 Cr. Those are the most a team could justify on predicted points, not a guess at the price.</p>
+      <p>Every team values players the same way, so the plans overlap: across the league there are only {distinct} different tier 1 players. Most teams will lose most of them, so each team has three tiers: <strong>tier 2</strong> is the best plan once every tier 1 target has gone elsewhere, and <strong>tier 3</strong> once every tier 1 and tier 2 target has. During the auction, the project's <code>replan</code> command re-solves a team from its live purse and slots.</p>
 
       <h2>Ceilings by team</h2>
       <p>{jump}</p>
 {chr(10).join(sections)}
 
       <h2>Players with no usable history</h2>
-      <p>{len(band_only)} of the {len(players)} listed players have no ball-by-ball record, or too few recent matches, so their value is only an average for similar players. They are left out of every plan and get a <strong>band-only</strong> ceiling: the 90th percentile of past prices for players at the same base price, or the team's legal limit if lower. The full table, with every player's points range, price band and P(sold), is in the <a href="ceilings-2027.csv">CSV download</a>.</p>
+      <p>{len(band_only)} of the {len(players)} listed players have no ball-by-ball record, or too few recent matches, so their value is only an average for similar players. They are left out of every plan and get a <strong>band-only</strong> ceiling: the median past price for players at the same base price, which is usually the base price itself, or the team's legal limit if lower. The full table, with every player's points range, price band and P(sold), is in the <a href="ceilings-2027.csv">CSV download</a>.</p>
 
       <div class="results-teaser">
         <p>See every team's purse and open slots before the auction.</p>

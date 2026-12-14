@@ -19,13 +19,16 @@ which one set it (``bound``):
   as good as passing (``V_with(p) >= V_without``). Points are the objective
   and money left after the auction buys nothing, so when a team's purse does
   not bind this price runs up to its whole legal maximum;
-- ``market``: the top of the market's range, the larger of the price band's
-  q90 and the FMV q90;
+- ``market``: the going rate, the larger of the price band's median and the
+  FMV median: pay no more than players at his base price usually fetch, or
+  than the fair value of his predicted points (user decision, 14 Dec 2026;
+  the 90th percentiles ran about 3x the median and the FMV interval is not
+  an auction-price interval);
 - ``legal``: the highest bid the rules engine allows, reserve included.
 
 An uncalibrated row (no usable history, P1-5) has only a role-prior value, so
 the plan never counts it, as a buy or as an alternative. Its ceiling is the
-band-only one: the band's q90 or the legal maximum, whichever is lower
+band-only one: the band's median or the legal maximum, whichever is lower
 (``band_only``). All prices are rounded down to the bid ladder.
 """
 
@@ -58,7 +61,9 @@ class Ceiling:
     price: int | None  # lakh; None means do not bid, even at base
     bound: str | None  # plan, market, legal or band_only: which limit set the price
     plan_price: int | None  # the plan's indifference price; None when uncalibrated
-    market_cap: int  # band q90, or the larger of band and FMV q90 when calibrated
+    market_cap: (
+        int  # band median, or the larger of band and FMV medians when calibrated
+    )
     legal_max: int | None  # the highest legal bid; None when the team cannot buy
     calibrated: bool
 
@@ -147,10 +152,13 @@ def legal_max(row: CeilingInput, team: TeamRow, rules: RuleSet) -> int | None:
 
 
 def market_cap(row: CeilingInput, rules: RuleSet) -> int:
-    """The top of the market's range, rounded down to the ladder (never below base)."""
-    top = float(row.price_lakh[2])
+    """The going rate, rounded down to the ladder (never below base).
+
+    The larger of the band median and, for a calibrated row, the FMV median.
+    """
+    top = float(row.price_lakh[1])
     if row.fmv_calibrated:
-        top = max(top, float(row.fmv_lakh[2]))
+        top = max(top, float(row.fmv_lakh[1]))
     prices = ladder(row.player.base_price, top, rules)
     return prices[-1] if prices else row.player.base_price
 
@@ -243,20 +251,33 @@ def team_ceilings(
     return out
 
 
-def second_choice(
-    rows: Sequence[CeilingInput], team: TeamRow, rules: RuleSet
-) -> list[Ceiling]:
-    """The team's ceilings if every first-choice target goes elsewhere.
+TIERS = 3  # tier 1 is the opening plan; tiers 2 and 3 are backups (user decision, 14 Dec 2026)
+
+
+def backup_tiers(
+    rows: Sequence[CeilingInput], team: TeamRow, rules: RuleSet, tiers: int = TIERS
+) -> list[tuple[int, Ceiling]]:
+    """The team's backup ceilings, tier by tier, as ``(tier, ceiling)`` pairs.
 
     Every team values the same players the same way, so the ten opening plans
-    overlap and most teams will lose most of their targets. This drops the
-    opening plan's players from the pool and plans again from the same state:
-    the calibrated players with a ceiling here are the team's second choices.
-    Returns only the second choices' ceilings, in pool order; empty when the
-    team has no opening plan or no first-choice target.
+    overlap and most teams will lose most of their targets. Tier 1 is the
+    opening plan (``team_ceilings``). Tier k drops every earlier tier's targets,
+    as if rivals had bought them, and plans again from the same team state: its
+    calibrated players with a ceiling are that tier. Stops early when a tier
+    has no target.
     """
-    opening = best_plan(rows, team, rules)
-    if opening is None or not opening.chosen:
-        return []
-    rest = [r for r in rows if r.player_id not in opening.chosen]
-    return [c for c in team_ceilings(rest, team, rules) if c.calibrated and c.price]
+    out: list[tuple[int, Ceiling]] = []
+    gone: set[str] = set()
+    for tier in range(1, tiers + 1):
+        rest = [r for r in rows if r.player_id not in gone]
+        plan = best_plan(rest, team, rules)
+        if plan is None or not plan.chosen:
+            break
+        if tier > 1:
+            out += [
+                (tier, c)
+                for c in team_ceilings(rest, team, rules)
+                if c.calibrated and c.price is not None
+            ]
+        gone |= plan.chosen
+    return out

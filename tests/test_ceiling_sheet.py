@@ -6,7 +6,7 @@ import io
 import pytest
 
 from auction.__main__ import main
-from auction.ceiling.ilp import ladder
+from auction.ceiling.ilp import backup_tiers, ladder
 from auction.ceiling.inputs import LINKED, NO_RECORD, CeilingInput
 from auction.ceiling.sheet import CSV_FIELDS, Sheet, _resolve, csv_text, render, solve
 from auction.market.features import PlayerRow, TeamRow
@@ -86,7 +86,7 @@ def test_the_plan_fills_the_open_slots_and_the_uncalibrated_row_is_band_only(she
     by_id = {c.player_id: c for c in sheet.ceilings["RICH"]}
     planned = {pid for pid, c in by_id.items() if c.calibrated and c.price}
     assert planned == {"a", "b"}
-    assert by_id["d"].bound == "band_only" and by_id["d"].price == 300
+    assert by_id["d"].bound == "band_only" and by_id["d"].price == 75  # band median
 
 
 def test_render_lists_each_team_and_flags_the_sheet_untested(sheet):
@@ -103,12 +103,23 @@ def test_cli_fails_cleanly_without_a_manifest(capsys):
     assert "serving manifest error" in capsys.readouterr().err
 
 
-def test_second_choices_are_the_plan_without_the_first_choices(sheet):
-    assert [c.player_id for c in sheet.second["RICH"]] == ["c"]
-    assert sheet.second["FULL"] == ()
-    choice = {r["player_id"]: r["choice"] for r in _csv(sheet) if r["team"] == "RICH"}
-    assert choice == {"a": "first", "b": "first", "c": "second", "d": ""}
-    assert "Second choices, if every first choice goes elsewhere:" in render(sheet)
+def test_backup_tiers_plan_without_the_earlier_tiers(sheet):
+    assert [(t, c.player_id) for t, c in sheet.backups["RICH"]] == [(2, "c")]
+    assert sheet.backups["FULL"] == ()
+    tier = {r["player_id"]: r["tier"] for r in _csv(sheet) if r["team"] == "RICH"}
+    assert tier == {"a": "1", "b": "1", "c": "2", "d": ""}
+    assert "Tier 2, if every tier 1 target goes elsewhere:" in render(sheet)
+
+
+def test_three_tiers_when_the_pool_is_deep_enough():
+    pool = [row(p, v, 30, 100) for p, v in zip("abcdefg", (90, 80, 70, 60, 50, 40, 30))]
+    tiers = backup_tiers(pool, TeamRow("T", 2_000, 2, 2), RULES)
+    assert [(t, c.player_id) for t, c in tiers] == [
+        (2, "c"),
+        (2, "d"),
+        (3, "e"),
+        (3, "f"),
+    ]
 
 
 def test_gone_players_resolve_by_id_or_name():

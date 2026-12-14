@@ -24,8 +24,8 @@ every part has been tested against earlier auctions.
 
 - A live bidding bot, or anything that acts during the auction.
 - Monte Carlo rollouts of set order and rival purses. Dropped for 2027 (14 Dec
-  2026): the buyer probabilities do not enter the ceilings, and second-choice
-  lists plus `replan` cover backups deterministically.
+  2026): the buyer probabilities do not enter the ceilings, and three tiers of
+  targets plus `replan` cover backups deterministically.
 - Tuning anything on the 2026 backtest result.
 
 ## Current state (2026-12-07)

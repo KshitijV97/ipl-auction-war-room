@@ -5,8 +5,8 @@ so every component is fitted on the manifest's years and the manifest is
 checked against the code and pinned inputs first. Two outputs: a Markdown
 sheet to read, and a CSV with one row per team and player.
 
-Each team gets its first choices (the players in its best plan) and its
-second choices (the best plan once every first choice has gone elsewhere).
+Each team gets three tiers: tier 1 is its best plan, and tiers 2 and 3 are the
+best plans once every earlier tier's targets have gone elsewhere.
 ``replan`` re-solves one team from its state during the auction.
 """
 
@@ -24,9 +24,10 @@ from .ilp import (
     LEGAL,
     MARKET,
     PLAN,
+    TIERS,
     Ceiling,
+    backup_tiers,
     need,
-    second_choice,
     team_ceilings,
 )
 from .inputs import CeilingInput, target_inputs
@@ -37,10 +38,9 @@ BOUNDS = {
     LEGAL: "legal limit",
     BAND_ONLY: "band only",
 }
-FIRST, SECOND = "first", "second"
 CSV_FIELDS = (
     "team",
-    "choice",
+    "tier",
     "list_order",
     "player_id",
     "player",
@@ -76,33 +76,36 @@ class Sheet:
     rows: tuple[CeilingInput, ...]  # in published list order
     teams: tuple[TeamRow, ...]
     ceilings: dict[str, tuple[Ceiling, ...]]  # team -> one per row, same order
-    second: dict[str, tuple[Ceiling, ...]]  # team -> its second choices only
+    backups: dict[
+        str, tuple[tuple[int, Ceiling], ...]
+    ]  # team -> (tier, ceiling), tiers 2+
 
-    def choices(self, team: str) -> list[tuple[CeilingInput, Ceiling, str]]:
-        """Every row with the ceiling that applies to it and its choice label.
+    def choices(self, team: str) -> list[tuple[CeilingInput, Ceiling, int | None]]:
+        """Every row with the ceiling that applies to it and its tier.
 
-        A second choice's ceiling is the one from the plan without the first
-        choices; every other row keeps its opening ceiling.
+        A backup's ceiling is the one from its tier's plan; every other row
+        keeps its opening ceiling, tier 1 when it is in the opening plan.
         """
-        second = {c.player_id: c for c in self.second.get(team, ())}
+        backup = {c.player_id: (t, c) for t, c in self.backups.get(team, ())}
         out = []
         for r, c in zip(self.rows, self.ceilings[team]):
-            if r.player_id in second:
-                out.append((r, second[r.player_id], SECOND))
+            if r.player_id in backup:
+                tier, ceiling = backup[r.player_id]
+                out.append((r, ceiling, tier))
             elif c.calibrated and c.price is not None:
-                out.append((r, c, FIRST))
+                out.append((r, c, 1))
             else:
-                out.append((r, c, ""))
+                out.append((r, c, None))
         return out
 
 
 def solve(
     rows: tuple[CeilingInput, ...], teams: tuple[TeamRow, ...], rules: RuleSet
 ) -> tuple[dict, dict]:
-    """First-choice ceilings for every row and second choices, for each team."""
+    """Opening ceilings for every row, and the backup tiers, for each team."""
     return (
         {t.team: tuple(team_ceilings(rows, t, rules)) for t in teams},
-        {t.team: tuple(second_choice(rows, t, rules)) for t in teams},
+        {t.team: tuple(backup_tiers(rows, t, rules)) for t in teams},
     )
 
 
@@ -132,7 +135,7 @@ def replan(
     gone: list[str],
     data_dir: Path = DATA,
 ) -> str:
-    """One team's first and second choices from its state during the auction.
+    """One team's three tiers from its state during the auction.
 
     ``team`` is the team's current purse and open slots; ``gone`` lists the
     players already sold or withdrawn (ids or names). Fits the served models
@@ -174,11 +177,11 @@ def csv_text(sheet: Sheet) -> str:
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(CSV_FIELDS)
     for team in sheet.teams:
-        for i, (r, c, choice) in enumerate(sheet.choices(team.team), 1):
+        for i, (r, c, tier) in enumerate(sheet.choices(team.team), 1):
             writer.writerow(
                 [
                     team.team,
-                    choice,
+                    "" if tier is None else tier,
                     i,
                     r.player_id,
                     r.name,
@@ -208,7 +211,7 @@ TABLE = (
 )
 
 
-def _table(picked: list[tuple[CeilingInput, Ceiling, str]]) -> list[str]:
+def _table(picked: list[tuple[CeilingInput, Ceiling, int | None]]) -> list[str]:
     picked = sorted(picked, key=lambda rc: (-rc[1].price, rc[0].name))
     return [*TABLE] + [
         f"| {r.name} | {_cr(r.player.base_price)} | **{_cr(c.price)}** | "
@@ -222,8 +225,7 @@ def _team_section(sheet: Sheet, team: TeamRow) -> list[str]:
     rules = sheet.rules
     size = rules.squad_max - team.open_slots
     rows = sheet.choices(team.team)
-    first = [x for x in rows if x[2] == FIRST]
-    second = [x for x in rows if x[2] == SECOND]
+    tiers = {t: [x for x in rows if x[2] == t] for t in range(1, TIERS + 1)}
     band_only = sum(1 for _, c, _ in rows if not c.calibrated and c.price is not None)
     lines = [
         f"### {team.team}",
@@ -234,17 +236,21 @@ def _team_section(sheet: Sheet, team: TeamRow) -> list[str]:
         ),
         "",
     ]
-    if first:
-        lines += ["First choices:", "", *_table(first)]
+    if tiers[1]:
+        lines += ["Tier 1, the best plan:", "", *_table(tiers[1])]
     else:
         lines.append("No calibrated player is worth a bid to this team's plan.")
-    if second:
-        lines += [
-            "",
-            "Second choices, if every first choice goes elsewhere:",
-            "",
-            *_table(second),
-        ]
+    for tier in range(2, TIERS + 1):
+        if tiers[tier]:
+            lines += [
+                "",
+                (
+                    f"Tier {tier}, if every tier 1{' and 2' if tier == 3 else ''} "
+                    "target goes elsewhere:"
+                ),
+                "",
+                *_table(tiers[tier]),
+            ]
     lines += [
         "",
         f"Band-only ceilings: {band_only} uncalibrated players (see the player table).",
@@ -306,8 +312,9 @@ def render(sheet: Sheet) -> str:
             "costs) at least as good as passing;"
         ),
         (
-            "- **market cap**: the top of the market's range for him, the larger of the "
-            "price band's 90th percentile and the FMV's;"
+            "- **market cap**: the going rate for him, the larger of the price band's "
+            "median (what players at his base price usually fetch) and the FMV median "
+            "(the fair value of his predicted points);"
         ),
         (
             "- **legal limit**: the highest bid the rules allow, keeping the reserve for the "
@@ -317,19 +324,19 @@ def render(sheet: Sheet) -> str:
         (
             "Players with no usable history (`thin_history` or `no_record`) have only a role "
             "prior for value. They are left out of every plan and get a **band-only** "
-            "ceiling: the price band's 90th percentile, or the legal limit if lower. No FMV "
-            "sets their ceiling."
+            "ceiling: the price band's median, which is usually the base price, or the "
+            "legal limit if lower. No FMV sets their ceiling."
         ),
         "",
         (
-            "A team's **first choices** are the calibrated players in its best plan, at "
-            "most one per open slot. Every team values players the same way, so the ten "
-            "plans overlap and most teams will lose most of their first choices. Its "
-            "**second choices** are the best plan once every first choice has gone "
-            "elsewhere, with ceilings from that plan. A player in neither list has no "
-            "ceiling for that team. During the auction, `python -m auction replan` "
-            "re-solves a team from its current purse and slots and the players still "
-            "to come."
+            "A team's **tier 1** is the calibrated players in its best plan, at most one "
+            "per open slot. Every team values players the same way, so the ten plans "
+            "overlap and most teams will lose most of their tier 1 targets. **Tier 2** is "
+            "the best plan once every tier 1 target has gone elsewhere, and **tier 3** "
+            "once every tier 1 and tier 2 target has, each with ceilings from its own "
+            "plan. A player in no tier has no ceiling for that team. During the auction, "
+            "`python -m auction replan` re-solves a team from its current purse and slots "
+            "and the players still to come."
         ),
         "",
         "## Pool",
