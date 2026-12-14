@@ -51,7 +51,7 @@ The one-shot 2026 test scored the pipeline frozen at `m4-freeze`. Several compon
 | P(sold \| shortlisted) | Not scored: the model did not exist yet | The model beats the band sale rate in both folds (0.468 against 0.487, 0.475 against 0.490) | Sale model |
 | Season points | Baseline 0.545 Spearman (headline) against model 0.583 | The model does not beat the baseline in every season | Baseline |
 | FMV | Flat-rate baseline only | The power-liquidity curve beats the flat rate in both folds (1.083 against 1.115, 1.354 against 1.396) | Power-liquidity curve, added after the test |
-| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 3 of 10 teams | Served as an untested walk-away guide: the 2027 sheet |
+| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 5 of 10 teams (not used to choose the cap: 2026 has been seen) | Served as an untested walk-away guide: the 2027 sheet |
 
 ## Documentation index
 
