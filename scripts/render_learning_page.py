@@ -33,7 +33,7 @@ TEMPLATE = """<!DOCTYPE html>
   <meta name="author" content="Kshitij Vengurlekar">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://kshitijv97.github.io/ipl-auction-war-room/learn.html">
-  <meta name="theme-color" content="#1e3a2b">
+  <meta name="theme-color" content="#1f1b5e">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">

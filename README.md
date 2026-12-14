@@ -3,7 +3,7 @@
 <p align="center"><strong>Open data and models for the IPL 2027 Mini Auction (16 December 2026): team purses, open slots, who sells, the likely price band and which team buys.</strong></p>
 
 <p align="center">
-  <a href="https://kshitijv97.github.io/ipl-auction-war-room/"><img alt="Project site" src="https://img.shields.io/badge/site-IPL%202027%20auction-1e3a2b"></a>
+  <a href="https://kshitijv97.github.io/ipl-auction-war-room/"><img alt="Project site" src="https://img.shields.io/badge/site-IPL%202027%20auction-1f1b5e"></a>
   <a href="https://github.com/KshitijV97/ipl-auction-war-room/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/KshitijV97/ipl-auction-war-room/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12 and 3.13" src="https://img.shields.io/badge/python-3.12%20%7C%203.13-cdb37a">
 </p>
