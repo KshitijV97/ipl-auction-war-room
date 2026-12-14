@@ -31,8 +31,13 @@ RULES = load_rules(2027)  # squad 18-25, 8 overseas, b_min 30, steps 5/10/20
 def row(
     pid, value, base, q50=None, q90=10_000, overseas=False, calibrated=True, fmv=0.0
 ):
-    """A player whose market range does not bind unless ``q90`` or ``fmv`` says so."""
-    q50 = base if q50 is None else q50
+    """A player whose market cap does not bind unless ``q50`` or ``fmv`` says so.
+
+    Without ``q50`` the band median is out of reach but he never sells, so he
+    costs his base price and the cap (the band or FMV median) stays slack.
+    """
+    p_sold = 0.0 if q50 is None else 1.0
+    q50 = 10_000 if q50 is None else q50
     return CeilingInput(
         PlayerRow(pid, base, "Batter", overseas, True, False),
         pid,
@@ -40,7 +45,7 @@ def row(
         (value, value, value),
         (fmv, fmv, fmv),
         (float(base), float(q50), float(q90)),
-        1.0,
+        p_sold,
         LINKED if calibrated else NO_RECORD,
         "exact" if calibrated else "none",
         calibrated,
@@ -109,12 +114,12 @@ def test_a_player_worse_than_his_alternative_gets_no_ceiling():
 def test_an_uncalibrated_row_gets_the_band_only_ceiling():
     r = row("n", 100, 30, 35, 47, calibrated=False, fmv=5000)
     c = ceiling(r, [], team(300, 15), RULES)
-    assert c.price == 45  # the band's q90 rounded down to the ladder
-    assert c.plan_price is None and c.market_cap == 45
+    assert c.price == 35  # the band's median, on the ladder; FMV ignored
+    assert c.plan_price is None and c.market_cap == 35
     assert c.bound == BAND_ONLY and not c.calibrated
-    # When the reserve leaves less than the band's q90, the rules bind.
-    tight = ceiling(r, [], team(250, 15), RULES)
-    assert tight.price == 40 and tight.bound == LEGAL
+    # When the reserve leaves less than the band's median, the rules bind.
+    tight = ceiling(r, [], team(240, 15), RULES)
+    assert tight.price == 30 and tight.bound == LEGAL
 
 
 def test_the_plan_ignores_uncalibrated_rows():
@@ -125,15 +130,17 @@ def test_the_plan_ignores_uncalibrated_rows():
     assert ceiling(real, [prior], team(1000, 1), RULES).plan_price == 1000
 
 
-def test_a_calibrated_row_is_capped_at_the_higher_of_band_and_fmv_q90():
-    r = row("f", 100, 30, 35, 47, fmv=62)
+def test_a_calibrated_row_is_capped_at_the_higher_of_band_and_fmv_medians():
+    r = row("f", 100, 30, 35, 470, fmv=62)
     c = ceiling(r, [], team(300, 15), RULES)
-    assert c.market_cap == 60 and c.price == 60 and c.bound == MARKET
+    assert c.market_cap == 60 and c.price == 60 and c.bound == MARKET  # FMV median
+    band = ceiling(row("b", 100, 30, 55, 470, fmv=40), [], team(300, 15), RULES)
+    assert band.market_cap == 55 and band.bound == MARKET  # band median higher
 
 
 def test_a_slack_purse_runs_the_plan_up_to_the_legal_maximum():
     # One open slot, nothing else worth buying: money left over buys nothing.
-    c = ceiling(row("a", 100, 100, q90=20_000), [], team(5000, 1), RULES)
+    c = ceiling(row("a", 100, 100), [], team(5000, 1), RULES)
     assert c.plan_price == c.legal_max == 5000 and c.bound == LEGAL
 
 

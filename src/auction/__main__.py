@@ -61,6 +61,31 @@ def main(argv=None) -> int:
         "(retrospective; needs the model extra)",
     )
     cr.add_argument("--out", type=Path, help="output path (default: stdout)")
+    cs = sub.add_parser(
+        "ceiling-sheet",
+        help="bid ceilings for every team and player in a coming auction, through "
+        "its serving manifest (needs the model extra)",
+    )
+    cs.add_argument("target", type=int)
+    cs.add_argument("--out", type=Path, help="Markdown sheet path (default: stdout)")
+    cs.add_argument(
+        "--csv", type=Path, help="also write one CSV row per team and player"
+    )
+    rp = sub.add_parser(
+        "replan",
+        help="one team's ceilings from its state during the auction (needs the model extra)",
+    )
+    rp.add_argument("target", type=int)
+    rp.add_argument("team")
+    rp.add_argument("--purse", type=int, required=True, help="purse left, in lakh")
+    rp.add_argument("--open-slots", type=int, required=True)
+    rp.add_argument("--open-overseas", type=int, required=True)
+    rp.add_argument(
+        "--gone",
+        default="",
+        help="players already sold or withdrawn: ids or full names, comma-separated",
+    )
+    rp.add_argument("--out", type=Path, help="output path (default: stdout)")
     sp = sub.add_parser(
         "serving-pin",
         help="re-pin a serving manifest's input hashes after a deliberate data change",
@@ -93,6 +118,34 @@ def main(argv=None) -> int:
         print(report_path)
         print(record_path)
         return 0
+
+    if args.command == "ceiling-sheet":
+        from .ceiling.sheet import build, csv_text
+        from .ceiling.sheet import render as render_sheet
+        from .serving import ManifestError
+
+        try:
+            sheet = build(args.target)
+        except ManifestError as exc:
+            print(f"serving manifest error: {exc}", file=sys.stderr)
+            return 1
+        if args.csv:
+            _write(csv_text(sheet), args.csv)
+        return _write(render_sheet(sheet), args.out)
+
+    if args.command == "replan":
+        from .ceiling.sheet import replan
+        from .market.features import TeamRow
+        from .serving import ManifestError
+
+        team = TeamRow(args.team, args.purse, args.open_slots, args.open_overseas)
+        gone = [g for g in args.gone.split(",") if g.strip()]
+        try:
+            text = replan(args.target, team, gone)
+        except (ManifestError, ValueError) as exc:
+            print(f"replan error: {exc}", file=sys.stderr)
+            return 1
+        return _write(text, args.out)
 
     if args.command == "ceiling-replay":
         from .ceiling.replay import run as run_ceiling_replay

@@ -23,8 +23,9 @@ every part has been tested against earlier auctions.
 ## Non-goals
 
 - A live bidding bot, or anything that acts during the auction.
-- Monte Carlo rollouts of set order and rival purses, unless time is left after
-  the ILP ceilings work.
+- Monte Carlo rollouts of set order and rival purses. Dropped for 2027 (14 Dec
+  2026): the buyer probabilities do not enter the ceilings, and three tiers of
+  targets plus `replan` cover backups deterministically.
 - Tuning anything on the 2026 backtest result.
 
 ## Current state (2026-12-07)
@@ -57,4 +58,5 @@ Before M5 implementation, work through the [pre-M5 remediation gate](docs/plans/
   competition. Decide whether ceilings are for one franchise or all ten.
 - **M6:** source the 2027 shortlist, team purses and retentions
   (`data/2027/`), refit with 2026 included per `data/serving/2027.json`, and
-  publish the ceiling sheet.
+  publish the ceiling sheet. Done 14 Dec 2026: `reports/ceilings-2027.md`, with
+  `reports/readiness-2027.md`.

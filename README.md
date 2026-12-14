@@ -27,7 +27,7 @@ Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>
 
 **New here?** Read [How this was built](docs/learning-pathway.md), the textbook walkthrough of the maths and models, with the scores and the lessons.
 
-**Before M5:** [Pre-M5 remediation gate](docs/plans/2026-12-07-pre-m5-remediation-plan.md) records the input checks, serving recipe and evidence limits to settle before bid ceilings are published. The frozen 2026 backtest tested an earlier pipeline; the current sale model and FMV curve were added later.
+**The 2027 ceilings:** [`reports/ceilings-2027.md`](reports/ceilings-2027.md) (and [CSV](reports/ceilings-2027.csv)) gives every team's bid ceilings in three tiers (its best plan, then backups as rivals take its targets) and a band-only ceiling for each player with no usable history. Read the [readiness note](reports/readiness-2027.md) first: the sheet is an untested walk-away guide, and the note says what it rests on and where it is weak.
 
 ## Status
 
@@ -37,7 +37,8 @@ Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>
 | Stage 1 player valuation | Built | The model does not beat the baseline in every held-out season, so the interface serves the baseline. |
 | Market model | Built | Buyer and P(sold \| shortlisted) are narrowly usable (pools reconciled player by player with the official lists); the 2026 record predates the P(sold) model. Price is no better than a base-price lookup. |
 | One-shot 2026 backtest | Recorded | See [`reports/backtest-2026.md`](reports/backtest-2026.md). |
-| Bid-ceiling allocation engine | Built (integer program) | A ceiling for every player and team, with history labels. A retrospective 2026 replay keeps every squad legal. Monte Carlo not built. |
+| Bid-ceiling allocation engine | Built (integer program) | A ceiling for every player and team, with history labels. A retrospective 2026 replay keeps every squad legal. Monte Carlo not built: three tiers of targets and a `replan` command cover backups instead. |
+| 2027 ceiling sheet | Published, untested | Three tiers of targets for all ten teams, 282 players; see the [readiness note](reports/readiness-2027.md). |
 
 ## What has been tested
 
@@ -50,7 +51,7 @@ The one-shot 2026 test scored the pipeline frozen at `m4-freeze`. Several compon
 | P(sold \| shortlisted) | Not scored: the model did not exist yet | The model beats the band sale rate in both folds (0.468 against 0.487, 0.475 against 0.490) | Sale model |
 | Season points | Baseline 0.545 Spearman (headline) against model 0.583 | The model does not beat the baseline in every season | Baseline |
 | FMV | Flat-rate baseline only | The power-liquidity curve beats the flat rate in both folds (1.083 against 1.115, 1.354 against 1.396) | Power-liquidity curve, added after the test |
-| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 5 of 10 teams | Not served yet: the 2027 sheet is M6 |
+| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 3 of 10 teams | Served as an untested walk-away guide: the 2027 sheet |
 
 ## Documentation index
 
@@ -112,6 +113,8 @@ Also useful:
 | [2026 backtest](reports/backtest-2026.md) | The single recorded test on 2026 |
 | [2026 retrospective](reports/2026-retrospective-current.md) | Current market-code diagnostic; separate from the frozen test |
 | [Ceiling replay check](reports/ceiling-replay-2026.md) | The M5 ceilings against naive strategies on 2026; retrospective |
+| [2027 ceiling sheet](reports/ceilings-2027.md) | Every team's ceilings, in three tiers, for the 2027 auction ([CSV](reports/ceilings-2027.csv)) |
+| [2027 readiness note](reports/readiness-2027.md) | Inputs, coverage and error by history status, and the open assumptions behind the sheet |
 
 ### Learning pathway
 
@@ -136,6 +139,16 @@ The market, valuation and backtest commands need the `model` extra:
 ```bash
 uv run --extra model python -m auction market-report
 uv run --extra model python -m auction valuation-report
+```
+
+The 2027 ceiling sheet, and a re-plan for one team during the auction (purse in lakh; `--gone` lists players already sold, by name or id):
+
+```bash
+uv run --extra model python -m auction ceiling-sheet 2027 --out reports/ceilings-2027.md --csv reports/ceilings-2027.csv
+```
+
+```bash
+uv run --extra model python -m auction replan 2027 CSK --purse 2805 --open-slots 6 --open-overseas 2 --gone "Pathum Nissanka,Allah Mohammad Ghazanfar"
 ```
 
 `backtest` refuses to run once `data/backtest/2026.json` exists, so it will not run again.

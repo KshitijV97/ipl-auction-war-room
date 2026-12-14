@@ -19,7 +19,7 @@ The project exists to answer four practical questions about any player in an IPL
 3. What is he worth to a team next season, in expected on-field contribution?
 4. Given a team's remaining purse and the gaps in its squad, what is the highest bid it should make?
 
-The first three are prediction problems. The fourth is an optimisation problem that consumes the first three. The project has built the rules engine, the valuation model, the market model, and a one-time backtest of those models on the 2026 auction. The bid-ceiling engine is the next piece. The live target is the 2027 Mini Auction on 16 December 2026.
+The first three are prediction problems. The fourth is an optimisation problem that consumes the first three. The project has built the rules engine, the valuation model, the market model, a one-time backtest of those models on the 2026 auction, and the bid-ceiling engine, which produced the published 2027 ceiling sheet. The live target is the 2027 Mini Auction on 16 December 2026.
 
 A fifth question sits underneath all of them: are the answers any good? That question turned out to be harder, and more useful, than any single model.
 
@@ -73,7 +73,7 @@ The project commits its data and its reports. The numbers quoted here come from 
 
 The 2026 backtest was run once on a frozen commit. It is not re-run. Some numbers in the repository were produced after that record, by fixes that could not change it. Where that matters, the text says so.
 
-**Read the dates as model versions, not just auction years.** The frozen 2026 run scored the price *model* and had no sale-probability score. Later code serves the price *baseline*, estimates P(sold | shortlisted) on player-by-player reconciled pools, and uses a new FMV curve. Think of the backtest as a photograph of the earlier pipeline: changing the pipeline does not update the photograph. The current components have 2023 and 2024 fold evidence, but the complete current pipeline and the future bid ceiling have no independent 2026 test. The pre-M5 remediation gate in `docs/plans/2026-12-07-pre-m5-remediation-plan.md` lists the checks still required.
+**Read the dates as model versions, not just auction years.** The frozen 2026 run scored the price *model* and had no sale-probability score. Later code serves the price *baseline*, estimates P(sold | shortlisted) on player-by-player reconciled pools, and uses a new FMV curve. Think of the backtest as a photograph of the earlier pipeline: changing the pipeline does not update the photograph. The current components have 2023 and 2024 fold evidence, but the complete current pipeline and the future bid ceiling have no independent 2026 test. The pre-M5 remediation gate in `docs/plans/2026-12-07-pre-m5-remediation-plan.md` lists the checks that were made before the ceilings were published.
 
 | Component | Frozen 2026 test (`m4-freeze`, scored once) | Current verdict (2023 and 2024 folds) | Served for 2027 |
 |---|---|---|---|
@@ -82,7 +82,7 @@ The 2026 backtest was run once on a frozen commit. It is not re-run. Some number
 | P(sold \| shortlisted) | Not scored: the model did not exist yet | The model beats the band sale rate in both folds (0.468 against 0.487, 0.475 against 0.490) | Sale model |
 | Season points | Baseline 0.545 Spearman (headline) against model 0.583 | The model does not beat the baseline in every season | Baseline |
 | FMV | Flat-rate baseline only | The power-liquidity curve beats the flat rate in both folds (1.083 against 1.115, 1.354 against 1.396) | Power-liquidity curve, added after the test |
-| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 5 of 10 teams | Not served yet: the 2027 sheet is M6 |
+| Bid ceilings (M5) | Not built | No fold verdict. A retrospective 2026 replay keeps every squad legal; the ceilings beat a band-median strategy for 3 of 10 teams | Served as an untested walk-away guide: the 2027 sheet |
 
 ---
 
@@ -1353,11 +1353,9 @@ The extreme cases are the informative ones. Pathirana's ₹18.00 Cr price agains
 
 *Where this lives: `src/auction/backtest/score.py` (`fmv_delta`), `reports/backtest-2026.md`.*
 
-### 32. What is still missing: the bid ceiling
+### 32. The bid ceiling
 
-The fourth question, "what is the highest bid a team should make?", is not built. The project has the rules engine, the valuation, and the market model. The allocation engine is the next piece, and the specification describes the intended approach.
-
-The core is an **integer linear program**. For a team with budget $B$, a set of available players, and a value $v_i$ for each player, choose a binary variable $x_i \in \{0,1\}$ to
+The fourth question, "what is the highest bid a team should make?", is answered by an **integer linear program**, solved once per team. For a team with purse $B$, open slots $s$, open overseas slots $o$, and a value $v_i$ (median predicted season points) and expected cost $c_i$ for each available player, choose binary $x_i \in \{0,1\}$ and a non-negative integer $f$ to
 
 $$
 \max \sum_i v_i x_i
@@ -1366,26 +1364,26 @@ $$
 subject to
 
 $$
-\sum_i p_i x_i \le B, \qquad
-\sum_i x_i \le \text{slots left}, \qquad
-\sum_{i \text{ overseas}} x_i \le \text{overseas slots left},
+\sum_i c_i x_i + b_{\min} f \le B, \qquad
+n_{\text{need}} \le \sum_i x_i + f \le s, \qquad
+\sum_{i \text{ overseas}} x_i \le o.
 $$
 
-plus the minimum squad size and any role-composition constraints. The $x_i$ are binary because a team either buys a player or does not; the budget and slot constraints are linear. This is a knapsack problem with extra rules, and modern solvers handle it well once the problem is written down.
+$f$ is **filler**: players bought at the lowest base price $b_{\min}$ with no points. It puts the minimum-remaining-budget rule inside the program, so a plan exists whenever the team can legally complete its squad. The expected cost is $c_i = P(\text{sold})\,m_i + (1 - P(\text{sold}))\,\text{base}_i$, where $m_i$ is the larger of the band median and the FMV median: a player who goes unsold can be had at base.
 
-The bid ceiling for a player is not simply his value $v_i$. It is the highest price at which the optimal squad still includes him. If the team can buy a different combination of players that produces more total value, then the player is not worth his value to that team; he is worth the **opportunity cost** of taking his slot and his money. In an LP, this is the shadow price of the budget constraint. In an integer program, it is the difference between the best squad with him and the best squad without him. The ceiling can be below $v_i$, and it can be zero if the team has a better use for the money.
+The bid ceiling for a player is not his value. It is the highest price at which the best squad *with* him, after paying that price, is still worth at least the best squad *without* him: the **opportunity cost** of his slot and his money. If $V_{\text{without}}$ is the plan's value with him excluded and $V_{\text{with}}(p)$ is his value plus the best plan for the rest after paying $p$, the plan price is the largest $p$ on the bid ladder with $V_{\text{with}}(p) \ge V_{\text{without}}$. $V_{\text{with}}$ only falls as $p$ rises, so a binary search over the ladder finds it.
 
-With uncertainty, $v_i$ is not a single number. It is a distribution, and the team's objective is expected value, not value in one scenario. The allocation problem becomes a stochastic program or a simulation: run the auction many times with random rival behaviour, and choose a bid that maximizes expected surplus. A chance constraint can require that the squad is legal with high probability.
+Two more limits cap it. Unspent purse buys nothing after the auction, so a team with money to spare would otherwise justify paying its whole purse; the **market cap** keeps the ceiling at the going rate: the larger of the price band's median (what players at his base price usually fetch) and the FMV median (the fair value of his predicted points). An earlier version used the 90th percentiles, but the FMV's 90th percentile ran about three times its median, because the season-points range starts at zero, and it gave an uncapped ₹30 L batter an ₹11.40 Cr ceiling. The **legal limit** is the highest bid the rules engine allows. The ceiling is the lowest of the three, and the sheet says which one set it.
 
-The sequential game adds two more effects. First, rivals' purses deplete as the auction proceeds, so the price of a player depends on when he comes up. Second, the **winner's curse**: if a team wins an auction, its estimate was probably the highest, and the highest estimate is more likely to be an overestimate. In a common-value auction, bidding your unconditional estimate leads to negative expected profit; the rational bid shades below the estimate. The project's market model gives a price distribution, which is exactly what a winner's-curse adjustment needs.
+Players with no usable history have only a role-prior value, so they are left out of every plan and get a **band-only** ceiling: the band's median, which is usually the base price, or the legal limit if lower.
 
-The simulation approach is straightforward in principle: for a candidate bid, sample the player's value and the rivals' behavior, determine whether the team wins, and compute the surplus. Repeat many times. The bid ceiling is the bid that maximizes expected surplus, or the highest bid with a positive expected surplus. The rules engine checks that every simulated purchase is legal.
+The first 2027 run exposed a property of the method. Every team values players the same way, so the ten best plans overlap: across the league there are only 10 distinct first-choice players. Only one team can buy each, so most teams will lose most of their first choices. The sheet therefore gives each team three **tiers**: tier 1 is its best plan, tier 2 the best plan once every tier 1 target has gone elsewhere, and tier 3 once every tier 1 and tier 2 target has. And `python -m auction replan` re-solves a team from its live purse and slots during the auction.
 
-Why is it not built? Time, data, and the deadline. The 2027 auction is the live target, and the rules, valuation, and market layers had to be finished first. The next step is the integer program, then the simulation. The current models provide the inputs: a value distribution for each player, a price distribution conditional on sale, and a buyer probability for each rival. The rules engine provides the feasibility check.
+The specification also describes a simulation layer: sample rival behaviour and lot order many times and adjust each ceiling. It was not built. The ceilings do not use the buyer probabilities at all, the backups it would have given come from the tiers instead, and no test exists that could show a simulated ceiling to be better than the deterministic one. The **winner's curse** still applies: the team that wins a lot is often the one that overrated the player, which is another reason to read a ceiling as a walk-away price, not a target.
 
-> **What the bid ceiling will not be.** It will not be a single number printed next to a player. It will be a function of the team's remaining purse, its squad gaps, the set order, and the rivals' likely behavior. The same player can have a different ceiling for different teams and at different points in the auction.
+> **How far to trust it.** The ceilings have no independent test. A retrospective replay of 2026 kept every squad legal and beat a "pay up to the band median" strategy for only 3 of 10 teams with the median cap (5 of 10 with the 90th percentiles), and its league total fell below both that strategy and the teams' real buys. 2026 had been seen, so neither figure is a test. The [readiness note](../reports/readiness-2027.md) shows that the price band covers sale prices better than the FMV interval, which is why the cap uses medians, not the top of either range. Use the sheet as a guide to where a team should stop, with its own judgement on squad fit on top.
 
-*Where this lives: `ipl_auction_system_specification.md` sections 4 and 8, `docs/plans/` (the M5 plan is future work), `src/auction/checks.py` (the rules the optimiser will call).*
+*Where this lives: `src/auction/ceiling/` (`ilp.py`, `sheet.py`, `replay.py`), `reports/ceilings-2027.md`, `reports/readiness-2027.md`.*
 
 ### 33. Lessons
 

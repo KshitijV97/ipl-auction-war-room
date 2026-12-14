@@ -58,6 +58,11 @@ jobs:
         run: |
           uv run --python 3.12 --extra model python -m auction ceiling-replay --out "$RUNNER_TEMP/ceiling.md"
           diff reports/ceiling-replay-2026.md "$RUNNER_TEMP/ceiling.md"
+      - name: Committed 2027 ceiling sheet is current
+        run: |
+          uv run --python 3.12 --extra model python -m auction ceiling-sheet 2027 --out "$RUNNER_TEMP/ceilings.md" --csv "$RUNNER_TEMP/ceilings.csv"
+          diff reports/ceilings-2027.md "$RUNNER_TEMP/ceilings.md"
+          diff reports/ceilings-2027.csv "$RUNNER_TEMP/ceilings.csv"
       - name: 2027 serving manifest matches code, verdicts and pinned inputs
         run: |
           uv run --python 3.12 --extra model python -c "

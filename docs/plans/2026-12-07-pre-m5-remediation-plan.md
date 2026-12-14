@@ -62,6 +62,8 @@ The 2026 pool's linked-history rate is 46.3%; 37 of 77 sold players have no-hist
 
 **Status (14 Dec 2026): built, except the readiness-note table.** Links were fixed in PR #25. Every M5 input row (`auction.ceiling.inputs.CeilingInput`) carries `history_status`, `link_source` and `fmv_calibrated`. An uncalibrated row is left out of the squad plan and gets the band-only ceiling (band q90, or the legal maximum if lower). Coverage and error by history status still go in the readiness note. Details: [M5 plan](2026-12-14-m5-ilp-ceilings-plan.md).
 
+**Status (14 Dec 2026): done.** The table is in [the 2027 readiness note](../../reports/readiness-2027.md), by history status, role and base-price band on the 2023 and 2024 folds. In the sheet, Ghazanfar is `linked`/`override` with an FMV-backed ceiling, and every `no_record` row has a band-only one (the band median, after the 14 Dec market-cap change).
+
 ### 6. Define how the buyer prior changes during an auction
 
 The buyer model uses pre-auction purse and slots for every historical sale. Its two verdict-fold log-loss gains are small (about 0.018), though its 2026 frozen result is better. Before M5 consumes its probabilities as competition weights, decide whether they are only a pre-auction prior or are recomputed from a legal state after each purchase. A static prior should be labelled and should not be described as a live bidder forecast.
@@ -71,6 +73,8 @@ The buyer model uses pre-auction purse and slots for every historical sale. Its 
 **Decision (12 Dec 2026): adopted, not yet done.** Recompute buyer probabilities from the live legal state after each purchase, with rules-engine eligibility and a uniform-weights stress test. The worked sequence is in [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md).
 
 **Status (14 Dec 2026): built; the stress run lands with the M5 Monte Carlo.** `auction.market.live` recomputes buyer probabilities from the legal state after each purchase, with `purchase_check` eligibility and the label "pre-auction model, updated for legal state". The worked sequence passes as a test, and the market report scores the live prior on the verdict folds (1.982 and 1.940 against uniform's 1.997 and 1.994). M5 still has to run uniform weights alongside the model and report where ceilings differ. Details: [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md), Progress.
+
+**Status (14 Dec 2026): closed without the stress run, with the Monte Carlo dropped by the user.** The ILP ceilings never consume buyer probabilities, so model and uniform weights give identical ceilings; the stress test only mattered for the Monte Carlo, which was dropped. The readiness note says so, and the live prior stays a labelled forecast.
 
 ### 7. Preserve what the replay can and cannot establish
 

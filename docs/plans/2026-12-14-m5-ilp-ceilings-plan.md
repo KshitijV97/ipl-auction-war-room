@@ -33,7 +33,7 @@ Filler stands for a replacement player bought at the lowest base price, `b_min` 
 **Ceiling.** `V_without` is the best plan's value with the player excluded. `V_with(p)` is the player's value plus the best plan for the rest after paying *p*, with one slot (and one overseas slot, if overseas) used. `V_with` does not increase as *p* rises. The ceiling is the lowest of three prices, each rounded down to the bid ladder, and records which one set it (`bound`):
 
 - `plan`: the largest price with `V_with(p) >= V_without`;
-- `market`: the top of the market's range, the larger of the band's q90 and the FMV q90;
+- `market`: the going rate, the larger of the band's median and the FMV median (changed 14 Dec 2026 from the 90th percentiles; see M6 below);
 - `legal`: the largest price for which `purchase_check` finds no failing rule (the reserve included).
 
 If even base price fails the plan test, the team should not bid: ceiling `None`. On a tie the harder limit names the bound (legal, then market, then plan).
@@ -46,7 +46,7 @@ Why the market cap: points are the objective and money left after the auction bu
 - `link_source`: the identity tier, as `Link.source` records it (`exact`, `alias`, `initial`, `override`, `carried` or `none`);
 - `fmv_calibrated`: false for every `no_history` row.
 
-**Band-only ceiling (P1-5).** For a row with `fmv_calibrated = false` the season-points value is a role prior, and role priors come from small cells (in 2026, overseas ₹30 L batters were valued at 449 points from one training row). Such a row is left out of the plan, as a buy and as an alternative. Its ceiling is the band's q90 or the legal maximum, whichever is lower (`bound = band_only` or `legal`). The role-prior FMV median is never used.
+**Band-only ceiling (P1-5).** For a row with `fmv_calibrated = false` the season-points value is a role prior, and role priors come from small cells (in 2026, overseas ₹30 L batters were valued at 449 points from one training row). Such a row is left out of the plan, as a buy and as an alternative. Its ceiling is the band's median or the legal maximum, whichever is lower (the band's q90 until 14 Dec 2026) (`bound = band_only` or `legal`). The role-prior FMV median is never used.
 
 ## Units
 
@@ -96,6 +96,14 @@ Rollouts over lot order and rival buyers, using `live.probabilities` with the bu
 - Replay result: all 40 squads legal (ceilings, two naive strategies and the real buys, for ten teams). The ceilings beat the band-median strategy for 5 of 10 teams and the FMV-median strategy for 9 of 10; league totals 9678, 8614 and 6310 realised points (real buys 7106). One season and a single-team counterfactual, so a sanity check, not evidence of accuracy.
 - 2027 run (not committed; M6 publishes the sheet): about 4 seconds per team. Each team gets a ceiling only for the players in its best plan, as many as its open slots, plus band-only ceilings for uncalibrated rows. Backups get none until the Monte Carlo (U5) models losing targets to rivals.
 - Open: U5 (Monte Carlo with the buyer model and uniform weights), the readiness note, M6.
+
+## M6 (14 Dec 2026)
+
+- `python -m auction ceiling-sheet 2027` publishes `reports/ceilings-2027.md` and `.csv`; CI regenerates both and fails on a difference.
+- The first run showed the ten opening plans overlap almost completely (10 distinct first-choice players across the league), so each team gets **three tiers**: tier 1 is the opening plan, and tiers 2 and 3 drop every earlier tier's targets, as if rivals had bought them, and plan again from the same state (`ilp.backup_tiers`; the user chose three tiers). `python -m auction replan` re-solves one team from its live state.
+- **Market cap changed to the medians** (user decision, 14 Dec 2026): the larger of the band median and the FMV median, and the band median for an uncalibrated row. With the 90th percentiles, FMV q90 ran about 3x its median because the season-points range starts at 0, giving Atharva Taide (base ₹30 L) an ₹11.40 Cr ceiling; the gate had warned against reading the FMV interval as an auction-price interval. The 2026 replay was rerun with the new cap: the ceilings now beat the band-median strategy for 3 of 10 teams (was 5) and the FMV-median one for 6 of 10 (was 9); league totals 6699 against band median 8614 and real buys 7106 (was 9678).
+- **U5 dropped** (user decision, 14 Dec 2026: build it only if needed). Its value was backups when rivals take targets, which the tiers and `replan` give deterministically, and the buyer-model-against-uniform stress test, which does not apply because buyer probabilities do not enter any ceiling. Nothing could show a simulated ceiling to be better: no independent test exists.
+- Readiness note: `reports/readiness-2027.md`, with coverage and error by history status, role and base-price band from `scripts/readiness_coverage.py`.
 
 ## Verification
 
