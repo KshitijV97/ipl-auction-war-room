@@ -61,6 +61,16 @@ def main(argv=None) -> int:
         "(retrospective; needs the model extra)",
     )
     cr.add_argument("--out", type=Path, help="output path (default: stdout)")
+    cs = sub.add_parser(
+        "ceiling-sheet",
+        help="bid ceilings for every team and player in a coming auction, through "
+        "its serving manifest (needs the model extra)",
+    )
+    cs.add_argument("target", type=int)
+    cs.add_argument("--out", type=Path, help="Markdown sheet path (default: stdout)")
+    cs.add_argument(
+        "--csv", type=Path, help="also write one CSV row per team and player"
+    )
     sp = sub.add_parser(
         "serving-pin",
         help="re-pin a serving manifest's input hashes after a deliberate data change",
@@ -93,6 +103,20 @@ def main(argv=None) -> int:
         print(report_path)
         print(record_path)
         return 0
+
+    if args.command == "ceiling-sheet":
+        from .ceiling.sheet import build, csv_text
+        from .ceiling.sheet import render as render_sheet
+        from .serving import ManifestError
+
+        try:
+            sheet = build(args.target)
+        except ManifestError as exc:
+            print(f"serving manifest error: {exc}", file=sys.stderr)
+            return 1
+        if args.csv:
+            _write(csv_text(sheet), args.csv)
+        return _write(render_sheet(sheet), args.out)
 
     if args.command == "ceiling-replay":
         from .ceiling.replay import run as run_ceiling_replay
