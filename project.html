@@ -174,8 +174,8 @@
         <thead><tr><th scope="col">Question</th><th scope="col">Result</th></tr></thead>
         <tbody>
           <tr><td>Does it beat a simple baseline?</td><td>Not yet. It scores above the baseline in the 2023 and 2025 seasons but below it in 2024, so the model is not declared usable and the interface returns the baseline's numbers.</td></tr>
-          <tr><td>What is a point worth?</td><td>About ₹1.2 lakh per predicted season point in the flat-rate baseline, the median of price over points for sold players in the 2023 and 2024 mini auctions. The served value is now a power curve scaled by the auction's liquidity. The 2025 mega auction is a diagnostic only.</td></tr>
-          <tr><td>How many players link to ball-by-ball history?</td><td>70%, 68%, 63% and 46% of the 2023 to 2026 pools. Unmatched players take the role-and-price prior and are flagged.</td></tr>
+          <tr><td>What is a point worth?</td><td>About ₹1.1 lakh per predicted season point in the flat-rate baseline, the median of price over points for sold players in the 2023 and 2024 mini auctions. The served value is now a power curve scaled by the auction's liquidity. The 2025 mega auction is a diagnostic only.</td></tr>
+          <tr><td>How many players link to ball-by-ball history?</td><td>70%, 72%, 69% and 58% of the 2023 to 2026 pools. A player's earlier link is kept when a later year's names no longer match, and hand-checked overrides block links to the wrong person. Unmatched players take the role-and-price prior and are flagged.</td></tr>
         </tbody>
       </table>
       <div class="finding">
@@ -191,7 +191,7 @@
           <tr><td>Winning team</td><td>Model 2.237 log loss against uniform 2.303: the model won</td><td>The model beats uniform in both auctions (2.285 against 2.303)</td><td>Buyer model, as a pre-auction prior</td></tr>
           <tr><td>Will the player sell?</td><td>Not scored: the model did not exist yet</td><td>The model beats the base-price sale rate in both auctions (0.468 against 0.487, 0.475 against 0.490)</td><td>Sale model, P(sold | shortlisted)</td></tr>
           <tr><td>Season points</td><td>Baseline 0.545 rank correlation (headline) against model 0.583</td><td>The model does not beat the baseline in every season</td><td>Baseline</td></tr>
-          <tr><td>Fair value (FMV)</td><td>Flat-rate baseline only</td><td>The liquidity-scaled power curve beats the flat rate in both auctions (1.055 against 1.181, 1.387 against 1.390)</td><td>Liquidity-scaled power curve, added after the test</td></tr>
+          <tr><td>Fair value (FMV)</td><td>Flat-rate baseline only</td><td>The liquidity-scaled power curve beats the flat rate in both auctions (1.083 against 1.115, 1.354 against 1.396)</td><td>Liquidity-scaled power curve, added after the test</td></tr>
           <tr><td>Bid ceilings</td><td>Not built</td><td>Not built</td><td>Not built; no test</td></tr>
         </tbody>
       </table>
@@ -217,7 +217,7 @@
         <p>Think of the market band as a shelf of past prices for similar base-price tags, and the valuation as a rough scouting estimate. Neither tells a team what it should bid until the remaining purse, squad needs and uncertainty are combined. <a href="learn.html">The learning guide</a> explains the pieces with worked examples.</p>
       </div>
 
-      <p class="footer">Built in the open. Figures come from iplt20.com and published media coverage; no figure here is an official IPL statement. Last updated 7 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
+      <p class="footer">Built in the open. Figures come from iplt20.com and published media coverage; no figure here is an official IPL statement. Last updated 14 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
     </div>
   </main>
   <script data-goatcounter="https://kshitijv97.goatcounter.com/count"

@@ -304,8 +304,8 @@ comparator in the 2026 test, not its headline</td>
 <tr>
 <td>FMV</td>
 <td>Flat-rate baseline only</td>
-<td>The power-liquidity curve beats the flat rate in both folds (1.055
-against 1.181, 1.387 against 1.390)</td>
+<td>The power-liquidity curve beats the flat rate in both folds (1.083
+against 1.115, 1.354 against 1.396)</td>
 <td>Power-liquidity curve, added after the test</td>
 </tr>
 <tr>
@@ -1574,15 +1574,21 @@ also active.</li>
 “BA Stokes” only if the surname-initial pair is unique among active
 people and unique within the auction pool.</li>
 <li><strong>Hand-checked override.</strong> A small file of confirmed
-links wins over all three.</li>
+links wins over all three. A blank id there means “deliberately
+unlinked”, for a player the loose tier had matched to someone else.</li>
+<li><strong>Earlier link.</strong> A player no tier matches keeps the
+link from the latest earlier auction under the same feed id. A quiet
+spell, or a namesake becoming active, no longer drops a link the
+pipeline already had.</li>
 </ol>
-<p>Every tier enforces one Cricsheet id per pool player. If two pool
-players resolve to the same id, both are left unmatched. If a name is
-shared by two active people, it stays unmatched. The rule is
-<strong>precision over recall</strong>: a wrong link assigns one
-player’s history to another, which is worse than admitting the history
-is missing. An unmatched player gets the no-history prior; a wrongly
-matched player gets a confident but false valuation.</p>
+<p>Every tier enforces one Cricsheet id per pool player, and each link
+records which tier made it. If two pool players resolve to the same id,
+both are left unmatched. If a name is shared by two active people, it
+stays unmatched. The rule is <strong>precision over recall</strong>: a
+wrong link assigns one player’s history to another, which is worse than
+admitting the history is missing. An unmatched player gets the
+no-history prior; a wrongly matched player gets a confident but false
+valuation.</p>
 <blockquote>
 <p><strong>Worked example.</strong> The 2026 pool contains Cameron
 Green. Cricsheet’s scorecard name is “C Green”. Another active player,
@@ -1594,11 +1600,14 @@ tier was added, Green fell through to the no-history prior. The fix
 raised the 2026 match rate, but it could not change the frozen 2026
 backtest, which had already been recorded. It helps the 2027 pool.</p>
 </blockquote>
-<p>The match rates tell the story: 69.7% of the 2023 pool, 67.5% of
-2024, 62.6% of 2025, and 46.3% of 2026. The 2026 pool is harder because
-it is dominated by uncapped Indian players and overseas players who have
-less covered history. The unmatched players are listed in the valuation
-report, not silently dropped.</p>
+<p>The match rates tell the story: 69.9% of the 2023 pool, 72.3% of
+2024, 69.4% of 2025, and 58.3% of 2026. Before the earlier-link tier and
+the December 2026 hand checks they were 69.7%, 67.5%, 62.6% and 46.3%.
+The hand checks also removed four wrong loose links, among them an
+uncapped Kuldip Yadav matched to India’s Kuldeep Yadav. The 2026 pool is
+harder because it is dominated by uncapped Indian players and overseas
+players who have less covered history. The unmatched players are listed
+in the valuation report, not silently dropped.</p>
 <blockquote>
 <p><strong>What this bought.</strong> A link layer that is conservative
 and auditable. The project knows which players are linked, which are
@@ -1656,20 +1665,20 @@ or ₹4.50 Cr.</p>
 <tbody>
 <tr>
 <td>Model</td>
-<td style="text-align: right;">0.669</td>
-<td style="text-align: right;">1.142</td>
+<td style="text-align: right;">0.684</td>
+<td style="text-align: right;">1.140</td>
 </tr>
 <tr>
 <td>Baseline</td>
-<td style="text-align: right;">1.192</td>
-<td style="text-align: right;">1.681</td>
+<td style="text-align: right;">1.124</td>
+<td style="text-align: right;">1.664</td>
 </tr>
 </tbody>
 </table>
 <p>The interface serves the baseline because the model did not clear its
-verdict. In the flat-rate version, that means 1.192 lakh per point: a
+verdict. In the flat-rate version, that means 1.124 lakh per point: a
 300-point player is worth about <span class="math inline">\(300 \cdot
-1.192 = 357.6\)</span> lakh, or ₹3.58 Cr. The served FMV is now a curve
+1.124 = 337.2\)</span> lakh, or ₹3.37 Cr. The served FMV is now a curve
 rather than a single rate (Chapter 16), but the flat rate remains the
 reference and the report still prints it. The 2025 mega auction is
 reported as a diagnostic only; its rate is higher, which is one reason
@@ -1689,7 +1698,7 @@ choice.</p>
 \text{FMV}_{90} = \text{rate} \cdot q_{90}.
 \]</span></p>
 <p>If the point interval is 120 to 600 with a median of 270, and the
-rate is 1.192, the FMV interval is 143 to 715 lakh with a median of 322
+rate is 1.124, the FMV interval is 135 to 674 lakh with a median of 303
 lakh.</p>
 <blockquote>
 <p><strong>Why a median rate?</strong> Price per point is skewed. A few
@@ -1793,39 +1802,40 @@ verdict fold.</p>
 <tr>
 <td>2023</td>
 <td>2024</td>
-<td style="text-align: right;">1.181</td>
-<td style="text-align: right;">1.077</td>
-<td style="text-align: right;">1.055</td>
+<td style="text-align: right;">1.115</td>
+<td style="text-align: right;">1.103</td>
+<td style="text-align: right;">1.083</td>
 </tr>
 <tr>
 <td>2024</td>
 <td>2023</td>
-<td style="text-align: right;">1.390</td>
-<td style="text-align: right;">1.439</td>
-<td style="text-align: right;">1.387</td>
+<td style="text-align: right;">1.396</td>
+<td style="text-align: right;">1.416</td>
+<td style="text-align: right;">1.354</td>
 </tr>
 <tr>
 <td>2025 (diagnostic)</td>
 <td>2023, 2024</td>
-<td style="text-align: right;">0.803</td>
-<td style="text-align: right;">0.888</td>
-<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.844</td>
+<td style="text-align: right;">0.877</td>
+<td style="text-align: right;">0.813</td>
 </tr>
 </tbody>
 </table>
 <p>The liquidity form beats linear in both verdict folds, so it is
 chosen. The served parameters, refitted on 2023, 2024, and 2026, are
-<span class="math inline">\(a = -4.538054\)</span> and <span
-class="math inline">\(b = 0.802942\)</span>. The exponent is below 1. At
+<span class="math inline">\(a = -4.467908\)</span> and <span
+class="math inline">\(b = 0.772455\)</span>. The exponent is below 1. At
 the median, price per point <strong>falls</strong> as points rise. The
 curve does not price stars above the flat rate; it prices them below it
 in relative terms.</p>
-<p>Notice the diagnostic row: on the 2025 mega auction, linear has the
-lowest error (0.803), and the chosen liquidity curve is second (0.828).
-The selection rule deliberately does not use the mega auction, so this
-does not change the choice. It is still a warning: the chosen form is
-not uniformly better, and a different auction type can favour a
-different shape.</p>
+<p>Notice the diagnostic row: on the 2025 mega auction, the chosen
+liquidity curve also has the lowest error (0.813, against 0.844 for
+linear). The selection rule deliberately does not use the mega auction,
+so this does not decide anything. It is still a warning in the other
+direction: before the December 2026 link fixes, linear led on 2025
+(0.803 against 0.828), so the ordering on a different auction type moves
+with which players are linked.</p>
 <p>That result deserves a pause, because the motivation for the curve
 was that a flat rate undervalues stars. The selection rule, however, was
 median absolute log error, not star pricing. The fitted median
@@ -1840,13 +1850,13 @@ decision-maker cares most about.</p>
 <p><strong>Worked example.</strong> Take a player predicted at 300
 points. With the served curve and 2026 liquidity, the FMV is <span
 class="math display">\[
-e^{-4.538} \cdot 300^{0.803} \cdot 308.5 \approx 0.01068 \cdot 97.4
-\cdot 308.5 \approx 321 \text{ lakh}.
+e^{-4.468} \cdot 300^{0.772} \cdot 308.5 \approx 0.01147 \cdot 81.9
+\cdot 308.5 \approx 290 \text{ lakh}.
 \]</span> At 600 points, the FMV is <span class="math display">\[
-e^{-4.538} \cdot 600^{0.803} \cdot 308.5 \approx 0.01068 \cdot 169.9
-\cdot 308.5 \approx 560 \text{ lakh}.
-\]</span> Doubling the points raises the FMV by a factor of about 1.74,
-not 2. The flat rate would have given 715 lakh for 600 points. The curve
+e^{-4.468} \cdot 600^{0.772} \cdot 308.5 \approx 0.01147 \cdot 140.0
+\cdot 308.5 \approx 495 \text{ lakh}.
+\]</span> Doubling the points raises the FMV by a factor of about 1.71,
+not 2. The flat rate would have given 674 lakh for 600 points. The curve
 says the median market pays less than proportional for the extra
 points.</p>
 </blockquote>
@@ -1857,11 +1867,11 @@ rule fixed before scoring. The parameters and the fold errors are
 committed, so the choice can be checked.</p>
 </blockquote>
 <blockquote>
-<p><strong>What this cost.</strong> The verdict-fold errors are 1.055
-and 1.387 in log units, which are factors of about <span
-class="math inline">\(e^{1.055} \approx 2.9\)</span> and <span
-class="math inline">\(e^{1.387} \approx 4.0\)</span> either way. The
-diagnostic error is 0.828, a factor of about 2.3. Points explain price
+<p><strong>What this cost.</strong> The verdict-fold errors are 1.083
+and 1.354 in log units, which are factors of about <span
+class="math inline">\(e^{1.083} \approx 3.0\)</span> and <span
+class="math inline">\(e^{1.354} \approx 3.9\)</span> either way. The
+diagnostic error is 0.813, a factor of about 2.3. Points explain price
 loosely. The FMV is a rough anchor, not a precise valuation, and the
 report says so. A bid ceiling should lean more on the market price
 quantiles than on the FMV point estimate.</p>
@@ -1949,38 +1959,39 @@ season. A tie does not count as beating it. The committed results:</p>
 <tr>
 <td>2023</td>
 <td style="text-align: right;">228</td>
-<td style="text-align: right;">0.509</td>
-<td style="text-align: right;">0.455</td>
+<td style="text-align: right;">0.511</td>
+<td style="text-align: right;">0.456</td>
 <td>Model</td>
 </tr>
 <tr>
 <td>2024</td>
-<td style="text-align: right;">223</td>
-<td style="text-align: right;">0.498</td>
-<td style="text-align: right;">0.507</td>
+<td style="text-align: right;">224</td>
+<td style="text-align: right;">0.492</td>
+<td style="text-align: right;">0.512</td>
 <td>Baseline</td>
 </tr>
 <tr>
 <td>2025</td>
-<td style="text-align: right;">227</td>
-<td style="text-align: right;">0.655</td>
-<td style="text-align: right;">0.613</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">0.665</td>
+<td style="text-align: right;">0.622</td>
 <td>Model</td>
 </tr>
 </tbody>
 </table>
-<p>The model wins two of three and loses 2024 by 0.009. Under the rule,
+<p>The model wins two of three and loses 2024 by 0.020. Under the rule,
 the verdict is <strong>not usable</strong>, and the interface serves the
 baseline. The 2024 loss is small enough to be noise, but the rule was
 fixed before the evaluation. Changing the rule after seeing the result
 would make the verdict meaningless.</p>
 <p>The component scores show where the model is strong and weak. The
-per-match Spearman is 0.371 in 2023, 0.177 in 2024, and 0.385 in 2025.
-The matches MAE is better than the baseline in all three seasons. The
-weak part is the per-match rate, not the playing-time model. That is why
-a later candidate combined the baseline’s per-match rate with the
-model’s expected matches. It was not served unless it beat the baseline
-in all three seasons, and the rule did not change.</p>
+per-match Spearman is 0.383 in 2023, 0.196 in 2024, and 0.373 in 2025.
+The matches MAE is better than the baseline in 2023 and 2024 and
+slightly worse in 2025. The weak part is the per-match rate, not the
+playing-time model. That is why a later candidate combined the
+baseline’s per-match rate with the model’s expected matches. It was not
+served unless it beat the baseline in all three seasons, and the rule
+did not change.</p>
 <p>The 2026 backtest adds a final data point: the model’s Spearman on
 the 2026 pool is 0.583 against the baseline’s 0.545. The model would
 have won on 2026. But the headline predictor was fixed from the
@@ -2027,7 +2038,7 @@ the same prior as the no-history branch of the model.</li>
 <p>The baseline’s simplicity is the point. It encodes the single
 strongest signal (last season) and a sensible fallback. If a more
 complex model cannot beat it, the complexity is not earning its place.
-In 2024, the model lost by 0.009; that is exactly the kind of gap that a
+In 2024, the model lost by 0.020; that is exactly the kind of gap that a
 complex model can produce by fitting noise.</p>
 <p>The baseline also has to be a <strong>full substitute</strong>. It
 carries its own 10th and 90th percentiles, computed by the same ratio
@@ -3006,8 +3017,8 @@ step.</p>
 but loses in one fold may be unstable. With only two or three folds, an
 average can hide a failure. Requiring a win in every fold is
 conservative: it reduces the chance of serving a model that happened to
-fit one auction. The cost is low power: a tiny loss, like the valuation
-model’s 0.009 in 2024, blocks the model even if it is probably noise.
+fit one auction. The cost is low power: a small loss, like the valuation
+model’s 0.020 in 2024, blocks the model even if it is probably noise.
 The project accepts that cost because the alternative, moving the bar
 after seeing the result, would make the verdict unfalsifiable.</p>
 </blockquote>
@@ -3379,7 +3390,7 @@ small.</p>
 <h3 id="why-the-valuation-stayed-on-the-baseline">30. Why the valuation
 stayed on the baseline</h3>
 <p>The valuation model won two of its three folds and lost the third by
-0.009. Under the rule, that is not usable. The 2026 backtest then showed
+0.020. Under the rule, that is not usable. The 2026 backtest then showed
 the model with a higher Spearman than the baseline (0.583 against
 0.545). If the project had chosen the model after seeing 2026, it would
 have looked justified. It did not, because the headline was fixed before
@@ -3398,44 +3409,45 @@ the run.</p>
 <tbody>
 <tr>
 <td>2023</td>
-<td style="text-align: right;">0.509</td>
-<td style="text-align: right;">0.455</td>
-<td style="text-align: right;">0.474</td>
-<td style="text-align: right;">+0.054</td>
+<td style="text-align: right;">0.511</td>
+<td style="text-align: right;">0.456</td>
+<td style="text-align: right;">0.475</td>
+<td style="text-align: right;">+0.055</td>
 </tr>
 <tr>
 <td>2024</td>
-<td style="text-align: right;">0.498</td>
-<td style="text-align: right;">0.507</td>
-<td style="text-align: right;">0.491</td>
-<td style="text-align: right;">−0.009</td>
+<td style="text-align: right;">0.492</td>
+<td style="text-align: right;">0.512</td>
+<td style="text-align: right;">0.495</td>
+<td style="text-align: right;">−0.020</td>
 </tr>
 <tr>
 <td>2025</td>
-<td style="text-align: right;">0.655</td>
-<td style="text-align: right;">0.613</td>
-<td style="text-align: right;">0.592</td>
-<td style="text-align: right;">+0.042</td>
+<td style="text-align: right;">0.665</td>
+<td style="text-align: right;">0.622</td>
+<td style="text-align: right;">0.604</td>
+<td style="text-align: right;">+0.043</td>
 </tr>
 </tbody>
 </table>
-<p>The 2024 loss is tiny. It could be noise. But the rule was “beat the
+<p>The 2024 loss is small. It could be noise. But the rule was “beat the
 baseline in every season”, and a tie or a loss does not count. The
 project could have changed the rule to “beat on average” after seeing
 the result, but then the verdict would be a post-hoc choice. The whole
 point of the rule is to prevent that.</p>
 <p>The component scores explain the weakness. The matches model beats
-the baseline’s matches MAE in all three seasons (3.585 vs 4.158, 3.586
-vs 4.126, 3.573 vs 3.586). The per-match Spearman is 0.371, 0.177, and
-0.385. The per-match rate is the weak part. A hybrid candidate combined
-the baseline’s per-match rate with the model’s expected matches. It
-scores 0.474 in 2023 (above the baseline), 0.491 in 2024 (below), and
-0.592 in 2025 (below), so it also fails the all-seasons rule. The rule
-did not change, and the served source remains the baseline.</p>
-<p>The no-history share is 9.2% in 2023, 4.9% in 2024, and 12.3% in
+the baseline’s matches MAE in 2023 and 2024 (3.578 vs 4.158, 3.597 vs
+4.107) and is slightly worse in 2025 (3.589 vs 3.539). The per-match
+Spearman is 0.383, 0.196, and 0.373. The per-match rate is the weak
+part. A hybrid candidate combined the baseline’s per-match rate with the
+model’s expected matches. It scores 0.475 in 2023 (above the baseline),
+0.495 in 2024 (below), and 0.604 in 2025 (below), so it also fails the
+all-seasons rule. The rule did not change, and the served source remains
+the baseline.</p>
+<p>The no-history share is 9.2% in 2023, 5.4% in 2024, and 13.0% in
 2025. Those players are valued from a prior, which limits how well the
-model can rank them. The match rate is another limit: 69.7%, 67.5%,
-62.6%, and 46.3% across the four pools. A model cannot rank a player
+model can rank them. The match rate is another limit: 69.9%, 72.3%,
+69.4%, and 58.3% across the four pools. A model cannot rank a player
 whose history it cannot see.</p>
 <blockquote>
 <p><strong>What would change the verdict.</strong> A better per-match
@@ -3644,7 +3656,7 @@ and error metrics, because neither tells the whole story.</p>
 <p><strong>10. Small samples demand humility.</strong> One auction has
 70 to 180 sold players. A few players can move a score by several
 points. The reports state the row count next to every number and warn
-that small gaps are noise. A difference of 0.009 in Spearman is not a
+that small gaps are noise. A difference of 0.020 in Spearman is not a
 decisive win or loss.</p>
 <p><strong>11. Missing data is a signal, not a gap to fill.</strong>
 Unmatched players get a flagged prior, not a guessed link. The
@@ -4210,13 +4222,19 @@ a machine that has the committed record. That is intentional.</p>
 <tbody>
 <tr>
 <td><code>data/&lt;year&gt;/sales.csv</code></td>
-<td>The auction rows: player, base price, role, origin, status, price,
-buyer.</td>
+<td>A recorded auction’s rows: player, base price, role, origin, status,
+price, buyer.</td>
+</tr>
+<tr>
+<td><code>data/&lt;year&gt;/pool.csv</code></td>
+<td>An auction not yet held (2027): the official list in lot order, with
+set, base price, role, origin and capped status, and no outcome
+columns.</td>
 </tr>
 <tr>
 <td><code>data/&lt;year&gt;/teams.csv</code></td>
 <td>Starting purse, retained count, retained overseas, published final
-purse.</td>
+purse (blank before the auction).</td>
 </tr>
 <tr>
 <td><code>data/valuation/player_matches.csv.gz</code></td>
