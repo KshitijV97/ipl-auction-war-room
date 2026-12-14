@@ -15,6 +15,7 @@ Each fold holds out one auction and trains on the others. 2026 is held out for M
 - **Price quantiles**: not usable beyond its baseline. The model does not beat the baseline on pinball in both the 2023 and 2024 folds.
 - **Price quantiles used by M5**: the base-price-band baseline.
 - **Buyer**: usable by M5. The model beats its baseline on log_loss in both the 2023 and 2024 folds.
+- **Buyer during an auction**: pre-auction model, updated for legal state. Re-evaluated on the live state, the model beats uniform over the legal teams in both the 2023 and 2024 folds. The edge is small, so M5 also runs uniform weights as a stress test.
 - **P(sold | shortlisted)**: usable by M5. The model beats its baseline on log_loss in both the 2023 and 2024 folds.
 
 ## Price quantiles
@@ -50,6 +51,23 @@ Without 2025 (2023 and 2024 folds only):
 |---|---|---|---|---|
 | 2023 | 2024 | 80 | 2.288 / 2.303 | 0.362 / 0.237 |
 | 2024 | 2023 | 72 | 2.287 / 2.303 | 0.375 / 0.319 |
+
+## Buyer during an auction
+
+P1-6. The same fitted model, re-evaluated on each team's state after every sale, over the teams the rules engine says can legally buy at base price (purse, squad and overseas limits and the minimum-remaining-budget reserve). Baseline: uniform over those same teams. Sales are taken in row order, which is not true lot order, so these are estimates. Served label: pre-auction model, updated for legal state.
+
+| Test year | Trained on | Rows | log_loss (model / baseline) | top3_hit (model / baseline) |
+|---|---|---|---|---|
+| 2023 | 2024, 2025 | 80 | 1.982 / 1.997 | 0.512 / 0.450 |
+| 2024 | 2023, 2025 | 72 | 1.940 / 1.994 | 0.583 / 0.597 |
+| 2025 (diagnostic) | 2023, 2024 | 182 | 2.140 / 2.186 | 0.478 / 0.335 |
+
+Without 2025 (2023 and 2024 folds only):
+
+| Test year | Trained on | Rows | log_loss (model / baseline) | top3_hit (model / baseline) |
+|---|---|---|---|---|
+| 2023 | 2024 | 80 | 1.986 / 1.997 | 0.512 / 0.450 |
+| 2024 | 2023 | 72 | 1.944 / 1.994 | 0.597 / 0.597 |
 
 ## P(sold | shortlisted)
 

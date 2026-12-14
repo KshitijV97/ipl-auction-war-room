@@ -2,6 +2,10 @@
 
 Eligibility (KTD4) uses the pre-auction snapshot and the player's base price,
 never the final price. The baseline is uniform over eligible teams.
+
+``probabilities`` takes an optional ``allowed`` set of team codes. Fitting and
+the fold verdicts never pass it. During an auction, ``auction.market.live``
+passes the teams the rules engine says can still buy (P1-6).
 """
 
 import math
@@ -34,9 +38,19 @@ def _features(player: PlayerRow, team: TeamRow, mean_purse: float) -> list[float
     ]
 
 
-def _choice_set(player: PlayerRow, teams: tuple[TeamRow, ...]):
+def _candidates(
+    player: PlayerRow, teams: tuple[TeamRow, ...], allowed: set[str] | None
+) -> list[TeamRow]:
+    if allowed is None:
+        return [t for t in teams if eligible(player, t)]
+    return [t for t in teams if t.team in allowed]
+
+
+def _choice_set(
+    player: PlayerRow, teams: tuple[TeamRow, ...], allowed: set[str] | None = None
+):
     mean_purse = sum(t.purse for t in teams) / len(teams)
-    cands = [t for t in teams if eligible(player, t)]
+    cands = _candidates(player, teams, allowed)
     x = np.array([_features(player, t, mean_purse) for t in cands]).reshape(
         -1, N_FEATURES
     )
@@ -55,9 +69,12 @@ class UniformBuyer:
         pass
 
     def probabilities(
-        self, player: PlayerRow, teams: tuple[TeamRow, ...]
+        self,
+        player: PlayerRow,
+        teams: tuple[TeamRow, ...],
+        allowed: set[str] | None = None,
     ) -> dict[str, float]:
-        cands = [t for t in teams if eligible(player, t)]
+        cands = _candidates(player, teams, allowed)
         return {t.team: 1 / len(cands) for t in cands}
 
 
@@ -84,9 +101,12 @@ class BuyerModel:
         self.theta = minimize(loss, np.zeros(N_FEATURES), jac=True, method="L-BFGS-B").x
 
     def probabilities(
-        self, player: PlayerRow, teams: tuple[TeamRow, ...]
+        self,
+        player: PlayerRow,
+        teams: tuple[TeamRow, ...],
+        allowed: set[str] | None = None,
     ) -> dict[str, float]:
-        cands, x = _choice_set(player, teams)
+        cands, x = _choice_set(player, teams, allowed)
         if not cands:
             return {}
         p = _softmax(x @ self.theta)

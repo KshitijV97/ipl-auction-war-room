@@ -1,6 +1,6 @@
 """Render the market model evaluation as Markdown (reproducible: fixed rounding, fixed solvers)."""
 
-from . import buyer, population, price, sold
+from . import buyer, live, population, price, sold
 from .evaluate import FoldResult, beats_baseline, run_folds
 from .features import MarketYear, load_market_year
 
@@ -38,6 +38,21 @@ def _verdict(name: str, results: list[FoldResult], metric: str) -> str:
     return f"- **{name}**: not usable beyond its baseline. The model does not beat the baseline on {metric} in both the 2023 and 2024 folds."
 
 
+def _live_verdict(results: list[FoldResult]) -> str:
+    v = beats_baseline(results, "log_loss")
+    if v is None:
+        return "- **Buyer during an auction**: no verdict, the 2023 and 2024 folds are not both available."
+    edge = (
+        "beats uniform over the legal teams"
+        if v
+        else "does not beat uniform over the legal teams"
+    )
+    return (
+        f"- **Buyer during an auction**: {live.LABEL}. Re-evaluated on the live state, the model {edge} in both the 2023 and 2024 folds. "
+        "The edge is small, so M5 also runs uniform weights as a stress test."
+    )
+
+
 def _section(title, note, results, variant, metrics):
     out = [f"## {title}", "", note, "", *_table(results, metrics), ""]
     out += ["Without 2025 (2023 and 2024 folds only):", ""]
@@ -58,6 +73,10 @@ def render_report(data: dict[int, MarketYear] | None = None) -> str:
     )
     buyer_two = run_folds(
         WITHOUT_2025, data, buyer.BuyerModel, buyer.UniformBuyer, buyer.score
+    )
+    live_all = run_folds(YEARS, data, buyer.BuyerModel, buyer.UniformBuyer, live.score)
+    live_two = run_folds(
+        WITHOUT_2025, data, buyer.BuyerModel, buyer.UniformBuyer, live.score
     )
     status = sold.evaluability(data, YEARS)
 
@@ -86,6 +105,7 @@ def render_report(data: dict[int, MarketYear] | None = None) -> str:
         chosen = "the base-price-band baseline"
     lines.append(f"- **Price quantiles used by M5**: {chosen}.")
     lines.append(_verdict("Buyer", buyer_all, "log_loss"))
+    lines.append(_live_verdict(live_all))
     if status == "not_evaluable":
         scoped = sum(data[y].p_sold_scope is not None for y in YEARS)
         lines.append(
@@ -124,6 +144,13 @@ def render_report(data: dict[int, MarketYear] | None = None) -> str:
         "Scored on sold players. Probabilities are over teams that could legally buy at base price from the pre-auction snapshot. Baseline: uniform over those teams. log_loss for ten equal teams is 2.303.",
         buyer_all,
         buyer_two,
+        ["log_loss", "top3_hit"],
+    )
+    lines += _section(
+        "Buyer during an auction",
+        f"P1-6. The same fitted model, re-evaluated on each team's state after every sale, over the teams the rules engine says can legally buy at base price (purse, squad and overseas limits and the minimum-remaining-budget reserve). Baseline: uniform over those same teams. Sales are taken in row order, which is not true lot order, so these are estimates. Served label: {live.LABEL}.",
+        live_all,
+        live_two,
         ["log_loss", "top3_hit"],
     )
     if sold_all is not None:
