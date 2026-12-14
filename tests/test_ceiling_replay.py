@@ -1,10 +1,14 @@
 """The 2026 replay check's mechanics on synthetic lots (no 2026 data)."""
 
+import pytest
+
+from auction.ceiling import replay
 from auction.ceiling.inputs import LINKED, NO_RECORD, CeilingInput
 from auction.ceiling.replay import Lot, ReplayCheck, actual_run, run_team
 from auction.ceiling.report import render
 from auction.market.features import PlayerRow, TeamRow
 from auction.rules import load_rules
+from auction.valuation import evaluate, fmv
 
 RULES = load_rules(2026)  # squad 18-25, b_min 30
 
@@ -77,3 +81,40 @@ def test_actual_run_and_report():
     assert "Ceilings beat band median for 1 of 1 teams" in text
     assert "| T | 130 (2, ₹2.30 Cr) |" in text
     assert "retrospective check" in text
+
+
+def test_the_replay_fmv_curve_never_sees_the_replayed_prices(monkeypatch):
+    # The served FMV curve (data/valuation/verdict.json) is fitted on 2023, 2024
+    # and 2026 prices, so a 2026 check that used it would be in-sample. Nothing
+    # refuses that once 2026 is recorded: the replay must refit without 2026 and
+    # hand that curve, not the served one, to its inputs.
+    priced, fitted = [], []
+
+    def pairs(rows, year, kind, data_dir):
+        priced.append(year)
+        return [(100.0, 50.0, False)]
+
+    def fit(form, players, years):
+        fitted.append(tuple(years))
+        return fmv.FmvCurve(form, 1.0, 0.5)
+
+    monkeypatch.setattr(evaluate, "sale_pairs", pairs)
+    monkeypatch.setattr(fmv, "fit_curve", fit)
+    verdict = replay.replay_verdict(rows=[])
+    assert priced and replay.YEAR not in priced
+    assert fitted and all(replay.YEAR not in years for years in fitted)
+    assert (verdict["fmv_curve"]["a"], verdict["fmv_curve"]["b"]) == (1.0, 0.5)
+
+    class Stop(Exception):
+        pass
+
+    seen = {}
+
+    def inputs(year, train_years, given, data_dir, rows):
+        seen["verdict"] = given
+        raise Stop
+
+    monkeypatch.setattr(replay, "recorded_inputs", inputs)
+    with pytest.raises(Stop):
+        replay.run(rows=[])
+    assert seen["verdict"] == verdict
