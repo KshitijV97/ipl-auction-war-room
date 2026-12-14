@@ -86,7 +86,7 @@ def test_the_plan_fills_the_open_slots_and_the_uncalibrated_row_is_band_only(she
     by_id = {c.player_id: c for c in sheet.ceilings["RICH"]}
     planned = {pid for pid, c in by_id.items() if c.calibrated and c.price}
     assert planned == {"a", "b"}
-    assert by_id["d"].bound == "band_only" and by_id["d"].price == 75  # band median
+    assert by_id["d"].bound == "band_only" and by_id["d"].price == 300  # band q90
 
 
 def test_render_lists_each_team_and_flags_the_sheet_untested(sheet):

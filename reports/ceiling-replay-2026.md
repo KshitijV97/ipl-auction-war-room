@@ -22,23 +22,23 @@ Strategies:
 ## Result
 
 - Legal squads: 40 of 40 runs.
-- Ceilings beat band median for 3 of 10 teams, and FMV median for 6 of 10.
-- League total points: ceilings 6699, band median 8614, fmv median 6310, real buys 7106.
+- Ceilings beat band median for 5 of 10 teams, and FMV median for 9 of 10.
+- League total points: ceilings 9678, band median 8614, fmv median 6310, real buys 7106.
 
 Each cell: realised points (players bought, spend).
 
 | Team | Ceilings | Band median | FMV median | Real buys |
 |---|---:|---:|---:|---:|
-| CSK | 857 (9, ₹11.60 Cr) | 924 (9, ₹11.55 Cr) | 595 (9, ₹10.45 Cr) | 463 (9, ₹41.00 Cr) |
-| DC | 857 (8, ₹11.30 Cr) | 1141 (8, ₹11.50 Cr) | 595 (8, ₹9.55 Cr) | 1345 (8, ₹21.45 Cr) |
-| GT | 857 (5, ₹7.55 Cr) | 378 (5, ₹7.50 Cr) | 378 (5, ₹7.50 Cr) | 671 (5, ₹10.95 Cr) |
-| KKR | 857 (13, ₹16.10 Cr) | 1695 (13, ₹15.15 Cr) | 1149 (13, ₹12.35 Cr) | 1882 (13, ₹63.85 Cr) |
-| LSG | 857 (6, ₹9.80 Cr) | 924 (6, ₹9.50 Cr) | 595 (6, ₹8.50 Cr) | 716 (6, ₹18.40 Cr) |
+| CSK | 1520 (9, ₹32.85 Cr) | 924 (9, ₹11.55 Cr) | 595 (9, ₹10.45 Cr) | 463 (9, ₹41.00 Cr) |
+| DC | 871 (8, ₹18.75 Cr) | 1141 (8, ₹11.50 Cr) | 595 (8, ₹9.55 Cr) | 1345 (8, ₹21.45 Cr) |
+| GT | 1300 (5, ₹10.80 Cr) | 378 (5, ₹7.50 Cr) | 378 (5, ₹7.50 Cr) | 671 (5, ₹10.95 Cr) |
+| KKR | 1648 (13, ₹48.85 Cr) | 1695 (13, ₹15.15 Cr) | 1149 (13, ₹12.35 Cr) | 1882 (13, ₹63.85 Cr) |
+| LSG | 871 (6, ₹17.00 Cr) | 924 (6, ₹9.50 Cr) | 595 (6, ₹8.50 Cr) | 716 (6, ₹18.40 Cr) |
 | MI | 554 (5, ₹2.40 Cr) | 378 (2, ₹2.75 Cr) | 378 (2, ₹2.75 Cr) | 221 (5, ₹2.20 Cr) |
-| PBKS | 857 (4, ₹5.80 Cr) | 378 (4, ₹5.50 Cr) | 378 (4, ₹5.50 Cr) | 815 (4, ₹8.00 Cr) |
-| RCB | 73 (8, ₹7.35 Cr) | 932 (8, ₹7.85 Cr) | 378 (8, ₹8.45 Cr) | 583 (8, ₹16.15 Cr) |
-| RR | 73 (9, ₹7.10 Cr) | 932 (9, ₹6.45 Cr) | 932 (9, ₹7.05 Cr) | 355 (9, ₹13.40 Cr) |
-| SRH | 857 (10, ₹10.10 Cr) | 932 (10, ₹8.45 Cr) | 932 (10, ₹9.05 Cr) | 55 (10, ₹20.05 Cr) |
+| PBKS | 516 (4, ₹6.80 Cr) | 378 (4, ₹5.50 Cr) | 378 (4, ₹5.50 Cr) | 815 (4, ₹8.00 Cr) |
+| RCB | 428 (8, ₹14.00 Cr) | 932 (8, ₹7.85 Cr) | 378 (8, ₹8.45 Cr) | 583 (8, ₹16.15 Cr) |
+| RR | 428 (9, ₹13.55 Cr) | 932 (9, ₹6.45 Cr) | 932 (9, ₹7.05 Cr) | 355 (9, ₹13.40 Cr) |
+| SRH | 1542 (10, ₹22.55 Cr) | 932 (10, ₹8.45 Cr) | 932 (10, ₹9.05 Cr) | 55 (10, ₹20.05 Cr) |
 
 Illegal squads: none.
 

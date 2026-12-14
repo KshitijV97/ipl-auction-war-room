@@ -19,17 +19,17 @@ which one set it (``bound``):
   as good as passing (``V_with(p) >= V_without``). Points are the objective
   and money left after the auction buys nothing, so when a team's purse does
   not bind this price runs up to its whole legal maximum;
-- ``market``: the going rate, the larger of the price band's median and the
-  FMV median: pay no more than players at his base price usually fetch, or
-  than the fair value of his predicted points (user decision, 14 Dec 2026;
-  the 90th percentiles ran about 3x the median and the FMV interval is not
-  an auction-price interval);
+- ``market``: the larger of the price band's 90th percentile (the top of
+  what players at his base price have sold for) and the FMV median (the
+  going rate for his predicted points). The band is a distribution of real
+  sale prices; the FMV interval is not, so only its median is used: its 90th
+  percentile runs about 3x the median (user decision, 14 Dec 2026);
 - ``legal``: the highest bid the rules engine allows, reserve included.
 
 An uncalibrated row (no usable history, P1-5) has only a role-prior value, so
 the plan never counts it, as a buy or as an alternative. Its ceiling is the
-band-only one: the band's median or the legal maximum, whichever is lower
-(``band_only``). All prices are rounded down to the bid ladder.
+band-only one: the band's 90th percentile or the legal maximum, whichever is
+lower (``band_only``). All prices are rounded down to the bid ladder.
 """
 
 from collections.abc import Sequence
@@ -44,6 +44,7 @@ from ..rules import RuleSet
 from .inputs import CeilingInput
 
 TOLERANCE = 1e-6  # points; HiGHS solves these small programs to optimality
+LADDER_SLACK = 1e-6  # lakh; floating-point slack when rounding a cap down to the ladder
 PLAN, MARKET, LEGAL, BAND_ONLY = "plan", "market", "legal", "band_only"
 
 
@@ -61,9 +62,7 @@ class Ceiling:
     price: int | None  # lakh; None means do not bid, even at base
     bound: str | None  # plan, market, legal or band_only: which limit set the price
     plan_price: int | None  # the plan's indifference price; None when uncalibrated
-    market_cap: (
-        int  # band median, or the larger of band and FMV medians when calibrated
-    )
+    market_cap: int  # band q90, or the larger of it and the FMV median when calibrated
     legal_max: int | None  # the highest legal bid; None when the team cannot buy
     calibrated: bool
 
@@ -152,14 +151,17 @@ def legal_max(row: CeilingInput, team: TeamRow, rules: RuleSet) -> int | None:
 
 
 def market_cap(row: CeilingInput, rules: RuleSet) -> int:
-    """The going rate, rounded down to the ladder (never below base).
+    """The top of the market's range, rounded down to the ladder (never below base).
 
-    The larger of the band median and, for a calibrated row, the FMV median.
+    The larger of the band's 90th percentile and, for a calibrated row, the
+    FMV median. Never the FMV's 90th percentile.
     """
-    top = float(row.price_lakh[1])
+    top = float(row.price_lakh[2])
     if row.fmv_calibrated:
         top = max(top, float(row.fmv_lakh[1]))
-    prices = ladder(row.player.base_price, top, rules)
+    # The band is base * exp(log ratio), which can land a hair under a price on
+    # the ladder (1199.99... for 1200); do not let that cost a whole step.
+    prices = ladder(row.player.base_price, top + LADDER_SLACK, rules)
     return prices[-1] if prices else row.player.base_price
 
 

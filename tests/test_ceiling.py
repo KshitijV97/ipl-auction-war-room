@@ -1,5 +1,6 @@
 """M5 ceiling engine: rule edge cases on hand-solved examples (P1-7 exit check)."""
 
+import math
 from dataclasses import replace
 
 import pytest
@@ -11,6 +12,7 @@ from auction.ceiling.ilp import (
     PLAN,
     best_plan,
     ceiling,
+    market_cap,
     team_ceilings,
 )
 from auction.ceiling.inputs import (
@@ -31,10 +33,10 @@ RULES = load_rules(2027)  # squad 18-25, 8 overseas, b_min 30, steps 5/10/20
 def row(
     pid, value, base, q50=None, q90=10_000, overseas=False, calibrated=True, fmv=0.0
 ):
-    """A player whose market cap does not bind unless ``q50`` or ``fmv`` says so.
+    """A player whose market cap does not bind unless ``q90`` or ``fmv`` says so.
 
     Without ``q50`` the band median is out of reach but he never sells, so he
-    costs his base price and the cap (the band or FMV median) stays slack.
+    costs his base price; the cap (band q90 or FMV median) stays slack.
     """
     p_sold = 0.0 if q50 is None else 1.0
     q50 = 10_000 if q50 is None else q50
@@ -114,10 +116,10 @@ def test_a_player_worse_than_his_alternative_gets_no_ceiling():
 def test_an_uncalibrated_row_gets_the_band_only_ceiling():
     r = row("n", 100, 30, 35, 47, calibrated=False, fmv=5000)
     c = ceiling(r, [], team(300, 15), RULES)
-    assert c.price == 35  # the band's median, on the ladder; FMV ignored
-    assert c.plan_price is None and c.market_cap == 35
+    assert c.price == 45  # the band's q90 (47) rounded down to the ladder; FMV ignored
+    assert c.plan_price is None and c.market_cap == 45
     assert c.bound == BAND_ONLY and not c.calibrated
-    # When the reserve leaves less than the band's median, the rules bind.
+    # When the reserve leaves less than the band's q90, the rules bind.
     tight = ceiling(r, [], team(240, 15), RULES)
     assert tight.price == 30 and tight.bound == LEGAL
 
@@ -130,12 +132,21 @@ def test_the_plan_ignores_uncalibrated_rows():
     assert ceiling(real, [prior], team(1000, 1), RULES).plan_price == 1000
 
 
-def test_a_calibrated_row_is_capped_at_the_higher_of_band_and_fmv_medians():
-    r = row("f", 100, 30, 35, 470, fmv=62)
+def test_a_calibrated_row_is_capped_at_the_band_q90_or_the_fmv_median():
+    r = row("f", 100, 30, 35, 47, fmv=62)
     c = ceiling(r, [], team(300, 15), RULES)
     assert c.market_cap == 60 and c.price == 60 and c.bound == MARKET  # FMV median
-    band = ceiling(row("b", 100, 30, 55, 470, fmv=40), [], team(300, 15), RULES)
-    assert band.market_cap == 55 and band.bound == MARKET  # band median higher
+    band = ceiling(row("b", 100, 30, 35, 55, fmv=40), [], team(300, 15), RULES)
+    assert band.market_cap == 55 and band.bound == MARKET  # band q90 higher
+    # The FMV's 90th percentile is not a price range and never raises the cap.
+    wide = replace(r, fmv_lakh=(0.0, 62.0, 900.0))
+    assert ceiling(wide, [], team(300, 15), RULES).market_cap == 60
+
+
+def test_a_cap_a_hair_under_a_ladder_price_keeps_that_price():
+    # 150 * exp(log 8) is 1199.999... in floating point, not 1200.
+    r = row("g", 100, 150, 150, 150 * math.exp(math.log(1200 / 150)) - 1e-9)
+    assert market_cap(r, RULES) == 1200
 
 
 def test_a_slack_purse_runs_the_plan_up_to_the_legal_maximum():
