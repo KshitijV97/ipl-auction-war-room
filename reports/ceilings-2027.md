@@ -26,7 +26,7 @@ A team's ceiling for a player is the lowest of three limits; **Set by** names th
 
 Players with no usable history (`thin_history` or `no_record`) have only a role prior for value. They are left out of every plan and get a **band-only** ceiling: the price band's 90th percentile, or the legal limit if lower. No FMV sets their ceiling.
 
-A team lists only the calibrated players in its single best plan, one per open slot. A player outside it has no ceiling for that team: the plan prefers its targets. If a target goes elsewhere, re-plan; this sheet does not list backups.
+A team's **first choices** are the calibrated players in its best plan, at most one per open slot. Every team values players the same way, so the ten plans overlap and most teams will lose most of their first choices. Its **second choices** are the best plan once every first choice has gone elsewhere, with ceilings from that plan. A player in neither list has no ceiling for that team. During the auction, `python -m auction replan` re-solves a team from its current purse and slots and the players still to come.
 
 ## Pool
 
@@ -38,6 +38,8 @@ A team lists only the calibrated players in its single best plan, one per open s
 
 Purse ₹28.05 Cr; squad 19, so 6 open slots (2 overseas); must still buy 0.
 
+First choices:
+
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
 | Allah Mohammad Ghazanfar | ₹1.50 Cr | **₹14.40 Cr** | market cap | ₹22.00 Cr | ₹14.40 Cr | linked | override |
@@ -47,11 +49,24 @@ Purse ₹28.05 Cr; squad 19, so 6 open slots (2 overseas); must still buy 0.
 | Kodimela Himateja | ₹0.30 Cr | **₹10.80 Cr** | market cap | ₹19.00 Cr | ₹10.80 Cr | linked | initial |
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹10.60 Cr** | market cap | ₹18.80 Cr | ₹10.60 Cr | linked | exact |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Deepak Chahar | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹23.20 Cr | ₹17.40 Cr | linked | initial |
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹18.80 Cr | ₹17.40 Cr | linked | alias |
+| Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹22.20 Cr | ₹10.20 Cr | linked | initial |
+| Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹19.00 Cr | ₹10.00 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹19.20 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹18.40 Cr | ₹9.00 Cr | linked | exact |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### DC
 
 Purse ₹39.50 Cr; squad 16, so 9 open slots (4 overseas); must still buy 2.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -65,11 +80,27 @@ Purse ₹39.50 Cr; squad 16, so 9 open slots (4 overseas); must still buy 2.
 | Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹27.20 Cr | ₹10.20 Cr | linked | initial |
 | Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹23.20 Cr | ₹10.00 Cr | linked | initial |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹31.20 Cr | ₹17.40 Cr | linked | alias |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹31.20 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹28.60 Cr | ₹9.00 Cr | linked | exact |
+| Kusal Mendis | ₹1.00 Cr | **₹9.00 Cr** | market cap | ₹29.00 Cr | ₹9.00 Cr | linked | alias |
+| Rohan Kunnummal | ₹0.30 Cr | **₹8.80 Cr** | market cap | ₹28.40 Cr | ₹8.80 Cr | linked | exact |
+| Ajay Mandal | ₹0.30 Cr | **₹8.40 Cr** | market cap | ₹28.40 Cr | ₹8.40 Cr | linked | exact |
+| Andries Gous | ₹0.50 Cr | **₹8.40 Cr** | market cap | ₹28.00 Cr | ₹8.40 Cr | linked | initial |
+| Ottneil Baartman | ₹1.00 Cr | **₹8.40 Cr** | market cap | ₹28.20 Cr | ₹8.40 Cr | linked | initial |
+| Balasubramaniam Sachin | ₹0.30 Cr | **₹8.20 Cr** | market cap | ₹28.00 Cr | ₹8.20 Cr | linked | initial |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### GT
 
 Purse ₹8.75 Cr; squad 22, so 3 open slots (2 overseas); must still buy 0.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -77,11 +108,21 @@ Purse ₹8.75 Cr; squad 22, so 3 open slots (2 overseas); must still buy 0.
 | Pathum Nissanka | ₹0.75 Cr | **₹5.00 Cr** | plan | ₹5.00 Cr | ₹14.40 Cr | linked | alias |
 | Nitish Rana | ₹0.50 Cr | **₹4.20 Cr** | plan | ₹4.20 Cr | ₹12.40 Cr | linked | alias |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Atharva Taide | ₹0.30 Cr | **₹6.80 Cr** | plan | ₹6.80 Cr | ₹11.40 Cr | linked | exact |
+| Kodimela Himateja | ₹0.30 Cr | **₹6.40 Cr** | plan | ₹6.40 Cr | ₹10.80 Cr | linked | initial |
+| Mohammed Azharuddeen | ₹0.30 Cr | **₹6.00 Cr** | plan | ₹6.00 Cr | ₹10.60 Cr | linked | exact |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### KKR
 
 Purse ₹41.65 Cr; squad 17, so 8 open slots (3 overseas); must still buy 1.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -94,11 +135,26 @@ Purse ₹41.65 Cr; squad 17, so 8 open slots (3 overseas); must still buy 1.
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹10.60 Cr** | market cap | ₹30.40 Cr | ₹10.60 Cr | linked | exact |
 | Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹30.40 Cr | ₹10.20 Cr | linked | initial |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹34.60 Cr | ₹17.40 Cr | linked | alias |
+| Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹34.20 Cr | ₹10.00 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹34.80 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹34.20 Cr | ₹9.00 Cr | linked | exact |
+| Kusal Mendis | ₹1.00 Cr | **₹9.00 Cr** | market cap | ₹31.80 Cr | ₹9.00 Cr | linked | alias |
+| Rohan Kunnummal | ₹0.30 Cr | **₹8.80 Cr** | market cap | ₹34.20 Cr | ₹8.80 Cr | linked | exact |
+| Ajay Mandal | ₹0.30 Cr | **₹8.40 Cr** | market cap | ₹31.20 Cr | ₹8.40 Cr | linked | exact |
+| Balasubramaniam Sachin | ₹0.30 Cr | **₹8.20 Cr** | market cap | ₹31.20 Cr | ₹8.20 Cr | linked | initial |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### LSG
 
 Purse ₹47.45 Cr; squad 18, so 7 open slots (3 overseas); must still buy 0.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -110,11 +166,25 @@ Purse ₹47.45 Cr; squad 18, so 7 open slots (3 overseas); must still buy 0.
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹10.60 Cr** | market cap | ₹37.20 Cr | ₹10.60 Cr | linked | exact |
 | Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹37.20 Cr | ₹10.20 Cr | linked | initial |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Deepak Chahar | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹41.40 Cr | ₹17.40 Cr | linked | initial |
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹37.40 Cr | ₹17.40 Cr | linked | alias |
+| Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹37.20 Cr | ₹10.00 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹37.40 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹34.80 Cr | ₹9.00 Cr | linked | exact |
+| Kusal Mendis | ₹1.00 Cr | **₹9.00 Cr** | market cap | ₹34.40 Cr | ₹9.00 Cr | linked | alias |
+| Rohan Kunnummal | ₹0.30 Cr | **₹8.80 Cr** | market cap | ₹34.00 Cr | ₹8.80 Cr | linked | exact |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### MI
 
 Purse ₹30.25 Cr; squad 16, so 9 open slots (2 overseas); must still buy 2.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -128,11 +198,27 @@ Purse ₹30.25 Cr; squad 16, so 9 open slots (2 overseas); must still buy 2.
 | Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹17.80 Cr | ₹10.20 Cr | linked | initial |
 | Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹14.00 Cr | ₹9.80 Cr | linked | initial |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹22.00 Cr | ₹17.40 Cr | linked | alias |
+| Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹22.20 Cr | ₹10.00 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹22.80 Cr | ₹9.00 Cr | linked | exact |
+| Rohan Kunnummal | ₹0.30 Cr | **₹8.80 Cr** | market cap | ₹22.80 Cr | ₹8.80 Cr | linked | exact |
+| Ajay Mandal | ₹0.30 Cr | **₹8.40 Cr** | market cap | ₹22.00 Cr | ₹8.40 Cr | linked | exact |
+| Balasubramaniam Sachin | ₹0.30 Cr | **₹8.20 Cr** | market cap | ₹22.00 Cr | ₹8.20 Cr | linked | initial |
+| Vivek Shelar | ₹0.30 Cr | **₹8.00 Cr** | market cap | ₹21.40 Cr | ₹8.00 Cr | linked | exact |
+| Mahipal Lomror | ₹0.40 Cr | **₹7.80 Cr** | market cap | ₹21.80 Cr | ₹7.80 Cr | linked | initial |
+| Vidwath Kaverappa | ₹0.30 Cr | **₹7.80 Cr** | market cap | ₹19.20 Cr | ₹7.80 Cr | linked | initial |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### PBKS
 
 Purse ₹18.60 Cr; squad 19, so 6 open slots (2 overseas); must still buy 0.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -143,11 +229,24 @@ Purse ₹18.60 Cr; squad 19, so 6 open slots (2 overseas); must still buy 0.
 | Kodimela Himateja | ₹0.30 Cr | **₹9.60 Cr** | plan | ₹9.60 Cr | ₹10.80 Cr | linked | initial |
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹9.40 Cr** | plan | ₹9.40 Cr | ₹10.60 Cr | linked | exact |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Deepak Chahar | ₹2.00 Cr | **₹13.60 Cr** | plan | ₹13.60 Cr | ₹17.40 Cr | linked | initial |
+| Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹12.80 Cr | ₹10.20 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹9.80 Cr | ₹9.80 Cr | linked | initial |
+| Paul Walter | ₹0.50 Cr | **₹9.40 Cr** | plan | ₹9.40 Cr | ₹10.00 Cr | linked | initial |
+| Shai Hope | ₹2.00 Cr | **₹9.40 Cr** | plan | ₹9.40 Cr | ₹17.40 Cr | linked | alias |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹9.00 Cr | ₹9.00 Cr | linked | exact |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### RR
 
 Purse ₹27.05 Cr; squad 19, so 6 open slots (3 overseas); must still buy 0.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -158,11 +257,24 @@ Purse ₹27.05 Cr; squad 19, so 6 open slots (3 overseas); must still buy 0.
 | Kodimela Himateja | ₹0.30 Cr | **₹10.80 Cr** | market cap | ₹18.20 Cr | ₹10.80 Cr | linked | initial |
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹10.60 Cr** | market cap | ₹17.80 Cr | ₹10.60 Cr | linked | exact |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Deepak Chahar | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹22.00 Cr | ₹17.40 Cr | linked | initial |
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹17.80 Cr | ₹17.40 Cr | linked | alias |
+| Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹18.60 Cr | ₹10.20 Cr | linked | initial |
+| Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹18.00 Cr | ₹10.00 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹18.20 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹15.20 Cr | ₹9.00 Cr | linked | exact |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### RCB
 
 Purse ₹14.15 Cr; squad 20, so 5 open slots (1 overseas); must still buy 0.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -172,11 +284,23 @@ Purse ₹14.15 Cr; squad 20, so 5 open slots (1 overseas); must still buy 0.
 | Kodimela Himateja | ₹0.30 Cr | **₹8.00 Cr** | plan | ₹8.00 Cr | ₹10.80 Cr | linked | initial |
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹7.60 Cr** | plan | ₹7.60 Cr | ₹10.60 Cr | linked | exact |
 
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Pathum Nissanka | ₹0.75 Cr | **₹10.40 Cr** | plan | ₹10.40 Cr | ₹14.40 Cr | linked | alias |
+| Deepak Chahar | ₹2.00 Cr | **₹9.40 Cr** | plan | ₹9.40 Cr | ₹17.40 Cr | linked | initial |
+| Yash Dalal | ₹0.30 Cr | **₹9.00 Cr** | plan | ₹9.00 Cr | ₹10.20 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹5.40 Cr** | plan | ₹5.40 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹5.20 Cr** | plan | ₹5.20 Cr | ₹9.00 Cr | linked | exact |
+
 Band-only ceilings: 100 uncalibrated players (see the player table).
 
 ### SRH
 
 Purse ₹40.15 Cr; squad 18, so 7 open slots (3 overseas); must still buy 0.
+
+First choices:
 
 | Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
 |---|---:|---:|---|---:|---:|---|---|
@@ -187,6 +311,18 @@ Purse ₹40.15 Cr; squad 18, so 7 open slots (3 overseas); must still buy 0.
 | Kodimela Himateja | ₹0.30 Cr | **₹10.80 Cr** | market cap | ₹30.20 Cr | ₹10.80 Cr | linked | initial |
 | Mohammed Azharuddeen | ₹0.30 Cr | **₹10.60 Cr** | market cap | ₹30.00 Cr | ₹10.60 Cr | linked | exact |
 | Yash Dalal | ₹0.30 Cr | **₹10.20 Cr** | market cap | ₹29.80 Cr | ₹10.20 Cr | linked | initial |
+
+Second choices, if every first choice goes elsewhere:
+
+| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |
+|---|---:|---:|---|---:|---:|---|---|
+| Deepak Chahar | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹34.00 Cr | ₹17.40 Cr | linked | initial |
+| Shai Hope | ₹2.00 Cr | **₹17.40 Cr** | market cap | ₹30.00 Cr | ₹17.40 Cr | linked | alias |
+| Paul Walter | ₹0.50 Cr | **₹10.00 Cr** | market cap | ₹30.00 Cr | ₹10.00 Cr | linked | initial |
+| Yash Dhull | ₹0.30 Cr | **₹9.80 Cr** | market cap | ₹30.20 Cr | ₹9.80 Cr | linked | initial |
+| Ankit Kumar | ₹0.30 Cr | **₹9.00 Cr** | market cap | ₹27.40 Cr | ₹9.00 Cr | linked | exact |
+| Kusal Mendis | ₹1.00 Cr | **₹9.00 Cr** | market cap | ₹27.20 Cr | ₹9.00 Cr | linked | alias |
+| Rohan Kunnummal | ₹0.30 Cr | **₹8.80 Cr** | market cap | ₹26.60 Cr | ₹8.80 Cr | linked | exact |
 
 Band-only ceilings: 100 uncalibrated players (see the player table).
 

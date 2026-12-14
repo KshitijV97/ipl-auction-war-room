@@ -4,6 +4,10 @@ Built from the target pool through the serving manifest (``data/serving/<year>.j
 so every component is fitted on the manifest's years and the manifest is
 checked against the code and pinned inputs first. Two outputs: a Markdown
 sheet to read, and a CSV with one row per team and player.
+
+Each team gets its first choices (the players in its best plan) and its
+second choices (the best plan once every first choice has gone elsewhere).
+``replan`` re-solves one team from its state during the auction.
 """
 
 import csv
@@ -15,7 +19,16 @@ from ..market.features import DATA, TeamRow
 from ..money import format_cr
 from ..rules import RuleSet, load_rules
 from ..serving import COMPONENTS, ServingManifest, load_manifest, manifest_path
-from .ilp import BAND_ONLY, LEGAL, MARKET, PLAN, Ceiling, need, team_ceilings
+from .ilp import (
+    BAND_ONLY,
+    LEGAL,
+    MARKET,
+    PLAN,
+    Ceiling,
+    need,
+    second_choice,
+    team_ceilings,
+)
 from .inputs import CeilingInput, target_inputs
 
 BOUNDS = {
@@ -24,8 +37,10 @@ BOUNDS = {
     LEGAL: "legal limit",
     BAND_ONLY: "band only",
 }
+FIRST, SECOND = "first", "second"
 CSV_FIELDS = (
     "team",
+    "choice",
     "list_order",
     "player_id",
     "player",
@@ -61,20 +76,85 @@ class Sheet:
     rows: tuple[CeilingInput, ...]  # in published list order
     teams: tuple[TeamRow, ...]
     ceilings: dict[str, tuple[Ceiling, ...]]  # team -> one per row, same order
+    second: dict[str, tuple[Ceiling, ...]]  # team -> its second choices only
+
+    def choices(self, team: str) -> list[tuple[CeilingInput, Ceiling, str]]:
+        """Every row with the ceiling that applies to it and its choice label.
+
+        A second choice's ceiling is the one from the plan without the first
+        choices; every other row keeps its opening ceiling.
+        """
+        second = {c.player_id: c for c in self.second.get(team, ())}
+        out = []
+        for r, c in zip(self.rows, self.ceilings[team]):
+            if r.player_id in second:
+                out.append((r, second[r.player_id], SECOND))
+            elif c.calibrated and c.price is not None:
+                out.append((r, c, FIRST))
+            else:
+                out.append((r, c, ""))
+        return out
+
+
+def solve(
+    rows: tuple[CeilingInput, ...], teams: tuple[TeamRow, ...], rules: RuleSet
+) -> tuple[dict, dict]:
+    """First-choice ceilings for every row and second choices, for each team."""
+    return (
+        {t.team: tuple(team_ceilings(rows, t, rules)) for t in teams},
+        {t.team: tuple(second_choice(rows, t, rules)) for t in teams},
+    )
 
 
 def build(year: int, data_dir: Path = DATA) -> Sheet:
     manifest = load_manifest(year, data_dir)
     rows, teams = target_inputs(year, manifest, data_dir)
     rules = load_rules(year)
-    return Sheet(
-        year,
-        manifest,
-        rules,
-        tuple(rows),
-        teams,
-        {t.team: tuple(team_ceilings(rows, t, rules)) for t in teams},
-    )
+    rows = tuple(rows)
+    return Sheet(year, manifest, rules, rows, teams, *solve(rows, teams, rules))
+
+
+def _resolve(rows: tuple[CeilingInput, ...], names: list[str]) -> set[str]:
+    """Player ids for ``names``, each a player id or a full name (any case)."""
+    by_key = {}
+    for r in rows:
+        by_key[r.player_id.casefold()] = r.player_id
+        by_key.setdefault(r.name.casefold(), r.player_id)
+    unknown = [n for n in names if n.strip().casefold() not in by_key]
+    if unknown:
+        raise ValueError(f"not in the pool: {', '.join(unknown)}")
+    return {by_key[n.strip().casefold()] for n in names}
+
+
+def replan(
+    year: int,
+    team: TeamRow,
+    gone: list[str],
+    data_dir: Path = DATA,
+) -> str:
+    """One team's first and second choices from its state during the auction.
+
+    ``team`` is the team's current purse and open slots; ``gone`` lists the
+    players already sold or withdrawn (ids or names). Fits the served models
+    as ``build`` does, then plans from the players still to come.
+    """
+    manifest = load_manifest(year, data_dir)
+    rows, _ = target_inputs(year, manifest, data_dir)
+    rules = load_rules(year)
+    drop = _resolve(tuple(rows), gone)
+    rest = tuple(r for r in rows if r.player_id not in drop)
+    sheet = Sheet(year, manifest, rules, rest, (team,), *solve(rest, (team,), rules))
+    lines = [
+        f"# {year} re-plan for {team.team}",
+        "",
+        (
+            f"{len(drop)} players gone; {len(rest)} still to come. Same models and "
+            "limits as the published sheet (untested; a walk-away guide, not a "
+            "forecast)."
+        ),
+        "",
+    ]
+    return "\n".join(lines + _team_section(sheet, team))
 
 
 def _cr(lakh: int | None) -> str:
@@ -94,10 +174,11 @@ def csv_text(sheet: Sheet) -> str:
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(CSV_FIELDS)
     for team in sheet.teams:
-        for i, (r, c) in enumerate(zip(sheet.rows, sheet.ceilings[team.team]), 1):
+        for i, (r, c, choice) in enumerate(sheet.choices(team.team), 1):
             writer.writerow(
                 [
                     team.team,
+                    choice,
                     i,
                     r.player_id,
                     r.name,
@@ -121,15 +202,29 @@ def csv_text(sheet: Sheet) -> str:
     return out.getvalue()
 
 
+TABLE = (
+    "| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |",
+    "|---|---:|---:|---|---:|---:|---|---|",
+)
+
+
+def _table(picked: list[tuple[CeilingInput, Ceiling, str]]) -> list[str]:
+    picked = sorted(picked, key=lambda rc: (-rc[1].price, rc[0].name))
+    return [*TABLE] + [
+        f"| {r.name} | {_cr(r.player.base_price)} | **{_cr(c.price)}** | "
+        f"{BOUNDS[c.bound]} | {_cr(c.plan_price)} | {_cr(c.market_cap)} | "
+        f"{r.history_status} | {r.link_source} |"
+        for r, c, _ in picked
+    ]
+
+
 def _team_section(sheet: Sheet, team: TeamRow) -> list[str]:
     rules = sheet.rules
     size = rules.squad_max - team.open_slots
-    pairs = list(zip(sheet.rows, sheet.ceilings[team.team]))
-    planned = sorted(
-        ((r, c) for r, c in pairs if c.calibrated and c.price is not None),
-        key=lambda rc: (-rc[1].price, rc[0].name),
-    )
-    band_only = sum(1 for _, c in pairs if not c.calibrated and c.price is not None)
+    rows = sheet.choices(team.team)
+    first = [x for x in rows if x[2] == FIRST]
+    second = [x for x in rows if x[2] == SECOND]
+    band_only = sum(1 for _, c, _ in rows if not c.calibrated and c.price is not None)
     lines = [
         f"### {team.team}",
         "",
@@ -139,19 +234,17 @@ def _team_section(sheet: Sheet, team: TeamRow) -> list[str]:
         ),
         "",
     ]
-    if planned:
-        lines += [
-            "| Player | Base | Ceiling | Set by | Plan | Market cap | History | Link |",
-            "|---|---:|---:|---|---:|---:|---|---|",
-        ]
-        for r, c in planned:
-            lines.append(
-                f"| {r.name} | {_cr(r.player.base_price)} | **{_cr(c.price)}** | "
-                f"{BOUNDS[c.bound]} | {_cr(c.plan_price)} | {_cr(c.market_cap)} | "
-                f"{r.history_status} | {r.link_source} |"
-            )
+    if first:
+        lines += ["First choices:", "", *_table(first)]
     else:
         lines.append("No calibrated player is worth a bid to this team's plan.")
+    if second:
+        lines += [
+            "",
+            "Second choices, if every first choice goes elsewhere:",
+            "",
+            *_table(second),
+        ]
     lines += [
         "",
         f"Band-only ceilings: {band_only} uncalibrated players (see the player table).",
@@ -229,9 +322,14 @@ def render(sheet: Sheet) -> str:
         ),
         "",
         (
-            "A team lists only the calibrated players in its single best plan, one per open "
-            "slot. A player outside it has no ceiling for that team: the plan prefers its "
-            "targets. If a target goes elsewhere, re-plan; this sheet does not list backups."
+            "A team's **first choices** are the calibrated players in its best plan, at "
+            "most one per open slot. Every team values players the same way, so the ten "
+            "plans overlap and most teams will lose most of their first choices. Its "
+            "**second choices** are the best plan once every first choice has gone "
+            "elsewhere, with ceilings from that plan. A player in neither list has no "
+            "ceiling for that team. During the auction, `python -m auction replan` "
+            "re-solves a team from its current purse and slots and the players still "
+            "to come."
         ),
         "",
         "## Pool",

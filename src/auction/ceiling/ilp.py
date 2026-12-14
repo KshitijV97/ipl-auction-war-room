@@ -241,3 +241,22 @@ def team_ceilings(
         else:
             out.append(ceiling(row, others, team, rules))
     return out
+
+
+def second_choice(
+    rows: Sequence[CeilingInput], team: TeamRow, rules: RuleSet
+) -> list[Ceiling]:
+    """The team's ceilings if every first-choice target goes elsewhere.
+
+    Every team values the same players the same way, so the ten opening plans
+    overlap and most teams will lose most of their targets. This drops the
+    opening plan's players from the pool and plans again from the same state:
+    the calibrated players with a ceiling here are the team's second choices.
+    Returns only the second choices' ceilings, in pool order; empty when the
+    team has no opening plan or no first-choice target.
+    """
+    opening = best_plan(rows, team, rules)
+    if opening is None or not opening.chosen:
+        return []
+    rest = [r for r in rows if r.player_id not in opening.chosen]
+    return [c for c in team_ceilings(rest, team, rules) if c.calibrated and c.price]

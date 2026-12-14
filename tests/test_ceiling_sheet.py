@@ -6,9 +6,9 @@ import io
 import pytest
 
 from auction.__main__ import main
-from auction.ceiling.ilp import ladder, team_ceilings
+from auction.ceiling.ilp import ladder
 from auction.ceiling.inputs import LINKED, NO_RECORD, CeilingInput
-from auction.ceiling.sheet import CSV_FIELDS, Sheet, csv_text, render
+from auction.ceiling.sheet import CSV_FIELDS, Sheet, _resolve, csv_text, render, solve
 from auction.market.features import PlayerRow, TeamRow
 from auction.rules import load_rules
 from auction.serving import load_manifest
@@ -51,7 +51,7 @@ def sheet():
         RULES,
         ROWS,
         TEAMS,
-        {t.team: tuple(team_ceilings(ROWS, t, RULES)) for t in TEAMS},
+        *solve(ROWS, TEAMS, RULES),
     )
 
 
@@ -101,3 +101,21 @@ def test_render_lists_each_team_and_flags_the_sheet_untested(sheet):
 def test_cli_fails_cleanly_without_a_manifest(capsys):
     assert main(["ceiling-sheet", "2099"]) == 1
     assert "serving manifest error" in capsys.readouterr().err
+
+
+def test_second_choices_are_the_plan_without_the_first_choices(sheet):
+    assert [c.player_id for c in sheet.second["RICH"]] == ["c"]
+    assert sheet.second["FULL"] == ()
+    choice = {r["player_id"]: r["choice"] for r in _csv(sheet) if r["team"] == "RICH"}
+    assert choice == {"a": "first", "b": "first", "c": "second", "d": ""}
+    assert "Second choices, if every first choice goes elsewhere:" in render(sheet)
+
+
+def test_gone_players_resolve_by_id_or_name():
+    assert _resolve(ROWS, ["a", " player b "]) == {"a", "b"}
+    with pytest.raises(ValueError, match="not in the pool: Nobody"):
+        _resolve(ROWS, ["Nobody"])
+
+
+def _csv(sheet):
+    return list(csv.DictReader(io.StringIO(csv_text(sheet))))
