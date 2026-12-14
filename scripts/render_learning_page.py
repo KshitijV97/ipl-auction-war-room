@@ -111,6 +111,7 @@ TEMPLATE = """<!DOCTYPE html>
       <nav aria-label="Site">
         <a href="./">Auction results</a>
         <a href="ipl-2027-auction.html">IPL 2027 auction</a>
+        <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
         <a href="project.html">About the project</a>
         <a href="learn.html" aria-current="page">How it was built</a>
         <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
