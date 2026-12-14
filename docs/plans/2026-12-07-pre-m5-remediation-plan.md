@@ -60,6 +60,8 @@ The 2026 pool's linked-history rate is 46.3%; 37 of 77 sold players have no-hist
 
 **Decision (12 Dec 2026): adopted, not yet done.** Carry earlier-year links forward, hand-check the high-price link failures, give each M5 input row `history_status`, `link_source` and `fmv_calibrated`, and give uncalibrated rows a band-only ceiling. Evidence: [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md).
 
+**Status (14 Dec 2026): built, except the readiness-note table.** Links were fixed in PR #25. Every M5 input row (`auction.ceiling.inputs.CeilingInput`) carries `history_status`, `link_source` and `fmv_calibrated`. An uncalibrated row is left out of the squad plan and gets the band-only ceiling (band q90, or the legal maximum if lower). Coverage and error by history status still go in the readiness note. Details: [M5 plan](2026-12-14-m5-ilp-ceilings-plan.md).
+
 ### 6. Define how the buyer prior changes during an auction
 
 The buyer model uses pre-auction purse and slots for every historical sale. Its two verdict-fold log-loss gains are small (about 0.018), though its 2026 frozen result is better. Before M5 consumes its probabilities as competition weights, decide whether they are only a pre-auction prior or are recomputed from a legal state after each purchase. A static prior should be labelled and should not be described as a live bidder forecast.
@@ -68,13 +70,15 @@ The buyer model uses pre-auction purse and slots for every historical sale. Its 
 
 **Decision (12 Dec 2026): adopted, not yet done.** Recompute buyer probabilities from the live legal state after each purchase, with rules-engine eligibility and a uniform-weights stress test. The worked sequence is in [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md).
 
-**Status (14 Dec 2026): built; the stress run lands with M5.** `auction.market.live` recomputes buyer probabilities from the legal state after each purchase, with `purchase_check` eligibility and the label "pre-auction model, updated for legal state". The worked sequence passes as a test, and the market report scores the live prior on the verdict folds (1.982 and 1.940 against uniform's 1.997 and 1.994). M5 still has to run uniform weights alongside the model and report where ceilings differ. Details: [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md), Progress.
+**Status (14 Dec 2026): built; the stress run lands with the M5 Monte Carlo.** `auction.market.live` recomputes buyer probabilities from the legal state after each purchase, with `purchase_check` eligibility and the label "pre-auction model, updated for legal state". The worked sequence passes as a test, and the market report scores the live prior on the verdict folds (1.982 and 1.940 against uniform's 1.997 and 1.994). M5 still has to run uniform weights alongside the model and report where ceilings differ. Details: [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md), Progress.
 
 ### 7. Preserve what the replay can and cannot establish
 
 The 2026 replay matches every published final purse, but its rows are not true lot order. Final totals are strong checks; reserve and squad-margin paths are estimates. Keep the inferred bid ladder marked as an assumption pending a stronger rule source.
 
 **Exit check.** Reports and site say “final purses reconciled” and mark order-dependent findings as estimates. The ceiling engine tests its own rule edge cases independently of the historical replay.
+
+**Status (14 Dec 2026): the ceiling-engine half is done; the reports-and-site wording was not rechecked here.** `tests/test_ceiling.py` checks the ceiling engine's rule edge cases on hand-solved examples: the reserve, a full squad, full overseas slots, a team that must still buy, the bid ladder, the indifference price and the band-only cap. The 2026 ceiling replay (`reports/ceiling-replay-2026.md`) states that row order is not lot order.
 
 ## Order of work
 

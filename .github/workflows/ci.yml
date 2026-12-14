@@ -54,6 +54,10 @@ jobs:
         run: |
           uv run --python 3.12 --extra model python -m auction market-report --out "$RUNNER_TEMP/market.md"
           diff reports/market-model-baseline.md "$RUNNER_TEMP/market.md"
+      - name: Committed ceiling replay report is current
+        run: |
+          uv run --python 3.12 --extra model python -m auction ceiling-replay --out "$RUNNER_TEMP/ceiling.md"
+          diff reports/ceiling-replay-2026.md "$RUNNER_TEMP/ceiling.md"
       - name: 2027 serving manifest matches code, verdicts and pinned inputs
         run: |
           uv run --python 3.12 --extra model python -c "
