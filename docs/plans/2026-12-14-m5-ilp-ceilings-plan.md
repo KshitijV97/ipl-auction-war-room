@@ -97,6 +97,13 @@ Rollouts over lot order and rival buyers, using `live.probabilities` with the bu
 - 2027 run (not committed; M6 publishes the sheet): about 4 seconds per team. Each team gets a ceiling only for the players in its best plan, as many as its open slots, plus band-only ceilings for uncalibrated rows. Backups get none until the Monte Carlo (U5) models losing targets to rivals.
 - Open: U5 (Monte Carlo with the buyer model and uniform weights), the readiness note, M6.
 
+## M6 (14 Dec 2026)
+
+- `python -m auction ceiling-sheet 2027` publishes `reports/ceilings-2027.md` and `.csv`; CI regenerates both and fails on a difference.
+- The first run showed the ten opening plans overlap almost completely (10 distinct first-choice players across the league), so each team also gets **second choices**: the best plan once every first choice has gone elsewhere (`ilp.second_choice`). `python -m auction replan` re-solves one team from its live state.
+- **U5 dropped.** Its value was backups when rivals take targets, which the second choices and `replan` give deterministically, and the buyer-model-against-uniform stress test, which does not apply because buyer probabilities do not enter any ceiling. Nothing could show a simulated ceiling to be better: no independent test exists.
+- Readiness note: `reports/readiness-2027.md`, with coverage and error by history status, role and base-price band from `scripts/readiness_coverage.py`.
+
 ## Verification
 
 - `uvx ruff check` and `uvx ruff format --check` on `src tests scripts`; `uv run --extra model pytest`.

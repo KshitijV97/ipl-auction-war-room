@@ -20,7 +20,7 @@ flowchart LR
   end
 
   subgraph NEXT["Not built yet"]
-    ALLOC["Stage 2: bid ceilings<br/>integer program, then simulation"]
+    ALLOC["Stage 2: bid ceilings<br/>integer program, first and second choices"]
   end
 
   subgraph OUT["Committed outputs"]
@@ -58,7 +58,7 @@ flowchart TB
   Q0 --> Q2["What price band?<br/>market.price: q10, q50, q90"]
   Q0 --> Q3["Who is likely to buy?<br/>market.buyer"]
   Q0 --> Q4["What is the player worth?<br/>valuation: season points and FMV in lakh"]
-  Q1 --> Q5{{"Highest bid a team should make<br/>(Stage 2, planned)"}}
+  Q1 --> Q5{{"Highest bid a team should make<br/>(Stage 2, built)"}}
   Q2 --> Q5
   Q3 --> Q5
   Q4 --> Q5
@@ -73,8 +73,8 @@ flowchart LR
   M1 --> M2["M2 Stage 1<br/>valuation"]:::done
   M2 --> M4["M4 One-shot<br/>2026 backtest"]:::done
   M3 --> M4
-  M4 --> M5["M5 Allocation engine<br/>bid ceilings"]:::todo
-  M5 --> M6["M6 2027 refit<br/>and ceilings sheet"]:::todo
+  M4 --> M5["M5 Allocation engine<br/>bid ceilings"]:::done
+  M5 --> M6["M6 2027 refit<br/>and ceilings sheet"]:::done
 
   classDef done fill:#d8f0dc,stroke:#2e7d32,color:#000
   classDef todo fill:#f3f3f3,stroke:#888,stroke-dasharray: 4 3,color:#000

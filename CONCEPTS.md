@@ -93,6 +93,10 @@ A stand-in player in a squad plan, bought at the lowest base price and worth no 
 
 The most a given team should pay for a given player: the lowest of three limits, with the binding one named. The plan limit is the highest price at which buying still leaves a squad plan at least as good as passing. The market cap is the top of the market's range for the player. The legal limit is the highest bid the rules allow. Without the market cap, a team whose purse does not bind would have a plan limit equal to its whole purse, because unspent money is worthless to the plan.
 
+### First and second choices
+
+A team's first choices are the calibrated players in its best squad plan, each with a ceiling. Its second choices are the best plan once every first choice has gone elsewhere, with ceilings from that plan. Every team values players the same way, so the first choices overlap across teams and second choices are the backups.
+
 ### Band-only ceiling
 
 The bid ceiling of a player whose value is only a no-history prior: the top of his price band, or the legal limit if lower. It is marked uncalibrated, and no fair market value sets it.
