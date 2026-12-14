@@ -91,7 +91,7 @@ A stand-in player in a squad plan, bought at the lowest base price and worth no 
 
 ### Bid ceiling
 
-The most a given team should pay for a given player: the lowest of three limits, with the binding one named. The plan limit is the highest price at which buying still leaves a squad plan at least as good as passing. The market cap is the going rate for the player: the larger of the price band's median and the FMV median. The legal limit is the highest bid the rules allow. Without the market cap, a team whose purse does not bind would have a plan limit equal to its whole purse, because unspent money is worthless to the plan.
+The most a given team should pay for a given player: the lowest of three limits, with the binding one named. The plan limit is the highest price at which buying still leaves a squad plan at least as good as passing. The market cap is the larger of the price band's 90th percentile (the top of what players at his base price have sold for) and the FMV median; the FMV's own 90th percentile is not a price range and is never used. The legal limit is the highest bid the rules allow. Without the market cap, a team whose purse does not bind would have a plan limit equal to its whole purse, because unspent money is worthless to the plan.
 
 ### Tier
 
@@ -99,5 +99,5 @@ A team's tier 1 is the calibrated players in its best squad plan, each with a ce
 
 ### Band-only ceiling
 
-The bid ceiling of a player whose value is only a no-history prior: the median of his price band (usually his base price), or the legal limit if lower. It is marked uncalibrated, and no fair market value sets it.
+The bid ceiling of a player whose value is only a no-history prior: the 90th percentile of his price band, or the legal limit if lower. It is marked uncalibrated, and no fair market value sets it.
 

@@ -312,9 +312,9 @@ def render(sheet: Sheet) -> str:
             "costs) at least as good as passing;"
         ),
         (
-            "- **market cap**: the going rate for him, the larger of the price band's "
-            "median (what players at his base price usually fetch) and the FMV median "
-            "(the fair value of his predicted points);"
+            "- **market cap**: the larger of the price band's 90th percentile (the top "
+            "of what players at his base price have sold for) and the FMV median (the "
+            "going rate for his predicted points);"
         ),
         (
             "- **legal limit**: the highest bid the rules allow, keeping the reserve for the "
@@ -324,8 +324,9 @@ def render(sheet: Sheet) -> str:
         (
             "Players with no usable history (`thin_history` or `no_record`) have only a role "
             "prior for value. They are left out of every plan and get a **band-only** "
-            "ceiling: the price band's median, which is usually the base price, or the "
-            "legal limit if lower. No FMV sets their ceiling."
+            "ceiling: the price band's 90th percentile, or the legal limit if lower. It "
+            "says how far the market has gone for players at that base price, not what "
+            "he is worth. No FMV sets their ceiling."
         ),
         "",
         (

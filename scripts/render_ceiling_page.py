@@ -160,7 +160,7 @@ def render() -> str:
       <p>Each team's plan picks the squad with the most predicted season points it can afford under every auction rule, at the prices it expects to pay. A player's ceiling is the lowest of three limits, and <em>Set by</em> names the one that binds:</p>
       <ul>
         <li><strong>squad plan</strong>: above this price, the team's best plan is better off without him;</li>
-        <li><strong>market cap</strong>: the going rate for him, the higher of what players at his base price usually fetch (the median past price) and the fair value of his predicted points (the FMV median);</li>
+        <li><strong>market cap</strong>: the higher of the top of what players at his base price have sold for (the 90th percentile of past prices) and the fair value of his predicted points (the FMV median);</li>
         <li><strong>legal limit</strong>: the highest bid the rules allow while keeping enough purse for the squad's remaining minimum slots.</li>
       </ul>
       <p>Every team values players the same way, so the plans overlap: across the league there are only {distinct} different tier 1 players. Most teams will lose most of them, so each team has three tiers: <strong>tier 2</strong> is the best plan once every tier 1 target has gone elsewhere, and <strong>tier 3</strong> once every tier 1 and tier 2 target has. During the auction, the project's <code>replan</code> command re-solves a team from its live purse and slots.</p>
@@ -170,7 +170,7 @@ def render() -> str:
 {chr(10).join(sections)}
 
       <h2>Players with no usable history</h2>
-      <p>{len(band_only)} of the {len(players)} listed players have no ball-by-ball record, or too few recent matches, so their value is only an average for similar players. They are left out of every plan and get a <strong>band-only</strong> ceiling: the median past price for players at the same base price, which is usually the base price itself, or the team's legal limit if lower. The full table, with every player's points range, price band and P(sold), is in the <a href="ceilings-2027.csv">CSV download</a>.</p>
+      <p>{len(band_only)} of the {len(players)} listed players have no ball-by-ball record, or too few recent matches, so their value is only an average for similar players. They are left out of every plan and get a <strong>band-only</strong> ceiling: the 90th percentile of past prices for players at the same base price, or the team's legal limit if lower. It says how far the market has gone for players at that base price, not what he is worth. The full table, with every player's points range, price band and P(sold), is in the <a href="ceilings-2027.csv">CSV download</a>.</p>
 
       <div class="results-teaser">
         <p>See every team's purse and open slots before the auction.</p>
