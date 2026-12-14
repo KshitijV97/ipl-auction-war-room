@@ -182,3 +182,90 @@ def test_exact_name_cannot_take_an_overridden_id():
         overrides={"p2": "c1"},
     )
     assert report.matched == {"p2": "c1"}
+
+
+def test_a_blank_override_leaves_the_player_unlinked():
+    roster = people(c1="K Yadav")
+    report = match_players(
+        [PoolPlayer("p1", "Kuldip Yadav")],
+        roster,
+        active_ids={"c1"},
+        overrides={"p1": ""},
+    )
+    assert report.matched == {}
+    assert report.links[0].source == "none"
+
+
+def test_an_unmatched_player_keeps_an_earlier_link():
+    report = match_players(
+        [PoolPlayer("p1", "Ben Stokes")],
+        people(c1="BA Stokes"),
+        active_ids=set(),  # inactive in the window: no name tier can match
+        overrides={},
+        carried={"p1": "c1"},
+    )
+    assert report.matched == {"p1": "c1"}
+    assert report.links[0].source == "carried"
+
+
+def test_a_current_match_beats_an_earlier_link():
+    # Abhilash Shetty: the 2025 loose link was a different Shetty
+    report = match_players(
+        [PoolPlayer("p1", "Abhilash Shetty")],
+        people(c1="Abhilash Shetty", c2="A Shetty"),
+        active_ids={"c1", "c2"},
+        overrides={},
+        carried={"p1": "c2"},
+    )
+    assert report.matched == {"p1": "c1"}
+    assert report.links[0].source == "exact"
+
+
+def test_an_override_beats_an_earlier_link():
+    report = match_players(
+        [PoolPlayer("p1", "Mangesh Yadav")],
+        people(c1="MP Yadav", c2="Mangesh Yadav"),
+        active_ids=set(),
+        overrides={"p1": "c2"},
+        carried={"p1": "c1"},
+    )
+    assert report.matched == {"p1": "c2"}
+    assert report.links[0].source == "override"
+
+
+def test_an_earlier_link_cannot_take_an_id_matched_this_year():
+    report = match_players(
+        [PoolPlayer("p1", "Rachin Ravindra"), PoolPlayer("p2", "Old Name")],
+        people(c1="Rachin Ravindra"),
+        active_ids={"c1"},
+        overrides={},
+        carried={"p2": "c1"},
+    )
+    assert report.matched == {"p1": "c1"}
+
+
+def test_every_link_names_its_source():
+    report = match_players(
+        [
+            PoolPlayer("p1", "Rachin Ravindra"),
+            PoolPlayer("p2", "Cameron Green"),
+            PoolPlayer("p3", "Ben Stokes"),
+            PoolPlayer("p4", "Harshal Patel"),
+            PoolPlayer("p5", "Nobody Known"),
+        ],
+        {
+            "c1": Person("Rachin Ravindra"),
+            "c2": Person("C Green", ("Cameron Green",)),
+            "c3": Person("BA Stokes"),
+            "c4": Person("HV Patel"),
+        },
+        active_ids={"c1", "c2", "c3"},
+        overrides={"p4": "c4"},
+    )
+    assert [link.source for link in report.links] == [
+        "exact",
+        "alias",
+        "initial",
+        "override",
+        "none",
+    ]

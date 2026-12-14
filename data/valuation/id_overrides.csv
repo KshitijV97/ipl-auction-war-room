@@ -10,3 +10,13 @@ player_id,cricsheet_id,note
 59468,f9e6e7ef,Shahbaz Ahamad = Shahbaz Ahmed (cricinfo 1159711)
 58016,7c3c0337,Auqib Dar = Auqib Nabi (cricinfo 1159732)
 59919,26989d80,Shashank Singh bought by PBKS in 2024 = the Shashank Singh who played IPL 2024 for PBKS; feed id 190 is a different player of the same name
+123,9ca68676,Allah Mohammad Ghazanfar (2027 feed id) = AM Ghazanfar (cricinfo 1326798); same player as feed id 59985
+59748,8dc152d1,Duan Jansen = D Jansen of South Africa (cricinfo 595954); the other active D Jansen (cricinfo 1058501) plays for the Isle of Man
+117293,7068c81e,Matthew Fisher (New Zealand) = MJ Fisher (cricinfo 1129635); MD Fisher (cricinfo 639080) is the Yorkshire bowler
+221,721906a8,Mangesh Yadav = Mangesh Yadav of Madhya Pradesh (cricinfo 1515303); the initial tier had linked MP Yadav (cricinfo 1292563) in 2026
+58176,6b3fb8f8,Abhilash Shetty = Abhilash Shetty of Karnataka (cricinfo 1155401); the initial tier had linked Adhitya Shetty (cricinfo 1241218) in 2025
+112,,Kuldip Yadav (uncapped) is not Kuldeep Yadav of India (cricinfo 559235); no verified Cricsheet record
+58139,,Vijay Kumar is not Virendra Kumar of Israel (cricinfo 1437338); no verified Cricsheet record
+117285,,Navpreet Singh (Punjab bowler) is not Nirmaljit Singh of Cambodia (cricinfo 1516325); no verified Cricsheet record
+58225,,Atif Mushtaq (Jammu and Kashmir) is not Abid Mushtaq (cricinfo 1201536); no verified Cricsheet record
+117303,,Divansh Rawat (Delhi) is not D Rawat of Costa Rica (cricinfo 1182017); no verified Cricsheet record

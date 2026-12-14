@@ -58,11 +58,15 @@ The 2026 pool's linked-history rate is 46.3%; 37 of 77 sold players have no-hist
 
 **Exit check.** A 2027 example with history and one without it visibly show different provenance and confidence. No-history players cannot disappear inside an unqualified median FMV.
 
+**Decision (12 Dec 2026): adopted, not yet done.** Carry earlier-year links forward, hand-check the high-price link failures, give each M5 input row `history_status`, `link_source` and `fmv_calibrated`, and give uncalibrated rows a band-only ceiling. Evidence: [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md).
+
 ### 6. Define how the buyer prior changes during an auction
 
 The buyer model uses pre-auction purse and slots for every historical sale. Its two verdict-fold log-loss gains are small (about 0.018), though its 2026 frozen result is better. Before M5 consumes its probabilities as competition weights, decide whether they are only a pre-auction prior or are recomputed from a legal state after each purchase. A static prior should be labelled and should not be described as a live bidder forecast.
 
 **Exit check.** One worked sequence shows how team eligibility and probabilities change after a purchase, or the M5 contract explicitly freezes probabilities at the opening snapshot and stress-tests that assumption.
+
+**Decision (12 Dec 2026): adopted, not yet done.** Recompute buyer probabilities from the live legal state after each purchase, with rules-engine eligibility and a uniform-weights stress test. The worked sequence is in [P1-5 and P1-6 decisions](2026-12-12-p1-5-p1-6-decisions.md).
 
 ### 7. Preserve what the replay can and cannot establish
 

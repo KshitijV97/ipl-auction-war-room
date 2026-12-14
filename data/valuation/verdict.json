@@ -1,61 +1,61 @@
 {
   "diagnostic_2025": {
-    "baseline": 1.681,
-    "model": 1.142
+    "baseline": 1.664,
+    "model": 1.14
   },
   "fmv_curve": {
-    "a": -4.538054,
-    "b": 0.802942,
+    "a": -4.467908,
+    "b": 0.772455,
     "form": "power_liquidity"
   },
   "fmv_curve_folds": {
     "2023": {
-      "linear": 1.181,
-      "power": 1.077,
-      "power_liquidity": 1.055
+      "linear": 1.115,
+      "power": 1.103,
+      "power_liquidity": 1.083
     },
     "2024": {
-      "linear": 1.39,
-      "power": 1.439,
-      "power_liquidity": 1.387
+      "linear": 1.396,
+      "power": 1.416,
+      "power_liquidity": 1.354
     }
   },
   "fmv_rate": {
-    "baseline": 1.192,
-    "model": 0.669
+    "baseline": 1.124,
+    "model": 0.684
   },
   "folds": [
     {
       "baseline_matches_mae": 4.158,
-      "baseline_spearman": 0.455,
-      "hybrid_spearman": 0.474,
-      "matches_mae": 3.585,
-      "model_spearman": 0.509,
-      "per_match_spearman": 0.371,
+      "baseline_spearman": 0.456,
+      "hybrid_spearman": 0.475,
+      "matches_mae": 3.578,
+      "model_spearman": 0.511,
+      "per_match_spearman": 0.383,
       "players": 228,
       "prior_share": 0.092,
       "year": 2023
     },
     {
-      "baseline_matches_mae": 4.126,
-      "baseline_spearman": 0.507,
-      "hybrid_spearman": 0.491,
-      "matches_mae": 3.586,
-      "model_spearman": 0.498,
-      "per_match_spearman": 0.177,
-      "players": 223,
-      "prior_share": 0.049,
+      "baseline_matches_mae": 4.107,
+      "baseline_spearman": 0.512,
+      "hybrid_spearman": 0.495,
+      "matches_mae": 3.597,
+      "model_spearman": 0.492,
+      "per_match_spearman": 0.196,
+      "players": 224,
+      "prior_share": 0.054,
       "year": 2024
     },
     {
-      "baseline_matches_mae": 3.586,
-      "baseline_spearman": 0.613,
-      "hybrid_spearman": 0.592,
-      "matches_mae": 3.573,
-      "model_spearman": 0.655,
-      "per_match_spearman": 0.385,
-      "players": 227,
-      "prior_share": 0.123,
+      "baseline_matches_mae": 3.539,
+      "baseline_spearman": 0.622,
+      "hybrid_spearman": 0.604,
+      "matches_mae": 3.589,
+      "model_spearman": 0.665,
+      "per_match_spearman": 0.373,
+      "players": 230,
+      "prior_share": 0.13,
       "year": 2025
     }
   ],

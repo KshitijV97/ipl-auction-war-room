@@ -15,6 +15,7 @@ from .identity import (
     TABLE,
     PoolPlayer,
     active_ids,
+    carried_links,
     link_year,
     load_overrides,
     load_people,
@@ -136,12 +137,16 @@ def _link(
     table_path: Path,
     people_path: Path,
     overrides_path: Path,
+    data_dir: Path = DATA,
 ):
     return match_players(
         pool,
         load_people(people_path),
         active_ids(table_path, years_before(cutoff, 2), cutoff),
         load_overrides(overrides_path),
+        carried=carried_links(
+            cutoff, people_path, table_path, overrides_path, data_dir
+        ),
     )
 
 
@@ -215,7 +220,7 @@ def value_pool(
         history_rows = history(rows, year)
     pool = players if players is not None else load_pool(year, data_dir)
     entries = _entries(
-        pool, _link(pool, cutoff, table_path, people_path, overrides_path)
+        pool, _link(pool, cutoff, table_path, people_path, overrides_path, data_dir)
     )
     return value_entries(
         entries, train, history_rows, cutoff, year, source, curve, liquidity

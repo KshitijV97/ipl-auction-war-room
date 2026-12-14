@@ -81,7 +81,7 @@ The 2026 backtest was run once on a frozen commit. It is not re-run. Some number
 | Winning team | Model 2.237 log loss against uniform 2.303: the model won | The model beats uniform in both folds (2.285 against 2.303) | Buyer model, as a pre-auction prior |
 | P(sold \| shortlisted) | Not scored: the model did not exist yet | The model beats the band sale rate in both folds (0.468 against 0.487, 0.475 against 0.490) | Sale model |
 | Season points | Baseline 0.545 Spearman (headline) against model 0.583 | The model does not beat the baseline in every season | Baseline |
-| FMV | Flat-rate baseline only | The power-liquidity curve beats the flat rate in both folds (1.055 against 1.181, 1.387 against 1.390) | Power-liquidity curve, added after the test |
+| FMV | Flat-rate baseline only | The power-liquidity curve beats the flat rate in both folds (1.083 against 1.115, 1.354 against 1.396) | Power-liquidity curve, added after the test |
 | Bid ceilings (M5) | Not built | Not built | Not built; no test |
 
 ---
@@ -598,13 +598,14 @@ The fallback is name matching, with strict uniqueness rules:
 1. **Exact scorecard name.** Normalise the name (strip accents, lowercase, keep letters only) and match it against Cricsheet's scorecard name. The match is accepted only if exactly one active person in the two years before the auction has that name.
 2. **Alternate name.** Match against Cricsheet's register of alternate names, again requiring a unique active person. This catches "Cameron Green" against the scorecard name "C Green" when "CJ Green" is also active.
 3. **Surname plus first initial.** Match "Ben Stokes" to "BA Stokes" only if the surname-initial pair is unique among active people and unique within the auction pool.
-4. **Hand-checked override.** A small file of confirmed links wins over all three.
+4. **Hand-checked override.** A small file of confirmed links wins over all three. A blank id there means "deliberately unlinked", for a player the loose tier had matched to someone else.
+5. **Earlier link.** A player no tier matches keeps the link from the latest earlier auction under the same feed id. A quiet spell, or a namesake becoming active, no longer drops a link the pipeline already had.
 
-Every tier enforces one Cricsheet id per pool player. If two pool players resolve to the same id, both are left unmatched. If a name is shared by two active people, it stays unmatched. The rule is **precision over recall**: a wrong link assigns one player's history to another, which is worse than admitting the history is missing. An unmatched player gets the no-history prior; a wrongly matched player gets a confident but false valuation.
+Every tier enforces one Cricsheet id per pool player, and each link records which tier made it. If two pool players resolve to the same id, both are left unmatched. If a name is shared by two active people, it stays unmatched. The rule is **precision over recall**: a wrong link assigns one player's history to another, which is worse than admitting the history is missing. An unmatched player gets the no-history prior; a wrongly matched player gets a confident but false valuation.
 
 > **Worked example.** The 2026 pool contains Cameron Green. Cricsheet's scorecard name is "C Green". Another active player, "CJ Green", also exists. A surname-plus-initial match is ambiguous, so the exact scorecard tier fails. The alternate-name register contains "Cameron Green" for the right person, and that alternate name is unique among active people, so the link succeeds. Before the alternate-name tier was added, Green fell through to the no-history prior. The fix raised the 2026 match rate, but it could not change the frozen 2026 backtest, which had already been recorded. It helps the 2027 pool.
 
-The match rates tell the story: 69.7% of the 2023 pool, 67.5% of 2024, 62.6% of 2025, and 46.3% of 2026. The 2026 pool is harder because it is dominated by uncapped Indian players and overseas players who have less covered history. The unmatched players are listed in the valuation report, not silently dropped.
+The match rates tell the story: 69.9% of the 2023 pool, 72.3% of 2024, 69.4% of 2025, and 58.3% of 2026. Before the earlier-link tier and the December 2026 hand checks they were 69.7%, 67.5%, 62.6% and 46.3%. The hand checks also removed four wrong loose links, among them an uncapped Kuldip Yadav matched to India's Kuldeep Yadav. The 2026 pool is harder because it is dominated by uncapped Indian players and overseas players who have less covered history. The unmatched players are listed in the valuation report, not silently dropped.
 
 > **What this bought.** A link layer that is conservative and auditable. The project knows which players are linked, which are not, and why. The alternative, a fuzzy match that maximizes coverage, would have produced more links and more invisible errors.
 
@@ -634,10 +635,10 @@ The committed rates are:
 
 | Source | Rate (lakh per point) | 2025 diagnostic |
 |---|---:|---:|
-| Model | 0.669 | 1.142 |
-| Baseline | 1.192 | 1.681 |
+| Model | 0.684 | 1.140 |
+| Baseline | 1.124 | 1.664 |
 
-The interface serves the baseline because the model did not clear its verdict. In the flat-rate version, that means 1.192 lakh per point: a 300-point player is worth about $300 \cdot 1.192 = 357.6$ lakh, or ₹3.58 Cr. The served FMV is now a curve rather than a single rate (Chapter 16), but the flat rate remains the reference and the report still prints it. The 2025 mega auction is reported as a diagnostic only; its rate is higher, which is one reason the project did not pool it with the mini auctions.
+The interface serves the baseline because the model did not clear its verdict. In the flat-rate version, that means 1.124 lakh per point: a 300-point player is worth about $300 \cdot 1.124 = 337.2$ lakh, or ₹3.37 Cr. The served FMV is now a curve rather than a single rate (Chapter 16), but the flat rate remains the reference and the report still prints it. The 2025 mega auction is reported as a diagnostic only; its rate is higher, which is one reason the project did not pool it with the mini auctions.
 
 The rate is fitted on mini auctions because the mega auction is a different mechanism. A mega auction has far more players, retentions and Right to Match cards, and a different purse dynamic. Mixing the two would estimate an exchange rate for an event that is not the target. The 2026 auction is also a mini auction, but its price was held out until the backtest. After the record exists, the rate can be refit with 2026 included for the 2027 model, but no 2026 result can change an earlier choice.
 
@@ -649,7 +650,7 @@ $$
 \text{FMV}_{90} = \text{rate} \cdot q_{90}.
 $$
 
-If the point interval is 120 to 600 with a median of 270, and the rate is 1.192, the FMV interval is 143 to 715 lakh with a median of 322 lakh.
+If the point interval is 120 to 600 with a median of 270, and the rate is 1.124, the FMV interval is 135 to 674 lakh with a median of 303 lakh.
 
 > **Why a median rate?** Price per point is skewed. A few players are paid for reasons that have little to do with predicted points: a marquee name, a team's desperation, a rival's inflation. A mean rate would be pulled upward by those prices and would overvalue everyone. The median says: for the typical sold player with history, this is the exchange rate. It is not the rate for the most expensive player, and the project does not claim it is.
 
@@ -703,29 +704,29 @@ The committed results:
 
 | Test auction | Fitted on | Linear | Power | Power + liquidity |
 |---|---|---:|---:|---:|
-| 2023 | 2024 | 1.181 | 1.077 | 1.055 |
-| 2024 | 2023 | 1.390 | 1.439 | 1.387 |
-| 2025 (diagnostic) | 2023, 2024 | 0.803 | 0.888 | 0.828 |
+| 2023 | 2024 | 1.115 | 1.103 | 1.083 |
+| 2024 | 2023 | 1.396 | 1.416 | 1.354 |
+| 2025 (diagnostic) | 2023, 2024 | 0.844 | 0.877 | 0.813 |
 
-The liquidity form beats linear in both verdict folds, so it is chosen. The served parameters, refitted on 2023, 2024, and 2026, are $a = -4.538054$ and $b = 0.802942$. The exponent is below 1. At the median, price per point **falls** as points rise. The curve does not price stars above the flat rate; it prices them below it in relative terms.
+The liquidity form beats linear in both verdict folds, so it is chosen. The served parameters, refitted on 2023, 2024, and 2026, are $a = -4.467908$ and $b = 0.772455$. The exponent is below 1. At the median, price per point **falls** as points rise. The curve does not price stars above the flat rate; it prices them below it in relative terms.
 
-Notice the diagnostic row: on the 2025 mega auction, linear has the lowest error (0.803), and the chosen liquidity curve is second (0.828). The selection rule deliberately does not use the mega auction, so this does not change the choice. It is still a warning: the chosen form is not uniformly better, and a different auction type can favour a different shape.
+Notice the diagnostic row: on the 2025 mega auction, the chosen liquidity curve also has the lowest error (0.813, against 0.844 for linear). The selection rule deliberately does not use the mega auction, so this does not decide anything. It is still a warning in the other direction: before the December 2026 link fixes, linear led on 2025 (0.803 against 0.828), so the ordering on a different auction type moves with which players are linked.
 
 That result deserves a pause, because the motivation for the curve was that a flat rate undervalues stars. The selection rule, however, was median absolute log error, not star pricing. The fitted median relationship says that, across sold players with history, the typical price rises sublinearly with predicted points. The biggest overpays in the 2026 backtest were still stars, because the market paid a premium that the median curve does not capture. The model solved the average case and left the tail case unsolved. That is a useful distinction: a metric can select a model that fits most rows while missing the rows a decision-maker cares most about.
 
 > **Worked example.** Take a player predicted at 300 points. With the served curve and 2026 liquidity, the FMV is
 > $$
-> e^{-4.538} \cdot 300^{0.803} \cdot 308.5 \approx 0.01068 \cdot 97.4 \cdot 308.5 \approx 321 \text{ lakh}.
+> e^{-4.468} \cdot 300^{0.772} \cdot 308.5 \approx 0.01147 \cdot 81.9 \cdot 308.5 \approx 290 \text{ lakh}.
 > $$
 > At 600 points, the FMV is
 > $$
-> e^{-4.538} \cdot 600^{0.803} \cdot 308.5 \approx 0.01068 \cdot 169.9 \cdot 308.5 \approx 560 \text{ lakh}.
+> e^{-4.468} \cdot 600^{0.772} \cdot 308.5 \approx 0.01147 \cdot 140.0 \cdot 308.5 \approx 495 \text{ lakh}.
 > $$
-> Doubling the points raises the FMV by a factor of about 1.74, not 2. The flat rate would have given 715 lakh for 600 points. The curve says the median market pays less than proportional for the extra points.
+> Doubling the points raises the FMV by a factor of about 1.71, not 2. The flat rate would have given 674 lakh for 600 points. The curve says the median market pays less than proportional for the extra points.
 
 > **What this bought.** A fair-value curve that scales with the auction's liquidity and can bend with points, selected by a rule fixed before scoring. The parameters and the fold errors are committed, so the choice can be checked.
 
-> **What this cost.** The verdict-fold errors are 1.055 and 1.387 in log units, which are factors of about $e^{1.055} \approx 2.9$ and $e^{1.387} \approx 4.0$ either way. The diagnostic error is 0.828, a factor of about 2.3. Points explain price loosely. The FMV is a rough anchor, not a precise valuation, and the report says so. A bid ceiling should lean more on the market price quantiles than on the FMV point estimate.
+> **What this cost.** The verdict-fold errors are 1.083 and 1.354 in log units, which are factors of about $e^{1.083} \approx 3.0$ and $e^{1.354} \approx 3.9$ either way. The diagnostic error is 0.813, a factor of about 2.3. Points explain price loosely. The FMV is a rough anchor, not a precise valuation, and the report says so. A bid ceiling should lean more on the market price quantiles than on the FMV point estimate.
 
 *Where this lives: `src/auction/valuation/fmv.py` (`FmvCurve`, `fit_curve`, `choose_form`, `auction_liquidity`), `data/valuation/verdict.json` (`fmv_curve`, `fmv_curve_folds`), the remediation plan F2.*
 
@@ -769,13 +770,13 @@ The verdict rule is strict: the model is **usable** only if it beats the baselin
 
 | Season | Players | Model Spearman | Baseline Spearman | Winner |
 |---|---:|---:|---:|---|
-| 2023 | 228 | 0.509 | 0.455 | Model |
-| 2024 | 223 | 0.498 | 0.507 | Baseline |
-| 2025 | 227 | 0.655 | 0.613 | Model |
+| 2023 | 228 | 0.511 | 0.456 | Model |
+| 2024 | 224 | 0.492 | 0.512 | Baseline |
+| 2025 | 230 | 0.665 | 0.622 | Model |
 
-The model wins two of three and loses 2024 by 0.009. Under the rule, the verdict is **not usable**, and the interface serves the baseline. The 2024 loss is small enough to be noise, but the rule was fixed before the evaluation. Changing the rule after seeing the result would make the verdict meaningless.
+The model wins two of three and loses 2024 by 0.020. Under the rule, the verdict is **not usable**, and the interface serves the baseline. The 2024 loss is small enough to be noise, but the rule was fixed before the evaluation. Changing the rule after seeing the result would make the verdict meaningless.
 
-The component scores show where the model is strong and weak. The per-match Spearman is 0.371 in 2023, 0.177 in 2024, and 0.385 in 2025. The matches MAE is better than the baseline in all three seasons. The weak part is the per-match rate, not the playing-time model. That is why a later candidate combined the baseline's per-match rate with the model's expected matches. It was not served unless it beat the baseline in all three seasons, and the rule did not change.
+The component scores show where the model is strong and weak. The per-match Spearman is 0.383 in 2023, 0.196 in 2024, and 0.373 in 2025. The matches MAE is better than the baseline in 2023 and 2024 and slightly worse in 2025. The weak part is the per-match rate, not the playing-time model. That is why a later candidate combined the baseline's per-match rate with the model's expected matches. It was not served unless it beat the baseline in all three seasons, and the rule did not change.
 
 The 2026 backtest adds a final data point: the model's Spearman on the 2026 pool is 0.583 against the baseline's 0.545. The model would have won on 2026. But the headline predictor was fixed from the committed verdict before the run, and the verdict said baseline. The backtest reports the model's number and serves the baseline's number. That is the discipline: the test cannot be used to promote a model that failed its earlier test, even if it looks better on the test.
 
@@ -795,7 +796,7 @@ The valuation baseline has three tiers, in order:
 2. **Strength-adjusted career rate times expected matches.** If he did not appear last season but has history, use his recency-weighted, strength-adjusted points per match multiplied by the matches model's expected matches.
 3. **The role prior.** If he has no usable history, use the same prior as the no-history branch of the model.
 
-The baseline's simplicity is the point. It encodes the single strongest signal (last season) and a sensible fallback. If a more complex model cannot beat it, the complexity is not earning its place. In 2024, the model lost by 0.009; that is exactly the kind of gap that a complex model can produce by fitting noise.
+The baseline's simplicity is the point. It encodes the single strongest signal (last season) and a sensible fallback. If a more complex model cannot beat it, the complexity is not earning its place. In 2024, the model lost by 0.020; that is exactly the kind of gap that a complex model can produce by fitting noise.
 
 The baseline also has to be a **full substitute**. It carries its own 10th and 90th percentiles, computed by the same ratio method applied to its own predictions, and its own FMV rate, fitted on its own predicted points. If the interface served baseline points but used the model's rate, the FMV would mix two different point scales. The earlier bug where the baseline did not carry the no-history flag is the same kind of mistake: a fallback that is not fully specified leaks model assumptions into the served answer.
 
@@ -1164,7 +1165,7 @@ The fourth rule is **decide before you look**. The verdict rule is written down 
 
 The fifth rule is **report the row count**. One auction has 70 to 180 sold players. A difference of 0.02 in pinball can come from a handful of players. The report says the row count next to every score, and the "reading the numbers" section warns that small gaps are noise. The project does not compute confidence intervals for every metric, which is a limitation; a bootstrap would be a natural next step.
 
-> **Why the all-folds rule?** A model that wins on average but loses in one fold may be unstable. With only two or three folds, an average can hide a failure. Requiring a win in every fold is conservative: it reduces the chance of serving a model that happened to fit one auction. The cost is low power: a tiny loss, like the valuation model's 0.009 in 2024, blocks the model even if it is probably noise. The project accepts that cost because the alternative, moving the bar after seeing the result, would make the verdict unfalsifiable.
+> **Why the all-folds rule?** A model that wins on average but loses in one fold may be unstable. With only two or three folds, an average can hide a failure. Requiring a win in every fold is conservative: it reduces the chance of serving a model that happened to fit one auction. The cost is low power: a small loss, like the valuation model's 0.020 in 2024, blocks the model even if it is probably noise. The project accepts that cost because the alternative, moving the bar after seeing the result, would make the verdict unfalsifiable.
 
 > **What this bought.** A protocol that is hard to game and easy to audit. Every number in the reports can be traced to a fold, a row count, and a fixed rule.
 
@@ -1305,21 +1306,21 @@ The buyer model also has a clean leakage story. It uses the pre-auction snapshot
 
 ### 30. Why the valuation stayed on the baseline
 
-The valuation model won two of its three folds and lost the third by 0.009. Under the rule, that is not usable. The 2026 backtest then showed the model with a higher Spearman than the baseline (0.583 against 0.545). If the project had chosen the model after seeing 2026, it would have looked justified. It did not, because the headline was fixed before the run.
+The valuation model won two of its three folds and lost the third by 0.020. Under the rule, that is not usable. The 2026 backtest then showed the model with a higher Spearman than the baseline (0.583 against 0.545). If the project had chosen the model after seeing 2026, it would have looked justified. It did not, because the headline was fixed before the run.
 
 The fold results:
 
 | Season | Model | Baseline | Hybrid | Gap (model − baseline) |
 |---|---:|---:|---:|---:|
-| 2023 | 0.509 | 0.455 | 0.474 | +0.054 |
-| 2024 | 0.498 | 0.507 | 0.491 | −0.009 |
-| 2025 | 0.655 | 0.613 | 0.592 | +0.042 |
+| 2023 | 0.511 | 0.456 | 0.475 | +0.055 |
+| 2024 | 0.492 | 0.512 | 0.495 | −0.020 |
+| 2025 | 0.665 | 0.622 | 0.604 | +0.043 |
 
-The 2024 loss is tiny. It could be noise. But the rule was "beat the baseline in every season", and a tie or a loss does not count. The project could have changed the rule to "beat on average" after seeing the result, but then the verdict would be a post-hoc choice. The whole point of the rule is to prevent that.
+The 2024 loss is small. It could be noise. But the rule was "beat the baseline in every season", and a tie or a loss does not count. The project could have changed the rule to "beat on average" after seeing the result, but then the verdict would be a post-hoc choice. The whole point of the rule is to prevent that.
 
-The component scores explain the weakness. The matches model beats the baseline's matches MAE in all three seasons (3.585 vs 4.158, 3.586 vs 4.126, 3.573 vs 3.586). The per-match Spearman is 0.371, 0.177, and 0.385. The per-match rate is the weak part. A hybrid candidate combined the baseline's per-match rate with the model's expected matches. It scores 0.474 in 2023 (above the baseline), 0.491 in 2024 (below), and 0.592 in 2025 (below), so it also fails the all-seasons rule. The rule did not change, and the served source remains the baseline.
+The component scores explain the weakness. The matches model beats the baseline's matches MAE in 2023 and 2024 (3.578 vs 4.158, 3.597 vs 4.107) and is slightly worse in 2025 (3.589 vs 3.539). The per-match Spearman is 0.383, 0.196, and 0.373. The per-match rate is the weak part. A hybrid candidate combined the baseline's per-match rate with the model's expected matches. It scores 0.475 in 2023 (above the baseline), 0.495 in 2024 (below), and 0.604 in 2025 (below), so it also fails the all-seasons rule. The rule did not change, and the served source remains the baseline.
 
-The no-history share is 9.2% in 2023, 4.9% in 2024, and 12.3% in 2025. Those players are valued from a prior, which limits how well the model can rank them. The match rate is another limit: 69.7%, 67.5%, 62.6%, and 46.3% across the four pools. A model cannot rank a player whose history it cannot see.
+The no-history share is 9.2% in 2023, 5.4% in 2024, and 13.0% in 2025. Those players are valued from a prior, which limits how well the model can rank them. The match rate is another limit: 69.9%, 72.3%, 69.4%, and 58.3% across the four pools. A model cannot rank a player whose history it cannot see.
 
 > **What would change the verdict.** A better per-match model, more linked history, or more seasons. Not a looser rule. The project is explicit about the difference between "the model is not good enough yet" and "the bar is too high".
 
@@ -1418,7 +1419,7 @@ The hurdle model had the right idea and still lost the 2023 fold. Extra paramete
 Season points and prices have long tails. A single outlier can dominate a squared-error metric. Spearman and top-3 hit rate focus on ordering, which is what an auction decision needs. The project reports both rank and error metrics, because neither tells the whole story.
 
 **10. Small samples demand humility.**
-One auction has 70 to 180 sold players. A few players can move a score by several points. The reports state the row count next to every number and warn that small gaps are noise. A difference of 0.009 in Spearman is not a decisive win or loss.
+One auction has 70 to 180 sold players. A few players can move a score by several points. The reports state the row count next to every number and warn that small gaps are noise. A difference of 0.020 in Spearman is not a decisive win or loss.
 
 **11. Missing data is a signal, not a gap to fill.**
 Unmatched players get a flagged prior, not a guessed link. The no-history flag travels with the prediction into the FMV rate and the report. A wrong identity link is worse than an honest "no history", because it assigns one player's record to another with confidence.

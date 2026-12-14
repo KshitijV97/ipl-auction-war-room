@@ -17,7 +17,12 @@ stores full names (``Ben Stokes``). Matching is:
    (``Cameron Green`` for ``C Green``), unique among the same people;
 3. otherwise the surname plus the first initial, unique among the same people
    and unique within the year's pool (``Ben Stokes`` -> ``BA Stokes``);
-4. the hand-checked override file wins over all three.
+4. the hand-checked override file wins over all three; a blank Cricsheet id
+   there means "deliberately unlinked";
+5. a player still unmatched keeps the link from the latest earlier auction
+   under the same feed ``player_id`` (``carried``). A quiet spell or a newly
+   active namesake no longer drops a link the pipeline already had, and the
+   earlier link used only history from before that earlier auction.
 
 Every tier hands a Cricsheet id to at most one pool player. A name shared by two
 active people stays unmatched, and unmatched players get the R10 prior instead
@@ -25,8 +30,9 @@ of a guessed link. Before the alternate-name tier the 2026 pool was 42% linked,
 and Cameron Green fell through because ``C Green`` and ``CJ Green`` are both
 active (see docs/solutions/logic-errors/scorecard-names-need-alternate-names.md).
 
-The auction date is an input rather than imported from U4 so this module stays
-free of the auction-date table (U3 approach step 3).
+``match_players`` takes the auction date's consequences (active ids, carried
+links) as inputs. ``link_year`` and ``carried_links`` read the auction-date
+table to know which recorded auctions came earlier (P1-5, 12 Dec 2026).
 """
 
 import csv
@@ -68,6 +74,8 @@ class Link:
     player_id: str
     name: str
     cricsheet_id: str | None
+    # override, exact, alias, initial, carried or none: how the id was found
+    source: str = "none"
 
 
 @dataclass(frozen=True)
@@ -121,10 +129,13 @@ def match_players(
     active_ids: set[str],
     overrides: dict[str, str],
     year: int | None = None,
+    carried: dict[str, str] | None = None,
 ) -> MatchReport:
     """Match on exact name, then alternate name, then pool-unique surname and initial.
 
-    Overrides win. The alternate-name and loose tiers only take a Cricsheet id
+    Overrides win; a blank override leaves the player unlinked. ``carried``
+    (player_id -> Cricsheet id from earlier auctions) is used last, only for a
+    player no tier matched and only for an id no one else took. The alternate-name and loose tiers only take a Cricsheet id
     that no earlier tier claimed and that exactly one pool player resolves to,
     so two different feed players can never share one id.
     """
@@ -143,9 +154,9 @@ def match_players(
 
     resolved = []
     for player in players:
-        cricsheet_id = overrides.get(player.player_id)
+        cricsheet_id = overrides.get(player.player_id) or None
         kind = "override"
-        if cricsheet_id is None:
+        if player.player_id not in overrides:
             exact = by_name.get(norm(player.name), [])
             if len(exact) == 1:
                 cricsheet_id, kind = exact[0], "exact"
@@ -181,12 +192,26 @@ def match_players(
     for key, indexes in groups.items():
         candidates = by_surname.get(key, [])
         if len(indexes) == 1 and len(candidates) == 1 and candidates[0] not in used:
-            resolved[indexes[0]][1] = candidates[0]
+            resolved[indexes[0]][1:] = [candidates[0], "initial"]
             used.add(candidates[0])
 
+    for entry in resolved:
+        player, cricsheet_id, kind = entry
+        earlier = (carried or {}).get(player.player_id)
+        usable = earlier and earlier not in used
+        if cricsheet_id is None and kind != "override" and usable:
+            entry[1:] = [earlier, "carried"]
+            used.add(earlier)
+
     links = [
-        Link(year, player.player_id, player.name, cricsheet_id)
-        for player, cricsheet_id, _ in resolved
+        Link(
+            year,
+            player.player_id,
+            player.name,
+            cricsheet_id,
+            kind if cricsheet_id else "none",
+        )
+        for player, cricsheet_id, kind in resolved
     ]
     return MatchReport(year, tuple(links))
 
@@ -248,6 +273,39 @@ def active_ids(table: Path = TABLE, start: date | None = None, end: date | None 
     return found
 
 
+def carried_links(
+    before: date,
+    people_path: Path = PEOPLE,
+    table_path: Path = TABLE,
+    overrides_path: Path = OVERRIDES,
+    data_dir: Path = DATA,
+) -> dict[str, str]:
+    """player_id -> Cricsheet id from every recorded auction held before ``before``.
+
+    Auctions are linked in date order, each with the links carried from the
+    ones before it, and the latest link wins. Only auctions with a
+    ``sales.csv`` count: a target pool is never a source.
+    """
+    from .holdout import auction_dates
+
+    people = load_people(people_path)
+    overrides = load_overrides(overrides_path)
+    carried: dict[str, str] = {}
+    for year, day in sorted(auction_dates().items()):
+        if day >= before or not (data_dir / str(year) / "sales.csv").is_file():
+            continue
+        report = match_players(
+            load_pool(year, data_dir),
+            people,
+            active_ids(table_path, years_before(day, ACTIVITY_YEARS), day),
+            overrides,
+            year,
+            dict(carried),
+        )
+        carried.update(report.matched)
+    return carried
+
+
 def link_year(
     year: int,
     auction_date: date,
@@ -257,7 +315,10 @@ def link_year(
     pool: list[PoolPlayer] | None = None,
     data_dir: Path = DATA,
 ) -> MatchReport:
-    """Link one auction's pool, using activity in the two years before its date."""
+    """Link one auction's pool, using activity in the two years before its date.
+
+    Players no tier matches keep their link from an earlier recorded auction.
+    """
     players = pool if pool is not None else load_pool(year, data_dir)
     return match_players(
         players,
@@ -267,4 +328,5 @@ def link_year(
         ),
         load_overrides(overrides_path),
         year,
+        carried_links(auction_date, people_path, table_path, overrides_path, data_dir),
     )
