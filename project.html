@@ -77,6 +77,7 @@
       <nav aria-label="Site">
         <a href="./">Auction results</a>
         <a href="ipl-2027-auction.html">IPL 2027 auction</a>
+        <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
         <a href="project.html" aria-current="page">About the project</a>
         <a href="learn.html">How it was built</a>
         <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
@@ -124,8 +125,8 @@
         <li class="done">
           <strong>Record one frozen test.</strong> An earlier pipeline was scored once on the 2026 auction, and its result is preserved. Later changes use earlier auction folds for evaluation. The current full pipeline has no independent 2026 test.
         </li>
-        <li>
-          <strong>Choose the bid ceiling.</strong> An integer program picks the best squad a team can still afford under every rule. Simulated auctions then test how that ceiling holds up as rivals spend.
+        <li class="done">
+          <strong>Choose the bid ceiling.</strong> An integer program picks the best squad a team can still afford under every rule, and each player's ceiling is the highest price at which that plan still wants him, capped by the market's range and the rules. Every team gets first and second choices, because the ten plans want many of the same players. <a href="ipl-2027-bid-ceilings.html">See the 2027 ceilings.</a>
         </li>
       </ol>
 
@@ -142,7 +143,7 @@
       </table>
 
       <h2>Where it stands</h2>
-      <p>The rules replay, first market and valuation models, and one-time backtest are built. Replaying all 77 sales from the 2026 Mini Auction reproduces every team's published final purse to the lakh, and every squad ends at 25 players. The dataset lacks true lot order, so order-dependent checks are estimates.</p>
+      <p>The rules replay, first market and valuation models, one-time backtest and bid-ceiling engine are built, and the <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a> are published. Replaying all 77 sales from the 2026 Mini Auction reproduces every team's published final purse to the lakh, and every squad ends at 25 players. The dataset lacks true lot order, so order-dependent checks are estimates.</p>
       <div class="finding">
         <p><strong>The replay caught a wrong rule on its first run.</strong> The published bid ladder said steps rise to ₹25 L above ₹5 Cr. Under that ladder, nine real 2026 prices were impossible, including Cameron Green's ₹25.20 Cr.</p>
         <p>All 77 prices fit a ladder that stays at ₹20 L from ₹2 Cr upward. The project uses that inferred ladder and marks it as an assumption because an official rulebook was not found.</p>
@@ -192,7 +193,7 @@
           <tr><td>Will the player sell?</td><td>Not scored: the model did not exist yet</td><td>The model beats the base-price sale rate in both auctions (0.468 against 0.487, 0.475 against 0.490)</td><td>Sale model, P(sold | shortlisted)</td></tr>
           <tr><td>Season points</td><td>Baseline 0.545 rank correlation (headline) against model 0.583</td><td>The model does not beat the baseline in every season</td><td>Baseline</td></tr>
           <tr><td>Fair value (FMV)</td><td>Flat-rate baseline only</td><td>The liquidity-scaled power curve beats the flat rate in both auctions (1.083 against 1.115, 1.354 against 1.396)</td><td>Liquidity-scaled power curve, added after the test</td></tr>
-          <tr><td>Bid ceilings</td><td>Not built</td><td>Not built</td><td>Not built; no test</td></tr>
+          <tr><td>Bid ceilings</td><td>Not built</td><td>No verdict. A look back at 2026 keeps every squad legal and beats paying up to the band median for 5 of 10 teams</td><td><a href="ipl-2027-bid-ceilings.html">The 2027 sheet</a>, as an untested walk-away guide</td></tr>
         </tbody>
       </table>
       </div>
@@ -213,7 +214,7 @@
       </div>
       <p>The samples are small, so differences of a few hundredths can be noise. People also read the 2026 auction data while building the replay, so the test was clean of model fitting but not of human eyes.</p>
       <div class="finding">
-        <p><strong>Before a bid ceiling:</strong> the project has matched each pool to its official shortlist and pinned which auction years each served component learns from; it must still label players valued from a no-history prior. The 2026 pool links only 46% of players to ball-by-ball history.</p>
+        <p><strong>Before the bid ceilings were published,</strong> the project matched each pool to its official shortlist, pinned which auction years each served component learns from, and labelled every player valued from a no-history prior. Those players, 100 of the 282 in the 2027 pool, get a ceiling from past prices only, never from a fair value.</p>
         <p>Think of the market band as a shelf of past prices for similar base-price tags, and the valuation as a rough scouting estimate. Neither tells a team what it should bid until the remaining purse, squad needs and uncertainty are combined. <a href="learn.html">The learning guide</a> explains the pieces with worked examples.</p>
       </div>
 

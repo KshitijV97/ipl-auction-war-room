@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPL 2027 Bid Ceilings: The Most Each Team Should Pay | IPL Auction War Room</title>
+  <meta name="description" content="Bid ceilings for every team at the IPL 2027 Mini Auction (16 December 2026): first and second choices from a squad-planning integer program, with the limit that sets each one. An untested walk-away guide, not a price forecast.">
+  <meta name="author" content="Kshitij Vengurlekar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-bid-ceilings.html">
+  <meta name="theme-color" content="#1f1b5e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IPL Auction War Room">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="IPL 2027 bid ceilings: the most each team should pay">
+  <meta property="og:description" content="Bid ceilings for every team at the IPL 2027 Mini Auction (16 December 2026): first and second choices from a squad-planning integer program, with the limit that sets each one. An untested walk-away guide, not a price forecast.">
+  <meta property="og:url" content="https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-bid-ceilings.html">
+  <meta property="og:image" content="https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="./" aria-label="IPL Auction War Room, home"><span>IPL Auction <em>War Room</em></span></a>
+      <nav aria-label="Site">
+        <a href="./">Auction results</a>
+        <a href="ipl-2027-auction.html">IPL 2027 auction</a>
+        <a href="ipl-2027-bid-ceilings.html" aria-current="page">2027 bid ceilings</a>
+        <a href="project.html">About the project</a>
+        <a href="learn.html">How it was built</a>
+        <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="column">
+      <h1>IPL 2027 bid ceilings: the most each team should pay</h1>
+      <p class="lede">For each of the ten teams at the Mini Auction on 16 December 2026, the players its best squad plan would buy and the highest bid at which each still makes sense.</p>
+      <div class="finding">
+        <p><strong>Untested: read these as walk-away prices, not forecasts.</strong> No part of the pipeline behind them has an independent test. A look back at 2026 kept every replayed squad legal, but 2026 had already been seen. The <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/reports/readiness-2027.md">readiness note</a> lists what the ceilings rest on and where they are weak.</p>
+      </div>
+
+      <h2>How to read a ceiling</h2>
+      <p>Each team's plan picks the squad with the most predicted season points it can afford under every auction rule, at the prices it expects to pay. A player's ceiling is the lowest of three limits, and <em>Set by</em> names the one that binds:</p>
+      <ul>
+        <li><strong>squad plan</strong>: above this price, the team's best plan is better off without him;</li>
+        <li><strong>market cap</strong>: the top of the market's range for him (the higher of the past-price band's and the fair value's 90th percentile);</li>
+        <li><strong>legal limit</strong>: the highest bid the rules allow while keeping enough purse for the squad's remaining minimum slots.</li>
+      </ul>
+      <p>Every team values players the same way, so the plans overlap: across the league there are only 10 different first-choice players. Most teams will lose most of their first choices, which is why each team also has <strong>second choices</strong>, the best plan once every first choice has gone elsewhere. During the auction, the project's <code>replan</code> command re-solves a team from its live purse and slots.</p>
+      <p>Where the fair value runs far above past prices, the market cap is high: some uncapped ₹30 L players carry ceilings above ₹10 Cr. Those are the most a team could justify on predicted points, not a guess at the price.</p>
+
+      <h2>Ceilings by team</h2>
+      <p><a href="#csk">CSK</a> · <a href="#dc">DC</a> · <a href="#gt">GT</a> · <a href="#kkr">KKR</a> · <a href="#lsg">LSG</a> · <a href="#mi">MI</a> · <a href="#pbks">PBKS</a> · <a href="#rr">RR</a> · <a href="#rcb">RCB</a> · <a href="#srh">SRH</a></p>
+      <h3 id="csk">CSK</h3>
+      <p>Purse ₹28.05 Cr; 6 open slots, 2 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="dc">DC</h3>
+      <p>Purse ₹39.50 Cr; 9 open slots, 4 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kusal Mendis <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹1.00&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Rohan Kunnummal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ajay Mandal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Andries Gous <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹0.50&nbsp;Cr</td><td><strong>₹8.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ottneil Baartman <small>(overseas)</small></td><td>Bowler</td><td>₹1.00&nbsp;Cr</td><td><strong>₹8.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Balasubramaniam Sachin</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="gt">GT</h3>
+      <p>Purse ₹8.75 Cr; 3 open slots, 2 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹6.00&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹5.00&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹4.20&nbsp;Cr</strong></td><td>squad plan</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹6.80&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹6.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹6.00&nbsp;Cr</strong></td><td>squad plan</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="kkr">KKR</h3>
+      <p>Purse ₹41.65 Cr; 8 open slots, 3 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kusal Mendis <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹1.00&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Rohan Kunnummal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ajay Mandal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Balasubramaniam Sachin</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="lsg">LSG</h3>
+      <p>Purse ₹47.45 Cr; 7 open slots, 3 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kusal Mendis <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹1.00&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Rohan Kunnummal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="mi">MI</h3>
+      <p>Purse ₹30.25 Cr; 9 open slots, 2 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Rohan Kunnummal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ajay Mandal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Balasubramaniam Sachin</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Vivek Shelar</td><td>Bowler</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mahipal Lomror</td><td>Batter</td><td>₹0.40&nbsp;Cr</td><td><strong>₹7.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Vidwath Kaverappa</td><td>Bowler</td><td>₹0.30&nbsp;Cr</td><td><strong>₹7.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="pbks">PBKS</h3>
+      <p>Purse ₹18.60 Cr; 6 open slots, 2 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.60&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹13.60&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹9.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹9.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="rr">RR</h3>
+      <p>Purse ₹27.05 Cr; 6 open slots, 3 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="rcb">RCB</h3>
+      <p>Purse ₹14.15 Cr; 5 open slots, 1 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹9.20&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹8.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.20&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.00&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹7.60&nbsp;Cr</strong></td><td>squad plan</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹10.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹9.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹5.40&nbsp;Cr</strong></td><td>squad plan</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹5.20&nbsp;Cr</strong></td><td>squad plan</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="srh">SRH</h3>
+      <p>Purse ₹40.15 Cr; 7 open slots, 3 of them overseas.</p>
+      <p><strong>First choices</strong></p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Allah Mohammad Ghazanfar <small>(overseas)</small></td><td>Bowler</td><td>₹1.50&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Pathum Nissanka <small>(overseas)</small></td><td>Batter</td><td>₹0.75&nbsp;Cr</td><td><strong>₹14.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Nitish Rana</td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹12.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Atharva Taide</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹11.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kodimela Himateja</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Mohammed Azharuddeen</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.60&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dalal</td><td>Wicketkeeper</td><td>₹0.30&nbsp;Cr</td><td><strong>₹10.20&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Second choices</strong>, if every first choice goes elsewhere</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Player</th><th scope="col">Role</th><th scope="col">Base</th><th scope="col">Ceiling</th><th scope="col">Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Deepak Chahar</td><td>Bowler</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Shai Hope <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹2.00&nbsp;Cr</td><td><strong>₹17.40&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Paul Walter <small>(overseas)</small></td><td>Batter</td><td>₹0.50&nbsp;Cr</td><td><strong>₹10.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Yash Dhull</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Ankit Kumar</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Kusal Mendis <small>(overseas)</small></td><td>Wicketkeeper</td><td>₹1.00&nbsp;Cr</td><td><strong>₹9.00&nbsp;Cr</strong></td><td>market cap</td></tr>
+          <tr><td>Rohan Kunnummal</td><td>Batter</td><td>₹0.30&nbsp;Cr</td><td><strong>₹8.80&nbsp;Cr</strong></td><td>market cap</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h2>Players with no usable history</h2>
+      <p>100 of the 282 listed players have no ball-by-ball record, or too few recent matches, so their value is only an average for similar players. They are left out of every plan and get a <strong>band-only</strong> ceiling: the 90th percentile of past prices for players at the same base price, or the team's legal limit if lower. The full table, with every player's points range, price band and P(sold), is in the <a href="ceilings-2027.csv">CSV download</a>.</p>
+
+      <div class="results-teaser">
+        <p>See every team's purse and open slots before the auction.</p>
+        <a href="ipl-2027-auction.html">Open the 2027 auction page</a>
+      </div>
+      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Last updated 14 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
+    </div>
+  </main>
+  <script data-goatcounter="https://kshitijv97.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
