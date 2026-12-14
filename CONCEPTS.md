@@ -78,3 +78,22 @@ the two cannot drift apart.
 ### Backtest record
 
 The single committed result of scoring the frozen pipeline on the 2026 auction. It is written once and never regenerated, and its existence is what lets 2026 be used for fitting while evaluation folds still refuse it.
+
+## Allocation
+
+### Squad plan
+
+A team's best set of remaining buys under the auction rules (purse, squad size, overseas slots, minimum-remaining-budget reserve), chosen to maximise predicted season points at each player's expected cost. Money left after the auction counts for nothing in the plan, and players with only a no-history prior are left out of it.
+
+### Filler
+
+A stand-in player in a squad plan, bought at the lowest base price and worth no points. It puts the reserve rule inside the plan: a team that must still reach the minimum squad can always do so with filler, so a plan exists whenever the team can legally finish its squad.
+
+### Bid ceiling
+
+The most a given team should pay for a given player: the lowest of three limits, with the binding one named. The plan limit is the highest price at which buying still leaves a squad plan at least as good as passing. The market cap is the top of the market's range for the player. The legal limit is the highest bid the rules allow. Without the market cap, a team whose purse does not bind would have a plan limit equal to its whole purse, because unspent money is worthless to the plan.
+
+### Band-only ceiling
+
+The bid ceiling of a player whose value is only a no-history prior: the top of his price band, or the legal limit if lower. It is marked uncalibrated, and no fair market value sets it.
+
