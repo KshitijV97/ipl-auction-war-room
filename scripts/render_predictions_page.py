@@ -36,7 +36,8 @@ SLUG = "ipl-2027-auction-predictions/"  # the canonical address
 OLD_PAGE = "ipl-2027-predictions.html"  # first published address; now redirects
 RESULTS = "ipl-auction-results.html"  # 2023 to 2026 results, formerly the home page
 UPDATED = "15 December 2026"
-FIRST_SHOWN = 48  # cards shown before "Show all"
+# Cards shown before "Show more" on a wide screen; phones show fewer (see JS).
+FIRST_SHOWN = 48
 LIKELY = 0.5  # a chance to sell at or above this earns a "Likely to sell" chip
 
 # Franchise colours [background, text], as on the results page (results.js).
@@ -77,7 +78,7 @@ TIER_WORDS = {
 }
 TITLE = (
     "IPL 2027 Auction Predictions: Price, Targets and Walk-Away Bids "
-    "for All 282 Players | IPL Auction War Room"
+    "for All 282 Players | IPL 2027 Auction War Room"
 )
 DESCRIPTION = (
     "IPL 2027 auction predictions for every player at the mini auction on "
@@ -399,6 +400,10 @@ def team_panels(players: dict, teams: list[dict]) -> str:
             f'        <p class="tp-lede">The squad plan with the most predicted fantasy points {code} can afford, '
             f"and the backups if rivals take those players. Each price is the most {code} should bid.</p>\n"
             f'        <div class="tp-cols">{"".join(cols)}</div>\n'
+            f'        <div class="tp-share" data-share data-share-team="{code}" '
+            f'data-share-label="Share {code}\'s plan" '
+            f'data-share-text="{esc(NAMES[code])} at the IPL 2027 auction: who to chase, the backups, '
+            f'and the most to bid for each."></div>\n'
             f"      </section>"
         )
     return "\n".join(out)
@@ -442,6 +447,11 @@ CSS = """
     .teamgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; max-width: 40rem; }
     .teamgrid a { display: block; text-align: center; background: var(--tc); color: var(--tf); font-family: var(--display); font-weight: 900; font-size: 1.25rem; letter-spacing: .04em; padding: .45rem 0; text-decoration: none; border: 2px solid rgba(255,255,255,.35); }
     .teamgrid a:hover { border-color: var(--willow); color: var(--tf); }
+    .hl-more { display: none; text-align: center; margin: 1rem 0 0; }
+    @media (max-width: 40rem) {
+      .hls:not(.hls--open) > li:nth-child(n+4) { display: none; }
+      .hl-more { display: block; }
+    }
     .hls { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
     .hl { background: #fff; border: 1px solid var(--rule); border-top: 5px solid var(--willow); padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
     .hl-faces { display: flex; gap: .35rem; align-items: center; min-height: 3rem; }
@@ -493,6 +503,7 @@ CSS = """
     .reset { font: inherit; font-size: .92rem; font-weight: 600; background: none; border: 0; color: var(--leather); text-decoration: underline; cursor: pointer; padding: .2rem; }
     .reset[hidden] { display: none; }
     .tpanel { margin: 1.25rem 0 .5rem; background: #fff; border: 1px solid var(--rule); border-left: 8px solid var(--tc); }
+    .tp-share { padding: 0 1rem .2rem; }
     .tp-head { background: var(--tc); color: var(--tf); padding: .7rem 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
     .wide .tp-head h3 { margin: 0; color: var(--tf); font-size: 1.7rem; }
     .wide .tp-head p { margin: 0; font-size: 1rem; }
@@ -548,7 +559,9 @@ CSS += "".join(
 
 JS = """
   (function () {
-    var ROOT = "__ROOT__", FIRST = __FIRST__;
+    // A phone shows one card per row, so it starts with a few and adds a few per tap.
+    var NARROW = !!(window.matchMedia && window.matchMedia("(max-width: 40rem)").matches);
+    var ROOT = "__ROOT__", FIRST = NARROW ? 8 : __FIRST__, STEP = NARROW ? 12 : __FIRST__;
     var grid = document.querySelector("[data-grid]");
     var cards = Array.prototype.slice.call(grid.children);
     var q = document.getElementById("q"), sortBy = document.getElementById("sort");
@@ -556,7 +569,7 @@ JS = """
     var more = document.querySelector("[data-more]"), count = document.querySelector("[data-count]");
     var reset = document.querySelector("[data-reset]"), empty = document.querySelector("[data-empty]");
     var title = document.querySelector("[data-grid-title]");
-    var state = { team: "", role: "", os: "", cap: "", all: false };
+    var state = { team: "", role: "", os: "", cap: "", all: false, limit: FIRST };
     var plans = new Map();
     cards.forEach(function (c) {
       var m = {};
@@ -593,13 +606,15 @@ JS = """
           (!planOnly.checked || inPlan(c)) &&
           (!teamOnly || state.all || inPlan(c));
         if (ok) matched++;
-        var visible = ok && (state.all || text || shown < FIRST || teamOnly);
+        var visible = ok && (state.all || text || shown < state.limit || teamOnly);
         if (visible) shown++;
         c.hidden = !visible;
       });
-      var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > FIRST);
+      var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > state.limit);
       more.hidden = !hiddenRest;
-      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first" : "Show all " + matched + " players";
+      var left = matched - state.limit;
+      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first"
+        : (left > STEP ? "Show " + STEP + " more (" + left + " to go)" : "Show the last " + left);
       count.innerHTML = "<b>" + matched + "</b> of " + cards.length + " players";
       empty.hidden = matched !== 0;
       reset.hidden = !(filtered() || state.team);
@@ -611,12 +626,12 @@ JS = """
     function press(attr, value) {
       document.querySelectorAll("[" + attr + "]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute(attr) === value)); });
     }
-    function setTeam(t) { state.team = t; state.all = false; press("data-team", t); }
+    function setTeam(t) { state.team = t; state.all = false; state.limit = FIRST; press("data-team", t); }
     function group(attr, field) {
       document.querySelectorAll("[" + attr + "]").forEach(function (b) {
         b.addEventListener("click", function () {
           state[field] = b.getAttribute(attr); press(attr, state[field]);
-          if (field === "team") state.all = false;
+          if (field === "team") { state.all = false; state.limit = FIRST; }
           apply();
         });
       });
@@ -657,7 +672,15 @@ JS = """
     [sortBy, base, planOnly].forEach(function (el) { el.addEventListener("change", function () { apply(); }); });
     document.querySelector("[data-clear]").addEventListener("click", function () { q.value = ""; q.focus(); apply(); });
     reset.addEventListener("click", function () { clearAll(); setTeam(""); apply(); });
-    more.addEventListener("click", function () { state.all = true; apply(); });
+    more.addEventListener("click", function () {
+      if (state.team && !filtered()) state.all = true; else state.limit += STEP;
+      apply();
+    });
+    var hlMore = document.querySelector("[data-hl-more]");
+    if (hlMore) hlMore.addEventListener("click", function () {
+      document.querySelector(".hls").classList.add("hls--open");
+      hlMore.parentNode.remove();
+    });
     document.querySelectorAll("[data-find]").forEach(function (b) {
       b.addEventListener("click", function () { clearAll(); q.value = b.getAttribute("data-find"); apply(); toGrid(); });
     });
@@ -727,7 +750,7 @@ def render(root: str = "") -> str:
             {
                 "@type": "WebSite",
                 "@id": SITE + "#website",
-                "name": "IPL Auction War Room",
+                "name": "IPL 2027 Auction War Room",
                 "url": SITE,
                 "inLanguage": "en-IN",
             },
@@ -761,7 +784,7 @@ def render(root: str = "") -> str:
   <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
   <link rel="manifest" href="{root}site.webmanifest">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IPL Auction War Room">
+  <meta property="og:site_name" content="IPL 2027 Auction War Room">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="IPL 2027 auction predictions for all {n} players">
   <meta property="og:description" content="{esc(DESCRIPTION)}">
@@ -791,7 +814,7 @@ def render(root: str = "") -> str:
   <a class="skip" href="#content">Skip to content</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="wordmark" href="{root or "./"}" aria-label="IPL Auction War Room, home"><span>IPL Auction <em>War Room</em></span></a>
+      <a class="wordmark" href="{root or "./"}" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
         <a href="{root or "./"}" aria-current="page">2027 predictions</a>
         <a href="{root}ipl-2027-auction.html">2027 purses &amp; slots</a>
@@ -808,6 +831,7 @@ def render(root: str = "") -> str:
     <div class="hero-inner">
       <h1>IPL 2027 auction predictions: who your team should chase, and for how much</h1>
       <p>All {n} players going under the hammer at the mini auction on Wednesday 16 December 2026, from 11:00 IST. A price call for every one, from models trained on the 2023 to 2026 auctions and ball-by-ball records of recent T20 cricket.</p>
+      <div class="share--dark share--hero" data-share data-share-label="Share with your group" data-share-text="IPL 2027 auction predictions: a price call and a walk-away bid for all {n} players, and who each team should chase."></div>
       <div class="pick">
         <span class="pick-label">Pick your team</span>
         <div class="teamgrid">{hero_teams}</div>
@@ -824,6 +848,7 @@ def render(root: str = "") -> str:
         <ul class="hls">
 {tiles}
         </ul>
+        <p class="hl-more"><button type="button" class="showmore" data-hl-more>Show more headlines</button></p>
       </section>
     </div>
 
@@ -916,6 +941,7 @@ def render(root: str = "") -> str:
           <li class="weak"><strong>Predicted points and fair value</strong>: a recent-form baseline. A rough guide: for players with a record, the real price was typically three to four times away from the fair value in either direction.</li>
           <li class="weak"><strong>Buyer</strong>: slightly better than an even one-in-ten split.</li>
         </ul>
+        <div data-share data-share-label="Lock in the call: share it before the auction" data-share-text="These IPL 2027 auction predictions were frozen before the first bid. Check back after 16 Dec to see how they did."></div>
         <p>These predictions were frozen before the auction (git tag <code>m6-freeze</code>). After 16 December we will score every one of them against what really happened and publish the result here, hits and misses alike. The method, data and code are all open: the <a href="{REPO}docs/methodology.md">full mathematical method</a>, <a href="{root}learn.html">how it was built</a>, the <a href="{REPO}reports/readiness-2027.md">readiness note</a>, and the downloads: <a href="{root}ceilings-2027.csv">ceilings and predictions (CSV)</a>, <a href="{root}buyer-forecast-2027.csv">buyer forecast (CSV)</a>.</p>
       </section>
 
@@ -929,10 +955,11 @@ def render(root: str = "") -> str:
         <p>Player photos from Wikimedia Commons, used under the licences shown.</p>
         <ul data-credit-list></ul>
       </details>
-      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
+      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script>{js}  </script>
+  <script src="{root}share.js" defer></script>
   <script data-goatcounter="https://kshitijv97.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
@@ -947,7 +974,7 @@ def redirect() -> str:
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>IPL 2027 auction predictions have moved | IPL Auction War Room</title>
+  <title>IPL 2027 auction predictions have moved | IPL 2027 Auction War Room</title>
   <link rel="canonical" href="{url}">
   <meta name="robots" content="noindex, follow">
   <meta http-equiv="refresh" content="0; url={SLUG}">
