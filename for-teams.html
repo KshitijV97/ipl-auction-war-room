@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For Team Analysts: Scorecard, Strengths and Limits of the Model | IPL 2027 Auction War Room</title>
+  <meta name="description" content="A one-page brief for IPL team analysts: what the auction model produces, how it scored on held-out auctions, what it does well and badly, and where to check the full method.">
+  <meta name="author" content="Kshitij Vengurlekar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://kshitijv97.github.io/ipl-auction-war-room/for-teams.html">
+  <meta name="theme-color" content="#1f1b5e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IPL 2027 Auction War Room">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="For team analysts: the scorecard, the strengths and the limits">
+  <meta property="og:description" content="What the auction model produces, how it scored on held-out auctions, what it does well and badly, and where to check the full method.">
+  <meta property="og:url" content="https://kshitijv97.github.io/ipl-auction-war-room/for-teams.html">
+  <meta property="og:image" content="https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="IPL 2027 Auction War Room: IPL 2027 Mini Auction, by the numbers. 16 December 2026, ₹130 Cr purse, 10 teams.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="For team analysts: the scorecard, the strengths and the limits">
+  <meta name="twitter:description" content="What the auction model produces, how it scored on held-out auctions, what it does well and badly, and where to check the full method.">
+  <meta name="twitter:image" content="https://kshitijv97.github.io/ipl-auction-war-room/assets/og-image.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://kshitijv97.github.io/ipl-auction-war-room/for-teams.html#webpage",
+  "url": "https://kshitijv97.github.io/ipl-auction-war-room/for-teams.html",
+  "name": "For Team Analysts: Scorecard, Strengths and Limits of the Model | IPL 2027 Auction War Room",
+  "description": "A one-page brief for IPL team analysts: what the auction model produces, how it scored on held-out auctions, what it does well and badly, and where to check the full method.",
+  "isPartOf": {
+    "@id": "https://kshitijv97.github.io/ipl-auction-war-room/#website"
+  },
+  "dateModified": "2026-12-15",
+  "inLanguage": "en-IN"
+}
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="./" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
+      <nav aria-label="Site">
+        <a href="./">2027 predictions</a>
+        <a href="ipl-2027-auction.html">2027 purses &amp; slots</a>
+        <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
+        <a href="ipl-auction-results.html">Past auction results</a>
+        <a href="project.html">About the project</a>
+        <a href="for-teams.html" aria-current="page">For teams</a>
+        <a href="learn.html">How it was built</a>
+        <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="teams-title">
+    <div class="hero-inner">
+      <h1 id="teams-title">For team analysts: judge it yourself.</h1>
+      <p>One page on what the model produces, how it has scored on auctions it never saw, where it is strong, where it is weak, and where every formula lives.</p>
+    </div>
+  </section>
+
+  <main id="content">
+    <div class="column">
+      <h2>What it produces</h2>
+      <p>For each of the 282 players in the 2027 pool, from public data only (iplt20.com auction records and Cricsheet ball-by-ball T20 data):</p>
+      <ul>
+        <li><strong>Chance to sell</strong>, given the player is on the shortlist.</li>
+        <li><strong>Price band</strong> if sold: 10th, 50th and 90th percentiles.</li>
+        <li><strong>Likely buyer</strong>: a probability for each team that can legally buy, from its purse and open slots.</li>
+        <li><strong>Fair market value</strong>: predicted season fantasy points turned into rupees.</li>
+        <li><strong>A bid ceiling per team</strong>: the highest price at which that team's best legal squad plan still wants the player, capped by what the market has paid for similar players and by the rules. Each team gets three tiers of targets.</li>
+      </ul>
+      <p>The whole sheet was frozen at git tag <a href="https://github.com/KshitijV97/ipl-auction-war-room/tree/m6-freeze"><code>m6-freeze</code></a> before the 16 December 2026 auction. Download it as <a href="ceilings-2027.csv">ceilings-2027.csv</a> and <a href="buyer-forecast-2027.csv">buyer-forecast-2027.csv</a>.</p>
+
+      <h2 id="scorecard">The scorecard</h2>
+      <div class="finding">
+        <p><strong>2027: scored after the auction.</strong> The frozen 2027 predictions will be scored against the real auction and published here, hits and misses alike. Until then, the evidence is the tests below.</p>
+      </div>
+
+      <h3>Model choice: two held-out auctions</h3>
+      <p>Each model is fitted with one auction held out and scored on it. A model replaces its plain baseline only if it wins on <strong>both</strong> the 2023 and 2024 mini auctions; otherwise the baseline is served.</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Piece</th><th scope="col">Metric</th><th scope="col">2023 model / baseline</th><th scope="col">2024 model / baseline</th><th scope="col">Served</th></tr></thead>
+        <tbody>
+          <tr><td>Price band</td><td>Pinball loss, lower is better</td><td>0.192 / 0.169</td><td>0.267 / 0.272</td><td>Baseline</td></tr>
+          <tr><td>Chance to sell</td><td>Log loss, lower is better</td><td>0.468 / 0.487</td><td>0.475 / 0.490</td><td>Model</td></tr>
+          <tr><td>Buyer</td><td>Log loss; uniform is 2.303</td><td>2.285 / 2.303</td><td>2.285 / 2.303</td><td>Model</td></tr>
+          <tr><td>Season points</td><td>Rank correlation, higher is better</td><td>0.511 / 0.456</td><td>0.492 / 0.512</td><td>Baseline</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>The one-time 2026 backtest</h3>
+      <p>An earlier pipeline (tag <a href="https://github.com/KshitijV97/ipl-auction-war-room/tree/m4-freeze"><code>m4-freeze</code></a>) was scored once on the 2026 auction, with the headline for each check fixed before the run. The record is <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/reports/backtest-2026.md">kept unchanged</a>.</p>
+      <div class="tablescroll">
+      <table class="rules-table rules-table--data">
+        <thead><tr><th scope="col">Check</th><th scope="col">Rows</th><th scope="col">Model</th><th scope="col">Baseline</th><th scope="col">Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>Price band, pinball loss</td><td>77</td><td>0.242</td><td>0.213</td><td>Model lost</td></tr>
+          <tr><td>Price band, share inside 10th–90th</td><td>77</td><td>0.935</td><td>0.922</td><td>Both bands too wide</td></tr>
+          <tr><td>Buyer, log loss</td><td>77</td><td>2.237</td><td>2.303 (uniform)</td><td>Model won</td></tr>
+          <tr><td>Buyer, real buyer in top three</td><td>77</td><td>45%</td><td>29%</td><td>Model won</td></tr>
+          <tr><td>Season points, rank correlation</td><td>219</td><td>0.583</td><td>0.545</td><td>Baseline was the headline and lost</td></tr>
+          <tr><td>Fair value, prices inside the interval</td><td>77</td><td colspan="2">83% (players with history), 84% (no history)</td><td>Wide intervals</td></tr>
+          <tr><td>Chance to sell</td><td colspan="4">Not scored: the model was built after the freeze</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>Bid ceilings: a look back at 2026</h3>
+      <p>Each team was replayed alone through the 77 sold lots of 2026, allowed to buy any player at his real price when its ceiling said yes, and scored on the real 2026 season of the players it bought. Every squad stayed legal. The ceilings beat bidding up to the price band's median for 5 of 10 teams and up to the fair-value median for 9 of 10. League total: ceilings 9,678 points, band median 8,614, fair-value median 6,310, the teams' real buys 7,106. Rivals are not re-simulated and 2026 had already been seen, so treat this as a sanity check, <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/reports/ceiling-replay-2026.md">not proof</a>.</p>
+
+      <h2>What it does well</h2>
+      <ul>
+        <li><strong>The rules.</strong> Replaying all 77 sales of 2026 reproduces every team's final purse to the lakh, and every plan it makes is legal: purse, squad size, overseas cap, money held back for empty seats, bid steps.</li>
+        <li><strong>Who is likely to bid.</strong> The buyer model ranked the real buyer in its top three 45% of the time on 2026, against 29% for a uniform guess.</li>
+        <li><strong>Plans under a budget.</strong> The ceilings come from an integer program over the whole remaining pool, so a player's ceiling reflects the players a team could buy instead.</li>
+        <li><strong>Honest testing.</strong> Plain baselines are served wherever the model did not win both test auctions, predictions are frozen in git before the auction, and losses are published next to wins.</li>
+      </ul>
+
+      <h2>What it does badly</h2>
+      <ul>
+        <li><strong>Price.</strong> No model beats a lookup of past prices by base price, so the price band knows only the base price, not the player.</li>
+        <li><strong>Your squad.</strong> Every team values players by the same predicted points. It does not know that your side is short of a keeper, a left-arm quick or a finisher, which is most of what your auction plan is about.</li>
+        <li><strong>Value.</strong> Fair value misses real prices by a factor of about three either way. Fantasy points reward what a scorer can count, not role, matchups or leadership.</li>
+        <li><strong>New players.</strong> 100 of the 282 players in the 2027 pool have no usable recent T20 record. They get a role average and a ceiling from past prices only.</li>
+        <li><strong>The room.</strong> It does not simulate rivals bidding live, lot order or bidding wars.</li>
+        <li><strong>Evidence.</strong> One mini auction sells 70 to 80 players, so gaps of a few hundredths are noise. The bid step above ₹2 Cr is inferred from prices, not from a published rulebook.</li>
+      </ul>
+
+      <div class="results-teaser">
+        <p><strong>Check every number yourself.</strong> The methodology gives every formula, the code that implements it, how each model was chosen, and a worked example, end to end.</p>
+        <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/docs/methodology.md">Read the methodology</a>
+      </div>
+
+      <h2>Reproduce it</h2>
+      <p>The code, data and reports are <a href="https://github.com/KshitijV97/ipl-auction-war-room">on GitHub</a>. With <code>uv</code> installed, <code>uv run pytest -q</code> runs the tests and <code>uv run python -m auction replay data/2026</code> replays the 2026 auction through the rules engine; the <a href="https://github.com/KshitijV97/ipl-auction-war-room#readme">README</a> lists the commands that rebuild the reports and the 2027 sheet. Model reports: <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/reports/market-model-baseline.md">market</a>, <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/reports/valuation-baseline.md">valuation</a>, <a href="https://github.com/KshitijV97/ipl-auction-war-room/blob/main/reports/ceilings-2027.md">2027 ceilings</a>.</p>
+
+      <p class="footer"><strong>Independent fan project, not affiliated with or endorsed by the IPL, the BCCI or any IPL team. Team names only identify the teams; no team logos are used.</strong> Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Last updated 15 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
+    </div>
+  </main>
+  <script data-goatcounter="https://kshitijv97.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
