@@ -36,7 +36,8 @@ SLUG = "ipl-2027-auction-predictions/"  # the canonical address
 OLD_PAGE = "ipl-2027-predictions.html"  # first published address; now redirects
 RESULTS = "ipl-auction-results.html"  # 2023 to 2026 results, formerly the home page
 UPDATED = "15 December 2026"
-FIRST_SHOWN = 48  # cards shown before "Show more" on a wide screen; phones show fewer (see JS)
+# Cards shown before "Show more" on a wide screen; phones show fewer (see JS).
+FIRST_SHOWN = 48
 LIKELY = 0.5  # a chance to sell at or above this earns a "Likely to sell" chip
 
 # Franchise colours [background, text], as on the results page (results.js).
