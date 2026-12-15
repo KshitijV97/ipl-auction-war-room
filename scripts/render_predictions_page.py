@@ -36,7 +36,7 @@ SLUG = "ipl-2027-auction-predictions/"  # the canonical address
 OLD_PAGE = "ipl-2027-predictions.html"  # first published address; now redirects
 RESULTS = "ipl-auction-results.html"  # 2023 to 2026 results, formerly the home page
 UPDATED = "15 December 2026"
-FIRST_SHOWN = 48  # cards shown before "Show all"
+FIRST_SHOWN = 48  # cards shown before "Show more" on a wide screen; phones show fewer (see JS)
 LIKELY = 0.5  # a chance to sell at or above this earns a "Likely to sell" chip
 
 # Franchise colours [background, text], as on the results page (results.js).
@@ -446,6 +446,11 @@ CSS = """
     .teamgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; max-width: 40rem; }
     .teamgrid a { display: block; text-align: center; background: var(--tc); color: var(--tf); font-family: var(--display); font-weight: 900; font-size: 1.25rem; letter-spacing: .04em; padding: .45rem 0; text-decoration: none; border: 2px solid rgba(255,255,255,.35); }
     .teamgrid a:hover { border-color: var(--willow); color: var(--tf); }
+    .hl-more { display: none; text-align: center; margin: 1rem 0 0; }
+    @media (max-width: 40rem) {
+      .hls:not(.hls--open) > li:nth-child(n+4) { display: none; }
+      .hl-more { display: block; }
+    }
     .hls { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
     .hl { background: #fff; border: 1px solid var(--rule); border-top: 5px solid var(--willow); padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
     .hl-faces { display: flex; gap: .35rem; align-items: center; min-height: 3rem; }
@@ -553,7 +558,9 @@ CSS += "".join(
 
 JS = """
   (function () {
-    var ROOT = "__ROOT__", FIRST = __FIRST__;
+    // A phone shows one card per row, so it starts with a few and adds a few per tap.
+    var NARROW = !!(window.matchMedia && window.matchMedia("(max-width: 40rem)").matches);
+    var ROOT = "__ROOT__", FIRST = NARROW ? 8 : __FIRST__, STEP = NARROW ? 12 : __FIRST__;
     var grid = document.querySelector("[data-grid]");
     var cards = Array.prototype.slice.call(grid.children);
     var q = document.getElementById("q"), sortBy = document.getElementById("sort");
@@ -561,7 +568,7 @@ JS = """
     var more = document.querySelector("[data-more]"), count = document.querySelector("[data-count]");
     var reset = document.querySelector("[data-reset]"), empty = document.querySelector("[data-empty]");
     var title = document.querySelector("[data-grid-title]");
-    var state = { team: "", role: "", os: "", cap: "", all: false };
+    var state = { team: "", role: "", os: "", cap: "", all: false, limit: FIRST };
     var plans = new Map();
     cards.forEach(function (c) {
       var m = {};
@@ -598,13 +605,15 @@ JS = """
           (!planOnly.checked || inPlan(c)) &&
           (!teamOnly || state.all || inPlan(c));
         if (ok) matched++;
-        var visible = ok && (state.all || text || shown < FIRST || teamOnly);
+        var visible = ok && (state.all || text || shown < state.limit || teamOnly);
         if (visible) shown++;
         c.hidden = !visible;
       });
-      var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > FIRST);
+      var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > state.limit);
       more.hidden = !hiddenRest;
-      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first" : "Show all " + matched + " players";
+      var left = matched - state.limit;
+      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first"
+        : (left > STEP ? "Show " + STEP + " more (" + left + " to go)" : "Show the last " + left);
       count.innerHTML = "<b>" + matched + "</b> of " + cards.length + " players";
       empty.hidden = matched !== 0;
       reset.hidden = !(filtered() || state.team);
@@ -616,12 +625,12 @@ JS = """
     function press(attr, value) {
       document.querySelectorAll("[" + attr + "]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute(attr) === value)); });
     }
-    function setTeam(t) { state.team = t; state.all = false; press("data-team", t); }
+    function setTeam(t) { state.team = t; state.all = false; state.limit = FIRST; press("data-team", t); }
     function group(attr, field) {
       document.querySelectorAll("[" + attr + "]").forEach(function (b) {
         b.addEventListener("click", function () {
           state[field] = b.getAttribute(attr); press(attr, state[field]);
-          if (field === "team") state.all = false;
+          if (field === "team") { state.all = false; state.limit = FIRST; }
           apply();
         });
       });
@@ -662,7 +671,15 @@ JS = """
     [sortBy, base, planOnly].forEach(function (el) { el.addEventListener("change", function () { apply(); }); });
     document.querySelector("[data-clear]").addEventListener("click", function () { q.value = ""; q.focus(); apply(); });
     reset.addEventListener("click", function () { clearAll(); setTeam(""); apply(); });
-    more.addEventListener("click", function () { state.all = true; apply(); });
+    more.addEventListener("click", function () {
+      if (state.team && !filtered()) state.all = true; else state.limit += STEP;
+      apply();
+    });
+    var hlMore = document.querySelector("[data-hl-more]");
+    if (hlMore) hlMore.addEventListener("click", function () {
+      document.querySelector(".hls").classList.add("hls--open");
+      hlMore.parentNode.remove();
+    });
     document.querySelectorAll("[data-find]").forEach(function (b) {
       b.addEventListener("click", function () { clearAll(); q.value = b.getAttribute("data-find"); apply(); toGrid(); });
     });
@@ -830,6 +847,7 @@ def render(root: str = "") -> str:
         <ul class="hls">
 {tiles}
         </ul>
+        <p class="hl-more"><button type="button" class="showmore" data-hl-more>Show more headlines</button></p>
       </section>
     </div>
 
