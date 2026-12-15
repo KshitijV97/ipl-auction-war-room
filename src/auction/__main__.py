@@ -126,6 +126,13 @@ def main(argv=None) -> int:
         "added to --gone",
     )
     rp.add_argument("--out", type=Path, help="output path (default: stdout)")
+    bf = sub.add_parser(
+        "buyer-forecast",
+        help="per player, each team's chance of being the buyer if he sells, in a "
+        "coming auction (needs the model extra)",
+    )
+    bf.add_argument("target", type=int)
+    bf.add_argument("--csv", type=Path, help="output path (default: stdout)")
     sp = sub.add_parser(
         "serving-pin",
         help="re-pin a serving manifest's input hashes after a deliberate data change",
@@ -186,6 +193,17 @@ def main(argv=None) -> int:
             print(f"replan error: {exc}", file=sys.stderr)
             return 1
         return _write(text, args.out)
+
+    if args.command == "buyer-forecast":
+        from .market.forecast import buyer_forecast
+        from .serving import ManifestError
+
+        try:
+            text = buyer_forecast(args.target)
+        except (ManifestError, ValueError) as exc:
+            print(f"buyer-forecast error: {exc}", file=sys.stderr)
+            return 1
+        return _write(text, args.csv)
 
     if args.command == "ceiling-replay":
         from .ceiling.replay import run as run_ceiling_replay
