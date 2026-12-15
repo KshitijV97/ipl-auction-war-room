@@ -46,7 +46,7 @@ Why the market cap: points are the objective and money left after the auction bu
 - `link_source`: the identity tier, as `Link.source` records it (`exact`, `alias`, `initial`, `override`, `carried` or `none`);
 - `fmv_calibrated`: false for every `no_history` row.
 
-**Band-only ceiling (P1-5).** For a row with `fmv_calibrated = false` the season-points value is a role prior, and role priors come from small cells (in 2026, overseas ₹30 L batters were valued at 449 points from one training row). Such a row is left out of the plan, as a buy and as an alternative. Its ceiling is the band's median or the legal maximum, whichever is lower (the band's q90 until 14 Dec 2026) (`bound = band_only` or `legal`). The role-prior FMV median is never used.
+**Band-only ceiling (P1-5).** For a row with `fmv_calibrated = false` the season-points value is a role prior, and role priors come from small cells (in 2026, overseas ₹30 L batters were valued at 449 points from one training row). Such a row is left out of the plan, as a buy and as an alternative. Its ceiling is the band's q90 or the legal maximum, whichever is lower (briefly the band's median on 14 Dec 2026, reverted with the market cap) (`bound = band_only` or `legal`). The role-prior FMV median is never used.
 
 ## Units
 
