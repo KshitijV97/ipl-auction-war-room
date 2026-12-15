@@ -25,7 +25,7 @@ Models the IPL player auction: which players sell, for roughly how much, who is 
 
 Most public price models train on player statistics and stop. This project treats the auction as a sequential game under hard rules (purse, squad size, overseas cap, bid ladder), tests every model against a plain baseline, and keeps the 2026 auction locked away until one recorded backtest.
 
-Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>. The home page shows the 2027 predictions for all 282 players: a price call if he sells, the price range for players at his base price, predicted fantasy points, which teams have him as a first choice, and a walk-away bid, with a team picker for each team's own ceilings. Every page is rendered from the committed reports, so the site cannot drift from the frozen sheet.
+Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>. The home page shows the 2027 predictions for all 282 players: a price call if he sells, the price range for players at his base price, predicted fantasy points, which teams have him as a first choice, and a walk-away bid, with a team picker for each team's own ceilings. It is also in Hindi and Marathi (at `hi/` and `mr/`). Every page is rendered from the committed reports, so the site cannot drift from the frozen sheet.
 
 **New here?** Read [How this was built](docs/learning-pathway.md), the textbook walkthrough of the maths and models, with the scores and the lessons. For every formula in one place, read [the mathematics of the 2027 predictions](docs/methodology.md).
 
