@@ -63,6 +63,10 @@ jobs:
           uv run --python 3.12 --extra model python -m auction ceiling-sheet 2027 --out "$RUNNER_TEMP/ceilings.md" --csv "$RUNNER_TEMP/ceilings.csv"
           diff reports/ceilings-2027.md "$RUNNER_TEMP/ceilings.md"
           diff reports/ceilings-2027.csv "$RUNNER_TEMP/ceilings.csv"
+      - name: Committed 2027 buyer forecast is current
+        run: |
+          uv run --python 3.12 --extra model python -m auction buyer-forecast 2027 --csv "$RUNNER_TEMP/buyers.csv"
+          diff reports/buyer-forecast-2027.csv "$RUNNER_TEMP/buyers.csv"
       - name: 2027 serving manifest matches code, verdicts and pinned inputs
         run: |
           uv run --python 3.12 --extra model python -c "
