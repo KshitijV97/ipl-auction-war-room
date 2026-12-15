@@ -118,3 +118,34 @@ def test_the_replay_fmv_curve_never_sees_the_replayed_prices(monkeypatch):
     with pytest.raises(Stop):
         replay.run(rows=[])
     assert seen["verdict"] == verdict
+
+
+def test_an_unsold_lot_is_never_offered_to_a_replayed_team(monkeypatch):
+    # An unsold player has no realised season: a strategy that "bought" him
+    # would be scored zero for him, and nobody really paid his price. The
+    # replay offers sold lots only. Here U is cheap, valuable and unsold.
+    from auction.market.features import Example, MarketYear, Outcome
+
+    unsold = row("u", 500, 30, 30, 500)
+    market = MarketYear(
+        2026,
+        False,
+        False,
+        True,
+        (TeamRow("T", 300, 8, 8),),
+        (
+            Example(A.player, Outcome(True, 200, "X"), None),
+            Example(unsold.player, Outcome(False, None, None), None),
+            Example(B.player, Outcome(True, 30, "T"), None),
+        ),
+    )
+    monkeypatch.setattr(
+        replay, "replay_verdict", lambda rows, data_dir: {"fmv_curve": {}}
+    )
+    monkeypatch.setattr(replay, "recorded_inputs", lambda *a: [A, unsold, B])
+    monkeypatch.setattr(replay, "load_market_year", lambda year, data_dir: market)
+    monkeypatch.setattr(replay, "realised_points", lambda rows, inputs: REALISED)
+    check = replay.run(rows=[])
+    assert check.lots == 2
+    bought = {b.player_id for run in check.runs["T"].values() for b in run.buys}
+    assert "u" not in bought and bought
