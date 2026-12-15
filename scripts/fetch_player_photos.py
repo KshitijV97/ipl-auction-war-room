@@ -51,12 +51,13 @@ COMMONS = "https://commons.wikimedia.org/w/api.php"
 AGENT = "auction-war-room-site/1.0 (open-source IPL auction project)"
 OK_LICENCE = re.compile(r"^(CC[ -]BY(?![- ]N[CD])|CC0|Public domain|PD)", re.IGNORECASE)
 # Authors whose uploads are rarely theirs to license, or are a team's or the league's
-# own media: IPL franchises, the league itself, and broadcasters or news channels.
+# own media: IPL franchises, the league itself, broadcasters or news channels, and
+# photos lifted from a social-media account.
 DOUBTFUL_AUTHOR = re.compile(
     r"unknown author|knight riders|super kings|mumbai indians|royal challengers|"
     r"sunrisers|rajasthan royals|delhi capitals|punjab kings|gujarat titans|"
     r"super giants|\bipl\b|indian premier league|bcci|cricketnext|star sports|"
-    r"jiocinema|jiostar",
+    r"jiocinema|jiostar|twitter|instagram|facebook",
     re.IGNORECASE,
 )
 REVIEWED = "Files from external sources with reviewed licenses"

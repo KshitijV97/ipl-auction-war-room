@@ -30,6 +30,7 @@ def test_team_league_and_broadcaster_authors_are_refused():
         "Tata Ipl 2022",
         "CRICKETNEXT",
         "Rajasthan Royals",
+        "@evermorestation on Twitter",
     ):
         assert photos.refusal(author, REVIEWED_YOUTUBE), author
 
