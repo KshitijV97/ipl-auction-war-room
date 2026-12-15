@@ -12,6 +12,10 @@ The same page is served at two addresses: the site's home page and the
 search-friendly ``ipl-2027-auction-predictions/``, which is the canonical one.
 The old ``ipl-2027-predictions.html`` becomes a redirect to it.
 
+Hindi and Marathi versions (words in site_text.py) are written to ``hi/`` and
+``mr/``. English stays the default; the English page nudges visitors in India
+towards them (see NUDGE_JS).
+
 Usage: python scripts/render_predictions_page.py --site ../auction-war-room-pages
 """
 
@@ -19,11 +23,16 @@ import argparse
 import csv
 import html
 import json
+import math
+import sys
 import unicodedata
 from pathlib import Path
 
 from auction.ceiling.ilp import ladder
 from auction.rules import load_rules
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from site_text import LANGS, NATIVE, NUDGE, TEXT
 
 ROOT = Path(__file__).resolve().parents[1]
 CEILINGS = ROOT / "reports" / "ceilings-2027.csv"
@@ -35,7 +44,6 @@ REPO = "https://github.com/KshitijV97/ipl-auction-war-room/blob/main/"
 SLUG = "ipl-2027-auction-predictions/"  # the canonical address
 OLD_PAGE = "ipl-2027-predictions.html"  # first published address; now redirects
 RESULTS = "ipl-auction-results.html"  # 2023 to 2026 results, formerly the home page
-UPDATED = "15 December 2026"
 # Cards shown before "Show more" on a wide screen; phones show fewer (see JS).
 FIRST_SHOWN = 48
 LIKELY = 0.5  # a chance to sell at or above this earns a "Likely to sell" chip
@@ -53,42 +61,16 @@ COLOURS = {
     "RCB": ("#c4161c", "#fff"),
     "SRH": ("#d9480f", "#fff"),
 }
-NAMES = {
-    "CSK": "Chennai Super Kings",
-    "DC": "Delhi Capitals",
-    "GT": "Gujarat Titans",
-    "KKR": "Kolkata Knight Riders",
-    "LSG": "Lucknow Super Giants",
-    "MI": "Mumbai Indians",
-    "PBKS": "Punjab Kings",
-    "RR": "Rajasthan Royals",
-    "RCB": "Royal Challengers Bengaluru",
-    "SRH": "Sunrisers Hyderabad",
-}
+NAMES = TEXT["en"]["teams"]
+# Role in the sheet -> chip class and filter key; the label comes from site_text.
 ROLE = {
-    "Batter": ("Batter", "chip--bat", "bat"),
-    "Bowler": ("Bowler", "chip--bowl", "bowl"),
-    "All-Rounder": ("All-rounder", "chip--all", "all"),
-    "Wicketkeeper": ("Keeper", "chip--keep", "keep"),
+    "Batter": ("chip--bat", "bat"),
+    "Bowler": ("chip--bowl", "bowl"),
+    "All-Rounder": ("chip--all", "all"),
+    "Wicketkeeper": ("chip--keep", "keep"),
 }
-TIER_WORDS = {
-    "1": "first choice",
-    "2": "backup if the first choices go",
-    "3": "second backup",
-}
-TITLE = (
-    "IPL 2027 Auction Predictions: Price, Targets and Walk-Away Bids "
-    "for All 282 Players | IPL 2027 Auction War Room"
-)
-DESCRIPTION = (
-    "IPL 2027 auction predictions for every player at the mini auction on "
-    "16 December 2026: our price call, which teams' plans want him and the most "
-    "each team should bid. Pick your team to see its targets. Open data and models."
-)
-SHARE_ALT = (
-    "All 10 teams want Ghazanfar: IPL 2027 auction predictions for all 282 "
-    "players, with price call and which teams want each player."
-)
+TITLE = TEXT["en"]["title"]
+DESCRIPTION = TEXT["en"]["description"]
 
 
 def esc(text) -> str:
@@ -101,11 +83,11 @@ def fold(text: str) -> str:
     return "".join(c for c in norm if not unicodedata.combining(c))
 
 
-def money(lakh: int) -> str:
+def money(lakh: int, tx: dict = TEXT["en"]) -> str:
     """₹30 L below a crore, ₹5.75 Cr from a crore up; never broken across lines."""
     if lakh < 100:
-        return f"₹{lakh}&nbsp;L"
-    return f"₹{lakh / 100:.2f}&nbsp;Cr"
+        return f"₹{lakh}&nbsp;{tx['lakh']}"
+    return f"₹{lakh / 100:.2f}&nbsp;{tx['crore']}"
 
 
 def initials(name: str) -> str:
@@ -122,8 +104,10 @@ def team_tag(code: str) -> str:
     return f'<span class="teamtag" style="{team_style(code)}">{esc(code)}</span>'
 
 
-def names_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+def names_list(names: list[str], tx: dict = TEXT["en"]) -> str:
+    return (
+        names[0] if len(names) == 1 else ", ".join(names[:-1]) + tx["and"] + names[-1]
+    )
 
 
 def load():
@@ -194,51 +178,69 @@ def avatar(p: dict, size: str = "md") -> str:
     )
 
 
-def card(p: dict) -> str:
-    label, chip, role_key = ROLE.get(p["role"], (p["role"], "chip--all", "all"))
+def band_at(lo: int, hi: int, price: int) -> float:
+    """Where ``price`` sits on the lo-to-hi bar, 0 to 100, on a log scale (prices
+    spread over orders of magnitude); clamped to the bar's ends."""
+    if hi <= lo:
+        return 50.0
+    at = (math.log(price) - math.log(lo)) / (math.log(hi) - math.log(lo)) * 100
+    return round(min(100.0, max(0.0, at)), 1)
+
+
+def card(p: dict, tx: dict = TEXT["en"]) -> str:
+    chip, role_key = ROLE.get(p["role"], ("chip--all", "all"))
+    label = tx["roles"].get(p["role"], p["role"])
     tags = [f'<span class="chip {chip}">{esc(label)}</span>']
     if p["overseas"]:
-        tags.append('<span class="chip chip--os">Overseas</span>')
+        tags.append(f'<span class="chip chip--os">{tx["chip_os"]}</span>')
     if not p["capped"]:
-        tags.append('<span class="chip chip--un">Uncapped</span>')
+        tags.append(f'<span class="chip chip--un">{tx["chip_un"]}</span>')
     if p["sell"] is not None and p["sell"] >= LIKELY:
-        tags.append('<span class="chip chip--likely">Likely to sell</span>')
+        tags.append(f'<span class="chip chip--likely">{tx["chip_likely"]}</span>')
     lo, _, hi = p["band"]
     lines = [
         (
-            f'<p class="fc-line"><span class="fc-k">Players at a similar base price went for</span> '
-            f'<span class="fc-v">{money(lo)} to {money(hi)}</span></p>'
+            f'<div class="fc-range"><span class="fc-k">{tx["went_for"]}</span>'
+            f'<div class="fc-bar" aria-hidden="true" style="--at:{band_at(lo, hi, p["expect"])}%"><i></i></div>'
+            f'<div class="fc-ends"><span class="fc-v">{tx["range"].format(lo=money(lo, tx), hi=money(hi, tx))}</span>'
+            f'<span class="fc-mark" aria-hidden="true">{tx["marker"]}</span></div></div>'
         )
     ]
     if p["calibrated"]:
         q10, q50, q90 = (round(v) for v in p["points"])
         lines.append(
-            f'<p class="fc-line"><span class="fc-k">Predicted IPL 2027 fantasy points</span> '
-            f'<span class="fc-v">{q50} <small>(range {q10} to {q90})</small></span></p>'
+            f'<p class="fc-line"><span class="fc-k">{tx["points"]}</span> '
+            f'<span class="fc-v">{q50} <small>({tx["points_range"].format(lo=q10, hi=q90)})</small></span></p>'
         )
     else:
-        lines.append(
-            '<p class="fc-line fc-note">No recent record at a level we can rate, so '
-            "his value is a guess from similar players.</p>"
-        )
+        lines.append(f'<p class="fc-line fc-note">{tx["no_record"]}</p>')
     if p["tier1"]:
         teams = " ".join(team_tag(t) for t in sorted(p["tier1"]))
         n = len(p["tier1"])
+        head = tx["first_choice_1"] if n == 1 else tx["first_choice_n"].format(n=n)
+        pips = "".join(
+            '<i class="on"></i>' if i < n else "<i></i>" for i in range(len(COLOURS))
+        )
         lines.append(
-            f'<p class="fc-wanted"><span class="fc-k">First choice for {n} '
-            f"team{'s' if n != 1 else ''}</span> {teams}</p>"
+            f'<div class="fc-wanted"><span class="fc-k">{head}</span>'
+            f'<span class="fc-pips" aria-hidden="true">{pips}</span>'
+            f'<span class="fc-tags">{teams}</span></div>'
         )
     if p["best"]:
         price, at = p["best"]
-        who = team_tag(at[0]) if len(at) == 1 else f"<small>({len(at)} teams)</small>"
+        who = (
+            team_tag(at[0])
+            if len(at) == 1
+            else f"<small>({tx['n_teams'].format(n=len(at))})</small>"
+        )
         lines.append(
-            f'<p class="fc-line"><span class="fc-k">Walk away above</span> '
-            f'<span class="fc-v">{money(price)} {who}</span></p>'
+            f'<p class="fc-line"><span class="fc-k">{tx["walk_away"]}</span> '
+            f'<span class="fc-v">{money(price, tx)} {who}</span></p>'
         )
     # One ribbon per team whose plan has him; CSS shows only the picked team's.
     ribbons = "".join(
         f'<p class="rib" data-t="{t}" style="{team_style(t)}"><b>{t}</b> '
-        f"{TIER_WORDS[tier]} · walk away above {money(c)}</p>"
+        f"{tx['rib'].format(tier=tx['tiers'][tier], price=money(c, tx))}</p>"
         for t, (tier, c) in sorted(p["plans"].items())
     )
     plan = " ".join(f"{t}:{tier}:{c}" for t, (tier, c) in sorted(p["plans"].items()))
@@ -246,7 +248,9 @@ def card(p: dict) -> str:
     foot = (
         ""
         if p["sell"] is None
-        else f'<p class="fc-foot">Set {p["set"]} · Lot {p["lot"]} · chance to sell {round(p["sell"] * 100)}%</p>'
+        else '<p class="fc-foot">'
+        + tx["foot"].format(set=p["set"], lot=p["lot"], pct=round(p["sell"] * 100))
+        + "</p>"
     )
     attrs = (
         f'id="p-{p["id"]}" data-name="{esc(fold(p["name"]))}" data-role="{role_key}" '
@@ -257,21 +261,27 @@ def card(p: dict) -> str:
     )
     return f"""        <li class="pcard fcard" {attrs}>
           {ribbons}
-          <div class="pcard-top">
-            {avatar(p)}
-            <div class="pcard-who"><span class="pcard-name">{esc(p["name"])}</span><div class="pcard-tags">{"".join(tags)}</div></div>
-            <div class="pcard-price"><span>Base</span><strong>{money(p["base"])}</strong></div>
+          <div class="fc-head">
+            {avatar(p, "lg")}
+            <div class="pcard-who"><span class="fc-name">{esc(p["name"])}</span><div class="pcard-tags">{"".join(tags)}</div></div>
+            <span class="fc-lot" title="{tx["lot"]} {p["lot"]}">#{p["lot"]}</span>
           </div>
-          <div class="fc-call"><span class="fc-k">Our price call if he sells</span><strong>{money(p["expect"])}</strong></div>
+          <div class="fc-stats">
+            <div class="fc-stat fc-stat--call"><span>{tx["call"]}</span><strong>{money(p["expect"], tx)}</strong></div>
+            <div class="fc-stat"><span>{tx["base"]}</span><strong>{money(p["base"], tx)}</strong></div>
+          </div>
           {"".join(lines)}
           {foot}
         </li>"""
 
 
-def headlines(players: dict, teams: list[dict]) -> list[str]:
+def headlines(players: dict, teams: list[dict], tx: dict = TEXT["en"]) -> list[str]:
     """Six tiles of the page's most interesting calls, each computed from the data."""
     ps = list(players.values())
     tiles = []
+
+    def m(lakh):
+        return money(lakh, tx)
 
     def tile(kicker, title, body, faces, action):
         imgs = "".join(avatar(p, "md") for p in faces)
@@ -282,17 +292,22 @@ def headlines(players: dict, teams: list[dict]) -> list[str]:
         )
 
     def find(p):
-        return f'<button type="button" class="hl-go" data-find="{esc(p["name"])}">See his card</button>'
+        return f'<button type="button" class="hl-go" data-find="{esc(p["name"])}">{tx["find"]}</button>'
 
     wanted = max(ps, key=lambda p: (len(p["tier1"]), p["points"][1]))
     n = len(wanted["tier1"])
+    name = esc(wanted["name"])
     tiles.append(
         tile(
-            "Most wanted",
-            f"{'All' if n == 10 else n} {'10' if n == 10 else 'of 10'} teams want {esc(wanted['name'])}",
-            f"Every franchise's best squad plan starts with him. Base {money(wanted['base'])}; "
-            f"our price call {money(wanted['expect'])}; the most any team should pay is "
-            f"{money(wanted['best'][0])}.",
+            tx["hl_wanted_k"],
+            tx["hl_wanted_all"].format(name=name)
+            if n == 10
+            else tx["hl_wanted_some"].format(n=n, name=name),
+            tx["hl_wanted_body"].format(
+                base=m(wanted["base"]),
+                call=m(wanted["expect"]),
+                top=m(wanted["best"][0]),
+            ),
             [wanted],
             find(wanted),
         )
@@ -301,10 +316,13 @@ def headlines(players: dict, teams: list[dict]) -> list[str]:
     steal = max(uncapped, key=lambda p: p["points"][1])
     tiles.append(
         tile(
-            "The bargain",
-            f"{esc(steal['name'])}: {money(steal['base'])} base, in {len(steal['tier1'])} of 10 plans",
-            f"Predicted {round(steal['points'][1])} fantasy points, the most of any uncapped "
-            f"player on the list. Price call {money(steal['expect'])}.",
+            tx["hl_bargain_k"],
+            tx["hl_bargain_title"].format(
+                name=esc(steal["name"]), base=m(steal["base"]), n=len(steal["tier1"])
+            ),
+            tx["hl_bargain_body"].format(
+                pts=round(steal["points"][1]), call=m(steal["expect"])
+            ),
             [steal],
             find(steal),
         )
@@ -319,25 +337,30 @@ def headlines(players: dict, teams: list[dict]) -> list[str]:
     )[:3]
     tiles.append(
         tile(
-            "Uncapped gems",
-            f"Three {money(gems[0]['base'])} players most plans want",
-            f"{names_list([esc(p['name']) for p in gems])}: each in "
-            f"{min(len(p['tier1']) for p in gems)} or more of the ten plans, at the lowest base price.",
+            tx["hl_gems_k"],
+            tx["hl_gems_title"].format(base=m(gems[0]["base"])),
+            tx["hl_gems_body"].format(
+                names=names_list([esc(p["name"]) for p in gems], tx),
+                n=min(len(p["tier1"]) for p in gems),
+            ),
             gems,
-            '<button type="button" class="hl-go" data-preset="uncapped">See every uncapped player</button>',
+            f'<button type="button" class="hl-go" data-preset="uncapped">{tx["hl_gems_go"]}</button>',
         )
     )
     dear = max(
         (p for p in ps if p["best"]), key=lambda p: (p["best"][0], p["points"][1])
     )
     price, at = dear["best"]
-    whose = f"{names_list(at)}'s" if len(at) <= 3 else f"{len(at)} teams'"
+    whose = (
+        tx["hl_dear_whose_names"].format(names=names_list(at, tx))
+        if len(at) <= 3
+        else tx["hl_dear_whose_n"].format(n=len(at))
+    )
     tiles.append(
         tile(
-            "Highest walk-away",
-            f"Up to {money(price)} for {esc(dear['name'])}",
-            f"The highest walk-away price for any player, in {whose} plans. "
-            f"Our price call is {money(dear['expect'])}, so those plans can go well past it.",
+            tx["hl_dear_k"],
+            tx["hl_dear_title"].format(price=m(price), name=esc(dear["name"])),
+            tx["hl_dear_body"].format(whose=whose, call=m(dear["expect"])),
             [dear],
             find(dear),
         )
@@ -351,27 +374,36 @@ def headlines(players: dict, teams: list[dict]) -> list[str]:
     unplanned = sum(1 for p in stars if not p["plans"])
     tiles.append(
         tile(
-            "Big names, no plan",
-            f"{unplanned} of {len(stars)} players at {money(top_base)} are in no team's plan",
-            f"{names_list([esc(p['name']) for p in skipped[:4]])} are expected to cost around "
-            f"{money(skipped[0]['expect'])}; at that price the same money buys more predicted points elsewhere.",
+            tx["hl_stars_k"],
+            tx["hl_stars_title"].format(k=unplanned, n=len(stars), base=m(top_base)),
+            tx["hl_stars_body"].format(
+                names=names_list([esc(p["name"]) for p in skipped[:4]], tx),
+                call=m(skipped[0]["expect"]),
+            ),
             skipped[:3],
-            f'<button type="button" class="hl-go" data-preset="stars">See the {money(top_base)} players</button>',
+            f'<button type="button" class="hl-go" data-preset="stars">{tx["hl_stars_go"].format(base=m(top_base))}</button>',
         )
     )
     rich = max(teams, key=lambda t: int(t["starting_purse"]))
     poor = min(teams, key=lambda t: int(t["starting_purse"]))
     tiles.append(
         f'<li class="hl hl--team"><div class="hl-faces">{team_tag(rich["team"])} {team_tag(poor["team"])}</div>'
-        f'<span class="hl-k">Purse watch</span><h3>{esc(NAMES[rich["team"]])} bring {money(int(rich["starting_purse"]))}</h3>'
-        f"<p>The biggest purse, for {rich['slots']} open slots. {esc(NAMES[poor['team']])} have just "
-        f"{money(int(poor['starting_purse']))} for {poor['slots']}.</p>"
-        f'<button type="button" class="hl-go" data-pick="{rich["team"]}">See {rich["team"]}\'s targets</button></li>'
+        f'<span class="hl-k">{tx["hl_purse_k"]}</span>'
+        f"<h3>{tx['hl_purse_title'].format(team=esc(tx['teams'][rich['team']]), purse=m(int(rich['starting_purse'])))}</h3>"
+        "<p>"
+        + tx["hl_purse_body"].format(
+            slots=rich["slots"],
+            poor=esc(tx["teams"][poor["team"]]),
+            poor_purse=m(int(poor["starting_purse"])),
+            poor_slots=poor["slots"],
+        )
+        + "</p>"
+        f'<button type="button" class="hl-go" data-pick="{rich["team"]}">{esc(tx["hl_purse_go"].format(code=rich["team"]))}</button></li>'
     )
     return tiles
 
 
-def team_panels(players: dict, teams: list[dict]) -> str:
+def team_panels(players: dict, teams: list[dict], tx: dict = TEXT["en"]) -> str:
     out = []
     for t in sorted(teams, key=lambda t: t["team"]):
         code = t["team"]
@@ -381,53 +413,50 @@ def team_panels(players: dict, teams: list[dict]) -> str:
                 tier, c = p["plans"][code]
                 tiers[tier].append((c, p))
         cols = []
-        for tier, label in (
-            ("1", "First choices"),
-            ("2", "If those go"),
-            ("3", "Next backups"),
-        ):
+        for tier, label in zip(("1", "2", "3"), tx["tp_tiers"]):
             items = "".join(
                 f'<li><button type="button" data-find="{esc(p["name"])}">{esc(p["name"])}</button>'
-                f"<span>up to {money(c)}</span></li>"
+                f"<span>{tx['tp_up_to'].format(price=money(c, tx))}</span></li>"
                 for c, p in sorted(tiers[tier], key=lambda cp: (-cp[0], cp[1]["lot"]))
             )
             cols.append(f'<div class="tp-col"><h4>{label}</h4><ol>{items}</ol></div>')
+        head = tx["tp_head"].format(
+            purse=money(int(t["starting_purse"]), tx),
+            slots=t["slots"],
+            os=t["os_slots"],
+        )
         out.append(
             f'      <section class="tpanel" data-panel="{code}" style="{team_style(code)}" hidden>\n'
-            f'        <div class="tp-head"><h3>{esc(NAMES[code])}</h3>'
-            f"<p>Purse {money(int(t['starting_purse']))} · {t['slots']} open slots "
-            f"({t['os_slots']} overseas)</p></div>\n"
-            f'        <p class="tp-lede">The squad plan with the most predicted fantasy points {code} can afford, '
-            f"and the backups if rivals take those players. Each price is the most {code} should bid.</p>\n"
+            f'        <div class="tp-head"><h3>{esc(tx["teams"][code])}</h3><p>{head}</p></div>\n'
+            f'        <p class="tp-lede">{tx["tp_lede"].format(code=code)}</p>\n'
             f'        <div class="tp-cols">{"".join(cols)}</div>\n'
             f'        <div class="tp-share" data-share data-share-team="{code}" '
-            f'data-share-label="Share {code}\'s plan" '
-            f'data-share-text="{esc(NAMES[code])} at the IPL 2027 auction: who to chase, the backups, '
-            f'and the most to bid for each."></div>\n'
+            f'data-share-label="{esc(tx["tp_share_label"].format(code=code))}" '
+            f'data-share-text="{esc(tx["tp_share_text"].format(team=tx["teams"][code]))}"></div>\n'
             f"      </section>"
         )
     return "\n".join(out)
 
 
-# The buyer table's columns. On phones each row becomes a card and every cell shows
-# its header as a label (data-label), so the two always read the same.
-BUYER_COLS = (
-    "Team",
-    "Purse",
-    "Open slots",
-    "Indian, ₹30\u00a0L",
-    "Overseas, ₹2\u00a0Cr",
-)
+def buyer_cols(tx: dict = TEXT["en"]) -> tuple:
+    """The buyer table's columns. On phones each row becomes a card and every cell
+    shows its header as a label (data-label), so the two always read the same."""
+    m30 = html.unescape(money(30, tx))
+    m200 = html.unescape(money(200, tx))
+    return tuple(c.format(m30=m30, m200=m200) for c in tx["buyer_cols"])
 
 
-def buyer_head() -> str:
+BUYER_COLS = buyer_cols()
+
+
+def buyer_head(tx: dict = TEXT["en"]) -> str:
     return "".join(
         f'<th scope="col">{esc(c).replace(chr(0xA0), "&nbsp;")}</th>'
-        for c in BUYER_COLS
+        for c in buyer_cols(tx)
     )
 
 
-def buyer_rows(players: dict, teams: list[dict]) -> str:
+def buyer_rows(players: dict, teams: list[dict], tx: dict = TEXT["en"]) -> str:
     def example(base: int, overseas: bool):
         for p in sorted(players.values(), key=lambda p: p["lot"]):
             if p["base"] == base and p["overseas"] == overseas:
@@ -435,25 +464,26 @@ def buyer_rows(players: dict, teams: list[dict]) -> str:
         return {}
 
     indian, overseas = example(30, False), example(200, True)
+    labels = buyer_cols(tx)[1:]
     rows = []
     for t in sorted(teams, key=lambda t: -indian.get(t["team"], 0)):
         code = t["team"]
         values = (
-            money(int(t["starting_purse"])),
-            f"{t['slots']} ({t['os_slots']} overseas)",
+            money(int(t["starting_purse"]), tx),
+            tx["slots_cell"].format(slots=t["slots"], os=t["os_slots"]),
             *(f"{probs.get(code, 0) * 100:.0f}%" for probs in (indian, overseas)),
         )
         cells = "".join(
             f'<td data-label="{esc(label)}">{v}</td>'
-            for label, v in zip(BUYER_COLS[1:], values)
+            for label, v in zip(labels, values)
         )
         rows.append(f'          <tr><th scope="row">{team_tag(code)}</th>{cells}</tr>')
     return "\n".join(rows)
 
 
-def base_options(players: dict) -> str:
+def base_options(players: dict, tx: dict = TEXT["en"]) -> str:
     bases = sorted({p["base"] for p in players.values()}, reverse=True)
-    return "".join(f'<option value="{b}">{money(b)}</option>' for b in bases)
+    return "".join(f'<option value="{b}">{money(b, tx)}</option>' for b in bases)
 
 
 CSS = """
@@ -481,21 +511,55 @@ CSS = """
     .hl p { margin: 0; font-size: 1rem; flex: 1; }
     .hl-go { align-self: flex-start; margin-top: .35rem; font: inherit; font-size: .95rem; font-weight: 600; color: var(--board); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .hl-go:hover { color: var(--leather); }
-    .fcard { border-top-color: var(--board); gap: .45rem; position: relative; }
-    .fc-call { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; background: var(--page); padding: .4rem .6rem; }
-    .fc-call strong { font-family: var(--display); font-weight: 900; font-size: 1.6rem; color: var(--board); font-variant-numeric: tabular-nums; }
+    /* Player cards: a dark header band (photo, name, lot), the price call as the hero
+       number, where it sits in the base-price range, and a ten-pip demand meter. */
+    .fcard { border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; padding: 0 1rem .85rem; gap: .65rem; position: relative; align-content: start; box-shadow: 0 1px 2px rgba(19, 16, 61, .06); transition: transform .15s ease, box-shadow .15s ease; }
+    .fcard:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(19, 16, 61, .14); }
+    .fc-head { margin: 0 -1rem; padding: .85rem 1rem; background: var(--board) var(--board-grad); color: var(--chalk); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .8rem; align-items: center; }
+    .fc-head .avatar { width: 3.75rem; height: 3.75rem; border: 3px solid var(--willow); box-shadow: 0 0 0 4px rgba(255, 255, 255, .1); }
+    .fc-name { display: block; font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.02; letter-spacing: .01em; overflow-wrap: anywhere; }
+    .fc-head .pcard-tags { margin-top: .35rem; }
+    .fc-head .chip { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
+    .fc-head .chip--un { background: rgba(255, 255, 255, .92); }
+    .fc-lot { align-self: start; font-family: var(--display); font-weight: 800; font-size: 1rem; color: var(--willow); background: rgba(255, 255, 255, .1); border-radius: 999px; padding: .1rem .55rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .fc-stats { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: .5rem; }
+    .fc-stat { background: var(--page); border-radius: 10px; padding: .5rem .7rem .55rem; display: flex; flex-direction: column; justify-content: space-between; gap: .2rem; min-width: 0; }
+    .fc-stat span { color: var(--muted); font-size: .8rem; line-height: 1.25; }
+    .fc-stat strong { font-family: var(--display); font-weight: 900; font-size: 1.45rem; line-height: 1; color: var(--board); font-variant-numeric: tabular-nums; }
+    .fc-stat--call { background: linear-gradient(135deg, #fff7de, #ffe7a3); box-shadow: inset 0 0 0 1px #efcb63; }
+    .fc-stat--call span { color: #6b5212; }
+    .fc-stat--call strong { font-size: 1.9rem; color: var(--board-deep); }
+    .fc-range { display: grid; gap: .3rem; }
+    .fc-bar { position: relative; height: .45rem; border-radius: 999px; background: linear-gradient(90deg, #dcd9f2, #8e85d8 60%, var(--board)); margin: .2rem .45rem 0; }
+    .fc-bar i { position: absolute; top: 50%; left: var(--at); width: .85rem; height: .85rem; background: var(--willow); border: 2px solid var(--board-deep); border-radius: 2px; transform: translate(-50%, -50%) rotate(45deg); }
+    .fc-ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .75rem; font-size: .9rem; }
+    .fc-ends .fc-v { text-align: left; }
+    .fc-mark { color: var(--muted); font-size: .8rem; }
+    .fc-pips { display: flex; gap: 3px; }
+    .fc-pips i { flex: 1; height: .4rem; border-radius: 999px; background: var(--rule); }
+    .fc-pips i.on { background: var(--willow); box-shadow: inset 0 0 0 1px #d99a10; }
+    .fc-tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+    @media (prefers-reduced-motion: reduce) { .fcard, .fcard:hover { transition: none; transform: none; } }
+    /* Language strip: the India-only nudge on the English page, the switcher on hi/mr. */
+    .langbar { background: #fff8e6; border-bottom: 1px solid #f0dca4; font-size: .92rem; }
+    .langbar[hidden] { display: none; }
+    .langbar-inner { max-width: 72rem; margin: 0 auto; padding: .35rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; color: var(--muted); }
+    .langbar a { font-weight: 600; }
+    .langbar a[aria-current] { color: var(--ink); text-decoration: none; }
+    .langbar-alt { font-weight: 400 !important; color: var(--muted); }
+    .langbar-x { margin-left: auto; border: 0; background: none; font-size: 1.2rem; line-height: 1; color: var(--muted); cursor: pointer; padding: .1rem .35rem; }
+    .wide--tight { padding-left: 0; padding-right: 0; }
     .fc-k { color: var(--muted); font-size: .85rem; }
     .fc-v { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
     .fc-v small { color: var(--muted); font-weight: 400; }
     .fc-line { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; margin: 0; font-size: .95rem; line-height: 1.35; }
     .fc-note { display: block; color: var(--muted); font-size: .85rem; font-style: italic; }
-    .fc-wanted { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .95rem; }
-    .fc-wanted .fc-k { flex-basis: 100%; }
+    .fc-wanted { margin: 0; display: grid; gap: .35rem; font-size: .95rem; }
     .fc-foot { margin: .15rem 0 0; color: var(--muted); font-size: .8rem; border-top: 1px dashed var(--rule); padding-top: .4rem; }
-    .rib { display: none; margin: -.9rem -1rem .1rem; padding: .35rem 1rem; background: var(--tc); color: var(--tf); font-size: .9rem; line-height: 1.3; }
+    .rib { display: none; margin: 0 -1rem -.65rem; padding: .35rem 1rem; background: var(--tc); color: var(--tf); font-size: .9rem; line-height: 1.3; }
     .rib b { font-family: var(--display); font-weight: 900; letter-spacing: .04em; margin-right: .2rem; }
-    .finder { background: #fff; border-bottom: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(19, 16, 61, .08); }
-    .finder-inner { max-width: 72rem; margin: 0 auto; padding: .8rem 1.5rem .9rem; display: grid; gap: .7rem; }
+    .finder { background: #fff; border-bottom: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(19, 16, 61, .08); margin: 0 -1.5rem; }
+    .finder-inner { max-width: 75rem; margin: 0 auto; padding: .8rem 1.5rem .9rem; display: grid; gap: .7rem; }
     .finder-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; }
     .searchbox { position: relative; }
     .searchbox svg { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); width: 1.2rem; height: 1.2rem; color: var(--muted); pointer-events: none; }
@@ -559,11 +623,17 @@ CSS = """
     @media (max-width: 40rem) {
       .teamgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
       .teamgrid a { font-size: 1rem; padding: .4rem 0; }
+      main { padding: 0 1rem; }
+      .finder { margin: 0 -1rem; }
+      .langbar-inner { padding: .35rem 1rem; }
       .finder-inner { padding: .7rem 1rem .8rem; }
+      /* Every team button visible at once: All teams across two columns, then 4 + 6. */
+      .teambar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; overflow: visible; }
+      .teambar button { min-width: 0; padding: .2rem 0; font-size: 1rem; }
+      .teambar button[data-team=""] { grid-column: span 2; }
       .finder-top { grid-template-columns: minmax(0, 1fr); }
-      .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-      .filters::-webkit-scrollbar { display: none; }
-      .seg { flex: 0 0 auto; }
+      .seg { flex-wrap: wrap; border-radius: 14px; }
+      .seg button { flex: 1 1 auto; }
       /* The buyer table: a card per team (team and purse, open slots across, then the two
          chances side by side). Labels come from each cell's data-label; the header row stays
          in the markup for screen readers. */
@@ -578,8 +648,7 @@ CSS = """
       table.buyers td:nth-of-type(n+3)::before { display: block; margin-bottom: .05rem; }
       table.buyers td:nth-of-type(n+3) { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
       .fc-line { flex-wrap: wrap; }
-      .pcard-top { grid-template-columns: auto minmax(0, 1fr); }
-      .pcard-top .pcard-price { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; text-align: left; }
+      .fc-name { font-size: 1.35rem; }
     }
 """
 
@@ -593,6 +662,8 @@ JS = """
   (function () {
     // A phone shows one card per row, so it starts with a few and adds a few per tap.
     var NARROW = !!(window.matchMedia && window.matchMedia("(max-width: 40rem)").matches);
+    var T = __TEXT__;
+    function say(k, o) { return T[k].replace(/\\{(\\w+)\\}/g, function (_, x) { return o[x]; }); }
     var ROOT = "__ROOT__", FIRST = NARROW ? 8 : __FIRST__, STEP = NARROW ? 12 : __FIRST__;
     var grid = document.querySelector("[data-grid]");
     var cards = Array.prototype.slice.call(grid.children);
@@ -645,12 +716,12 @@ JS = """
       var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > state.limit);
       more.hidden = !hiddenRest;
       var left = matched - state.limit;
-      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first"
-        : (left > STEP ? "Show " + STEP + " more (" + left + " to go)" : "Show the last " + left);
-      count.innerHTML = "<b>" + matched + "</b> of " + cards.length + " players";
+      more.textContent = teamOnly ? say("more_team", { team: state.team })
+        : (left > STEP ? say("more_n", { step: STEP, left: left }) : say("more_last", { left: left }));
+      count.innerHTML = say("count", { m: matched, total: cards.length });
       empty.hidden = matched !== 0;
       reset.hidden = !(filtered() || state.team);
-      title.textContent = state.team ? state.team + "'s targets, in plan order" : (key === "lot" ? "Every player, in auction order" : "Every player");
+      title.textContent = state.team ? say("title_team", { team: state.team }) : say(key === "lot" ? "title_lot" : "title_all", {});
       if (state.team) document.body.setAttribute("data-team", state.team); else document.body.removeAttribute("data-team");
       document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== state.team; });
       if (write !== false) writeURL();
@@ -756,26 +827,109 @@ SEARCH_ICON = (
 )
 
 
-def render(root: str = "") -> str:
-    """The page, with every site-relative link prefixed by ``root`` ("" or "../")."""
+def lang_url(lang: str) -> str:
+    """The canonical address of the page in ``lang``."""
+    return SITE + (SLUG if lang == "en" else f"{lang}/")
+
+
+def lang_bar(root: str, lang: str) -> str:
+    """Hindi and Marathi pages: a slim strip to switch language, English first.
+    The English page gets only the India-only nudge (NUDGE_JS) instead."""
+    if lang == "en":
+        nudge = json.dumps({k: list(v) for k, v in NUDGE.items()}, ensure_ascii=False)
+        return (
+            '  <div class="langbar" data-nudge hidden>'
+            f'<script type="application/json" data-nudge-text>{nudge}</script></div>\n'
+        )
+    links = []
+    for code in LANGS:
+        href = root if code == "en" else f"{root}{code}/"
+        if code == lang:
+            links.append(
+                f'<a href="{href}" lang="{code}" aria-current="true">{NATIVE[code]}</a>'
+            )
+        else:
+            links.append(
+                f'<a href="{href}" lang="{code}" hreflang="{code}" data-keep-query>{NATIVE[code]}</a>'
+            )
+    return (
+        f'  <nav class="langbar" aria-label="{TEXT[lang]["lang_label"]}">'
+        f'<div class="langbar-inner">{" · ".join(links)}</div></nav>\n'
+    )
+
+
+# English page only: offer Hindi or Marathi to visitors whose browser says they are
+# in India (time zone Asia/Kolkata), and to nobody else. Marathi first when the
+# browser lists Marathi among its languages, else Hindi. No location lookup leaves
+# the browser. Dismissing it hides it for good on this device.
+NUDGE_JS = """
+  (function () {
+    var bar = document.querySelector("[data-nudge]");
+    if (!bar) return;
+    try { if (localStorage.getItem("langNudge") === "off") return; } catch (e) {}
+    var tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (tz !== "Asia/Kolkata" && tz !== "Asia/Calcutta") return;
+    var text = JSON.parse(bar.querySelector("[data-nudge-text]").textContent);
+    var langs = (navigator.languages || [navigator.language || ""]).join(",").toLowerCase();
+    var order = /(^|,)mr\\b/.test(langs) ? ["mr", "hi"] : ["hi", "mr"];
+    var inner = document.createElement("div"); inner.className = "langbar-inner";
+    var first = order[0], second = order[1];
+    function link(code, label) {
+      var a = document.createElement("a");
+      a.href = "__ROOT__" + code + "/" + location.search + location.hash;
+      a.lang = code; a.hreflang = code; a.textContent = label;
+      return a;
+    }
+    var say = document.createElement("span"); say.lang = first; say.textContent = text[first][0] + " ";
+    var other = link(second, second === "hi" ? "हिंदी" : "मराठी");
+    other.className = "langbar-alt";
+    var close = document.createElement("button");
+    close.type = "button"; close.className = "langbar-x"; close.setAttribute("aria-label", "Close"); close.textContent = "×";
+    close.addEventListener("click", function () {
+      bar.hidden = true;
+      try { localStorage.setItem("langNudge", "off"); } catch (e) {}
+    });
+    inner.append(say, link(first, text[first][1] + " →"), other, close);
+    bar.appendChild(inner); bar.hidden = false;
+  })();
+"""
+
+DEVANAGARI_CSS = """
+    :root { --display: "Big Shoulders Display", "Mukta", "Arial Narrow", sans-serif; --body: "Source Serif 4", "Mukta", Georgia, serif; }
+    body * { letter-spacing: normal !important; }
+    .hero h1 { font-size: clamp(1.75rem, 4.2vw, 2.7rem); line-height: 1.2; max-width: 26ch; }
+    .wide h2, .wide h3, .wide h4, .hl h3, .fc-name, .tp-head h3 { line-height: 1.3 !important; }
+    .wide h2 { font-size: clamp(1.5rem, 3.4vw, 1.9rem); }
+    .wide .hl h3 { font-size: 1.25rem; }
+    .pick-label, .hl-k, .fc-name { line-height: 1.35; }
+"""
+
+
+def render(root: str = "", lang: str = "en") -> str:
+    """The page in ``lang``, with every site-relative link prefixed by ``root``
+    ("" or "../")."""
+    tx = TEXT[lang]
     players, teams = load()
     by_lot = sorted(players.values(), key=lambda p: p["lot"])
-    cards = "\n".join(card(p) for p in by_lot)
-    tiles = "\n".join(f"        {t}" for t in headlines(players, teams))
+    cards = "\n".join(card(p, tx) for p in by_lot)
+    tiles = "\n".join(f"        {t}" for t in headlines(players, teams, tx))
+    names = tx["teams"]
     hero_teams = "".join(
-        f'<a href="{root}?team={t}#players" data-pick="{t}" style="{team_style(t)}" '
-        f'title="{esc(NAMES[t])}">{t}</a>'
+        f'<a href="?team={t}#players" data-pick="{t}" style="{team_style(t)}" '
+        f'title="{esc(names[t])}">{t}</a>'
         for t in COLOURS
     )
     bar_teams = (
-        '<button type="button" data-team="" aria-pressed="true">All teams</button>'
+        f'<button type="button" data-team="" aria-pressed="true">{tx["all_teams"]}</button>'
         + "".join(
             f'<button type="button" data-team="{t}" aria-pressed="false" style="{team_style(t)}" '
-            f'title="{esc(NAMES[t])}">{t}</button>'
+            f'title="{esc(names[t])}">{t}</button>'
             for t in COLOURS
         )
     )
-    url = SITE + SLUG
+    url = lang_url(lang)
+    title, description = tx["title"], tx["description"]
     ld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -788,50 +942,101 @@ def render(root: str = "") -> str:
             },
             {
                 "@type": "WebPage",
-                "name": TITLE,
+                "name": title,
                 "url": url,
-                "description": DESCRIPTION,
+                "description": description,
                 "dateModified": "2026-12-15",
-                "inLanguage": "en-IN",
+                "inLanguage": tx["in_language"],
                 "isPartOf": {"@id": SITE + "#website"},
                 "primaryImageOfPage": SITE + "assets/og-predictions.png",
             },
         ],
     }
-    css = CSS
-    js = JS.replace("__ROOT__", root).replace("__FIRST__", str(FIRST_SHOWN))
+    alternates = (
+        "\n".join(
+            f'  <link rel="alternate" hreflang="{code}" href="{lang_url(code)}">'
+            for code in LANGS
+        )
+        + f'\n  <link rel="alternate" hreflang="x-default" href="{lang_url("en")}">'
+    )
+    css = CSS + (DEVANAGARI_CSS if lang != "en" else "")
+    fonts = (
+        ""
+        if lang == "en"
+        else '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">\n'
+    )
+    js = (
+        JS.replace("__ROOT__", root)
+        .replace("__FIRST__", str(FIRST_SHOWN))
+        .replace("__TEXT__", json.dumps(tx["js"], ensure_ascii=False))
+    )
+    if lang == "en":
+        js += NUDGE_JS.replace("__ROOT__", root)
+    else:
+        # Switching language keeps the picked team, filters and anchor.
+        js += """
+  document.querySelectorAll("[data-keep-query]").forEach(function (a) {
+    a.addEventListener("click", function () { a.href = a.getAttribute("href") + location.search + location.hash; });
+  });
+"""
     n = len(players)
+    m30, m200 = money(30, tx), money(200, tx)
+    nav = tx["nav"]
+    home = root or "./"
+    readme = "".join(
+        f"<div><h3>{h}</h3><p>{p.format(m30=m30)}</p></div>" for h, p in tx["read"]
+    )
+    trust = "".join(f'<li class="{k}">{t}</li>' for k, t in tx["trust"])
+    roles = tuple(zip(("", "bat", "bowl", "all", "keep"), tx["role_f"]))
+    origins = tuple(zip(("", "0", "1"), tx["origin_f"]))
+    caps = tuple(zip(("", "1", "0"), tx["cap_f"]))
+
+    def seg(attr, label, opts):
+        buttons = "".join(
+            f'<button type="button" {attr}="{v}" aria-pressed="{str(not v).lower()}">{t}</button>'
+            for v, t in opts
+        )
+        return f'<div class="seg" role="group" aria-label="{label}">{buttons}</div>'
+
+    sorts = "".join(
+        f'<option value="{v}">{t}</option>'
+        for v, t in zip(
+            ("lot", "call", "points", "wanted", "base", "sell"), tx["sorts"]
+        )
+    )
+    page_home = f"{root}{lang}/" if lang != "en" else home
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{tx["html_lang"]}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{esc(TITLE)}</title>
-  <meta name="description" content="{esc(DESCRIPTION)}">
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(description)}">
   <meta name="author" content="Kshitij Vengurlekar">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="{url}">
+{alternates}
   <meta name="theme-color" content="#1f1b5e">
   <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
   <link rel="manifest" href="{root}site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IPL 2027 Auction War Room">
-  <meta property="og:locale" content="en_IN">
-  <meta property="og:title" content="IPL 2027 auction predictions for all {n} players">
-  <meta property="og:description" content="{esc(DESCRIPTION)}">
+  <meta property="og:locale" content="{tx["locale"]}">
+  <meta property="og:title" content="{esc(tx["og_title"].format(n=n))}">
+  <meta property="og:description" content="{esc(description)}">
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{SITE}assets/og-predictions.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{esc(SHARE_ALT)}">
+  <meta property="og:image:alt" content="{esc(tx["share_alt"])}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="IPL 2027 auction predictions for all {n} players">
-  <meta name="twitter:description" content="{esc(DESCRIPTION)}">
+  <meta name="twitter:title" content="{esc(tx["og_title"].format(n=n))}">
+  <meta name="twitter:description" content="{esc(description)}">
   <meta name="twitter:image" content="{SITE}assets/og-predictions.png">
-  <meta name="twitter:image:alt" content="{esc(SHARE_ALT)}">
+  <meta name="twitter:image:alt" content="{esc(tx["share_alt"])}">
   <link rel="stylesheet" href="{root}style.css">
-  <script>
+{fonts}  <script>
     // Old links to the 2023 to 2026 results (which used to live here) carry ?view=, ?year= or a results sort.
     (function () {{
       var u = new URLSearchParams(location.search), s = u.get("sort");
@@ -839,49 +1044,49 @@ def render(root: str = "") -> str:
         location.replace("{root}{RESULTS}" + location.search + location.hash);
     }})();
   </script>
-  <script type="application/ld+json">{json.dumps(ld)}</script>
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
   <style>{css}  </style>
 </head>
 <body>
-  <a class="skip" href="#content">Skip to content</a>
+  <a class="skip" href="#content">{tx["skip"]}</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="wordmark" href="{root or "./"}" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
+      <a class="wordmark" href="{page_home}" aria-label="{tx["home_label"]}" lang="en"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
-        <a href="{root or "./"}" aria-current="page">2027 predictions</a>
-        <a href="{root}ipl-2027-auction.html">2027 purses &amp; slots</a>
-        <a href="{root}ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
-        <a href="{root}{RESULTS}">Past auction results</a>
-        <a href="{root}project.html">About the project</a>
-        <a href="{root}for-teams.html">For teams</a>
-        <a href="{root}learn.html">How it was built</a>
-        <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
+        <a href="{page_home}" aria-current="page">{nav[0]}</a>
+        <a href="{root}ipl-2027-auction.html">{nav[1]}</a>
+        <a href="{root}ipl-2027-bid-ceilings.html">{nav[2]}</a>
+        <a href="{root}{RESULTS}">{nav[3]}</a>
+        <a href="{root}project.html">{nav[4]}</a>
+        <a href="{root}for-teams.html">{nav[5]}</a>
+        <a href="{root}learn.html">{nav[6]}</a>
+        <a href="https://github.com/KshitijV97/ipl-auction-war-room">{nav[7]}</a>
       </nav>
     </div>
   </header>
-
+{lang_bar(root, lang)}
   <section class="hero">
     <div class="hero-inner">
-      <h1>IPL 2027 auction predictions: who your team should chase, and for how much</h1>
-      <p>All {n} players going under the hammer at the mini auction on Wednesday 16 December 2026, from 11:00 IST. A price call for every one, from models trained on the 2023 to 2026 auctions and ball-by-ball records of recent T20 cricket.</p>
-      <div class="share--dark share--hero" data-share data-share-label="Share with your group" data-share-text="IPL 2027 auction predictions: a price call and a walk-away bid for all {n} players, and who each team should chase."></div>
+      <h1>{tx["h1"]}</h1>
+      <p>{tx["hero_p"].format(n=n)}</p>
+      <div class="share--dark share--hero" data-share data-share-label="{esc(tx["hero_share_label"])}" data-share-text="{esc(tx["hero_share_text"].format(n=n))}"></div>
       <div class="pick">
-        <span class="pick-label">Pick your team</span>
+        <span class="pick-label">{tx["pick"]}</span>
         <div class="teamgrid">{hero_teams}</div>
       </div>
-      <p class="hero-sub">Or <a href="#headlines">read the headlines</a> · <a href="#players">search any player</a></p>
+      <p class="hero-sub">{tx["hero_sub"]}</p>
     </div>
   </section>
 
   <main id="content">
-    <div class="wide" style="padding-left:1.5rem;padding-right:1.5rem">
+    <div class="wide wide--tight">
       <section id="headlines">
-        <h2>The headlines</h2>
-        <p>What the models say about Wednesday's auction, frozen before the first bid.</p>
+        <h2>{tx["hl_h2"]}</h2>
+        <p>{tx["hl_p"]}</p>
         <ul class="hls">
 {tiles}
         </ul>
-        <p class="hl-more"><button type="button" class="showmore" data-hl-more>Show more headlines</button></p>
+        <p class="hl-more"><button type="button" class="showmore" data-hl-more>{tx["hl_more"]}</button></p>
       </section>
     </div>
 
@@ -890,105 +1095,74 @@ def render(root: str = "") -> str:
         <div class="finder-top">
           <div class="searchbox">
             {SEARCH_ICON}
-            <label for="q" class="skip">Search players by name</label>
-            <input id="q" type="search" placeholder="Search any player, e.g. Ghazanfar" autocomplete="off" spellcheck="false">
-            <button type="button" class="clear" data-clear aria-label="Clear search">×</button>
+            <label for="q" class="skip">{tx["search_label"]}</label>
+            <input id="q" type="search" placeholder="{esc(tx["search_ph"])}" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-clear aria-label="{tx["clear_search"]}">×</button>
           </div>
           <span class="count" data-count aria-live="polite"></span>
         </div>
-        <div class="teambar" role="group" aria-label="Team">{bar_teams}</div>
+        <div class="teambar" role="group" aria-label="{tx["g_team"]}">{bar_teams}</div>
         <div class="filters">
-          <div class="seg" role="group" aria-label="Role">
-            <button type="button" data-role-filter="" aria-pressed="true">All roles</button>
-            <button type="button" data-role-filter="bat" aria-pressed="false">Batters</button>
-            <button type="button" data-role-filter="bowl" aria-pressed="false">Bowlers</button>
-            <button type="button" data-role-filter="all" aria-pressed="false">All-rounders</button>
-            <button type="button" data-role-filter="keep" aria-pressed="false">Keepers</button>
-          </div>
-          <div class="seg" role="group" aria-label="Origin">
-            <button type="button" data-os-filter="" aria-pressed="true">Indian &amp; overseas</button>
-            <button type="button" data-os-filter="0" aria-pressed="false">Indian</button>
-            <button type="button" data-os-filter="1" aria-pressed="false">Overseas</button>
-          </div>
-          <div class="seg" role="group" aria-label="Capped or uncapped">
-            <button type="button" data-cap-filter="" aria-pressed="true">Capped &amp; uncapped</button>
-            <button type="button" data-cap-filter="1" aria-pressed="false">Capped</button>
-            <button type="button" data-cap-filter="0" aria-pressed="false">Uncapped</button>
-          </div>
+          {seg("data-role-filter", tx["g_role"], roles)}
+          {seg("data-os-filter", tx["g_origin"], origins)}
+          {seg("data-cap-filter", tx["g_cap"], caps)}
         </div>
         <div class="pickers">
-          <label>Base price <select id="base"><option value="">Any</option>{base_options(players)}</select></label>
-          <label>Sort <select id="sort">
-            <option value="lot">Auction order</option>
-            <option value="call">Highest price call</option>
-            <option value="points">Most predicted points</option>
-            <option value="wanted">Most wanted by teams</option>
-            <option value="base">Highest base price</option>
-            <option value="sell">Chance to sell</option>
-          </select></label>
-          <label class="toggle"><input type="checkbox" id="plan"> Only players in a team's plan</label>
-          <button type="button" class="reset" data-reset hidden>Clear all</button>
+          <label>{tx["base_label"]} <select id="base"><option value="">{tx["any"]}</option>{base_options(players, tx)}</select></label>
+          <label>{tx["sort_label"]} <select id="sort">{sorts}</select></label>
+          <label class="toggle"><input type="checkbox" id="plan"> {tx["plan_only"]}</label>
+          <button type="button" class="reset" data-reset hidden>{tx["clear_all"]}</button>
         </div>
       </div>
     </div>
 
-    <div class="wide" style="padding-left:1.5rem;padding-right:1.5rem">
-{team_panels(players, teams)}
-      <div class="grid-title"><h2 data-grid-title>Every player, in auction order</h2></div>
+    <div class="wide wide--tight">
+{team_panels(players, teams, tx)}
+      <div class="grid-title"><h2 data-grid-title>{tx["js"]["title_lot"]}</h2></div>
       <ul class="pgrid fgrid" data-grid>
 {cards}
       </ul>
-      <p class="empty" data-empty hidden>No player matches. Try fewer filters, or <button type="button" class="reset" onclick="document.querySelector('[data-reset]').click()">clear them all</button>.</p>
-      <p style="text-align:center;margin-top:1rem"><button type="button" class="showmore" data-more>Show all players</button></p>
+      <p class="empty" data-empty hidden>{tx["empty"]}</p>
+      <p style="text-align:center;margin-top:1rem"><button type="button" class="showmore" data-more>{tx["show_all"]}</button></p>
 
       <section id="read">
-        <h2>How to read a card</h2>
-        <div class="readme">
-          <div><h3>Our price call</h3><p>What the model expects him to cost if he sells: the larger of what players at his base price usually fetch and the fair value of his predicted points, rounded down to a real bid.</p></div>
-          <div><h3>Went for … to …</h3><p>Eight in ten players in his base-price band (₹30&nbsp;L; ₹40 to 75&nbsp;L; ₹1 to 1.5&nbsp;Cr; above that) sold inside this range at the 2023 to 2026 auctions.</p></div>
-          <div><h3>First choice, walk away above</h3><p>Which teams' best squad plans include him, and the most any team should bid before walking away. Pick a team to see its own price and its backups. Every team values players the same way here, so the plans overlap.</p></div>
-          <div><h3>Chance to sell</h3><p>In small print at the foot of each card. Most mini auction players go unsold and most sit between 15% and 30%, so it rarely separates one player from the next. A "Likely to sell" tag marks the few above 50%.</p></div>
-        </div>
+        <h2>{tx["read_h2"]}</h2>
+        <div class="readme">{readme}</div>
       </section>
 
       <section id="buyers">
-        <h2>Who will buy? The ten teams</h2>
-        <p>If a player sells, the chance each team is the buyer, for a typical Indian player at ₹30&nbsp;L and an overseas player at ₹2&nbsp;Cr. The model only knows each team's purse and open slots and the player's base price and nationality, not who he is, so the odds stay close to an even one in ten. Teams with more money and more empty slots buy more often.</p>
+        <h2>{tx["buyers_h2"]}</h2>
+        <p>{tx["buyers_p"].format(m30=m30, m200=m200)}</p>
         <div class="tablescroll">
         <table class="buyers">
-          <thead><tr>{buyer_head()}</tr></thead>
+          <thead><tr>{buyer_head(tx)}</tr></thead>
           <tbody>
-{buyer_rows(players, teams)}
+{buyer_rows(players, teams, tx)}
           </tbody>
         </table>
         </div>
-        <p>Purses and slots are the official figures before the auction. See the <a href="{root}ipl-2027-auction.html">2027 auction page</a> for the rules, and every <a href="{root}ipl-2027-bid-ceilings.html">team's walk-away prices</a> by tier.</p>
+        <p>{tx["buyers_after"].format(root=root)}</p>
       </section>
 
       <section id="trust">
-        <h2>How good are these predictions?</h2>
-        <p>Every part was tested on the 2023 and 2024 auctions it had not seen, against a simple rule of thumb. Here is how each did:</p>
-        <ul class="trust">
-          <li class="ok"><strong>Chance to sell</strong>: beat the simple rule (each base price's past sale rate) in both test auctions.</li>
-          <li class="weak"><strong>Price range</strong>: the model did not beat the simple rule, so the range shown <em>is</em> the simple rule: what players at the same base price fetched.</li>
-          <li class="weak"><strong>Predicted points and fair value</strong>: a recent-form baseline. A rough guide: for players with a record, the real price was typically three to four times away from the fair value in either direction.</li>
-          <li class="weak"><strong>Buyer</strong>: slightly better than an even one-in-ten split.</li>
-        </ul>
-        <div data-share data-share-label="Lock in the call: share it before the auction" data-share-text="These IPL 2027 auction predictions were frozen before the first bid. Check back after 16 Dec to see how they did."></div>
-        <p>These predictions were frozen before the auction (git tag <code>m6-freeze</code>). After 16 December we will score every one of them against what really happened and publish the result here, hits and misses alike. The method, data and code are all open: the <a href="{REPO}docs/methodology.md">full mathematical method</a>, <a href="{root}learn.html">how it was built</a>, the <a href="{REPO}reports/readiness-2027.md">readiness note</a>, and the downloads: <a href="{root}ceilings-2027.csv">ceilings and predictions (CSV)</a>, <a href="{root}buyer-forecast-2027.csv">buyer forecast (CSV)</a>.</p>
+        <h2>{tx["trust_h2"]}</h2>
+        <p>{tx["trust_p"]}</p>
+        <ul class="trust">{trust}</ul>
+        <div data-share data-share-label="{esc(tx["lock_label"])}" data-share-text="{esc(tx["lock_text"])}"></div>
+        <p>{tx["trust_after"].format(root=root, repo=REPO)}</p>
       </section>
 
       <div class="results-teaser">
-        <p>Want to know how teams spent last time? Browse every 2023 to 2026 auction buy by team, role and nationality, against the model's baseline price.</p>
-        <a href="{root}{RESULTS}">Open the past auction results</a>
+        <p>{tx["teaser"]}</p>
+        <a href="{root}{RESULTS}">{tx["teaser_go"]}</a>
       </div>
 
       <details class="credits" data-credits hidden>
-        <summary>Photo credits</summary>
-        <p>Player photos from Wikimedia Commons, used under the licences shown.</p>
+        <summary>{tx["credits"]}</summary>
+        <p>{tx["credits_p"]}</p>
         <ul data-credit-list></ul>
       </details>
-      <p class="footer"><strong>Independent fan project, not affiliated with or endorsed by the IPL, the BCCI or any IPL team. Team names only identify the teams; no team logos are used.</strong> Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
+      <p class="footer">{tx["footer"].format(repo=REPO, updated=tx["updated"])}<br>{tx["built_by"]} · <a href="https://kshitijv.vercel.app/" rel="noopener">{tx["portfolio"]}</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">{tx["code_gh"]}</a></p>
     </div>
   </main>
   <script>{js}  </script>
@@ -1030,6 +1204,11 @@ def main() -> int:
     (args.site / "index.html").write_text(render(""), encoding="utf-8")
     (args.site / SLUG / "index.html").write_text(render("../"), encoding="utf-8")
     (args.site / OLD_PAGE).write_text(redirect(), encoding="utf-8")
+    for lang in LANGS[1:]:
+        (args.site / lang).mkdir(exist_ok=True)
+        (args.site / lang / "index.html").write_text(
+            render("../", lang), encoding="utf-8"
+        )
     return 0
 
 
