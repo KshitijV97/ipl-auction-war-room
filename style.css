@@ -586,7 +586,7 @@ body.results main { padding: 0 1.5rem; }
 
 /* View switch: 2027 auction vs 2023–2026 results. Same markup and height on both pages, so switching never shifts the layout. */
 .viewswitch { background: var(--board-deep); border-top: 1px solid #2e2a78; }
-.viewswitch-inner { max-width: 72rem; margin: 0 auto; padding: .6rem 1.5rem .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.viewswitch-inner { max-width: 72rem; margin: 0 auto; padding: .6rem 1.5rem .75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .5rem; }
 .viewswitch a {
   display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem;
   padding: .4rem .9rem; border: 2px solid var(--willow); border-radius: 10px;
@@ -604,7 +604,7 @@ body.results main { padding: 0 1.5rem; }
   .masthead nav { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .masthead nav::-webkit-scrollbar { display: none; }
   .masthead nav a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0 1.1rem 0 0; white-space: nowrap; }
-  .viewswitch-inner { padding: .5rem 1rem .6rem; }
+  .viewswitch-inner { padding: .5rem 1rem .6rem; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .35rem; }
   .viewswitch a { padding: .35rem .65rem; }
   .viewswitch a b { font-size: 1.05rem; }
   .viewswitch a span { font-size: .75rem; }
