@@ -2,9 +2,9 @@
 
 Only a player whose Wikipedia page describes a cricketer and whose name matches is
 used, and only a Commons file under a CC BY, CC BY-SA, CC0 or public-domain licence.
-A file is also refused when its rights are doubtful (see `refusal`): no named author,
-a team, league or broadcaster as the author, or a YouTube still whose licence no
-Commons reviewer has confirmed. Everyone else is left out and the site shows an
+A file is also refused when its rights are doubtful (see `refusal`): no named author;
+a team, league, broadcaster or social-media account as the author; or a licence no
+one but the uploader has confirmed (a Flickr or YouTube review, or VRT permission). Everyone else is left out and the site shows an
 initials avatar instead.
 
     uv run python scripts/fetch_player_photos.py --out ../auction-war-room-pages
@@ -60,7 +60,20 @@ DOUBTFUL_AUTHOR = re.compile(
     r"jiocinema|jiostar|twitter|instagram|facebook",
     re.IGNORECASE,
 )
-REVIEWED = "Files from external sources with reviewed licenses"
+# Categories Commons adds once someone other than the uploader has confirmed the
+# licence: a bot or reviewer checked the Flickr or YouTube source, or the copyright
+# holder's permission is on file with VRT. An "own work" claim alone is not enough.
+VERIFIED = (
+    "Files from external sources with reviewed licenses",
+    "Items with VRTS permission confirmed",
+    "Flickr images reviewed by",
+    "Flickr images verified by UploadWizard",
+)
+# Photos refused after looking at them, whatever their licence says.
+EXCLUDED = {
+    "Karn Sharma": "shows the BCCI crest on the India kit",
+    "Mayank Agarwal": "the Commons file does not name the player",
+}
 PAUSE = 1.0  # Wikimedia asks automated clients to go one request at a time, politely
 DOWNLOAD_PAUSE = 1.5  # upload.wikimedia.org throttles harder than the API
 
@@ -196,9 +209,8 @@ def refusal(artist: str, categories: set[str]) -> str | None:
         return f"doubtful author: {artist or 'none'}"
     if "License review needed" in categories:
         return "licence not yet reviewed on Commons"
-    youtube = any("YouTube" in c for c in categories)
-    if youtube and REVIEWED not in categories:
-        return "YouTube still with no confirmed licence review"
+    if not any(c.startswith(VERIFIED) for c in categories):
+        return "licence not independently verified on Commons"
     return None
 
 
@@ -294,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
             found = info.get(file) or {
                 "refused": "no longer on Commons with a free licence"
             }
+            if name in EXCLUDED:
+                found = {"refused": EXCLUDED[name]}
             if "refused" in found:
                 (args.out / kept.pop(name)["file"]).unlink(missing_ok=True)
                 manifest["refused"][name] = found["refused"]
@@ -321,6 +335,8 @@ def main(argv: list[str] | None = None) -> int:
         if not found:
             manifest["missed"].append(name)
             continue
+        if name in EXCLUDED:
+            found = {"refused": EXCLUDED[name]}
         if "refused" in found:
             manifest["refused"][name] = found["refused"]
             continue
