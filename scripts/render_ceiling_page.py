@@ -138,10 +138,10 @@ def render() -> str:
     <div class="masthead-inner">
       <a class="wordmark" href="./" aria-label="IPL Auction War Room, home"><span>IPL Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
-        <a href="./">Auction results</a>
-        <a href="ipl-2027-auction.html">IPL 2027 auction</a>
-        <a href="ipl-2027-predictions.html">2027 predictions</a>
+        <a href="./">2027 predictions</a>
+        <a href="ipl-2027-auction.html">2027 purses &amp; slots</a>
         <a href="{PAGE}" aria-current="page">2027 bid ceilings</a>
+        <a href="ipl-auction-results.html">Past auction results</a>
         <a href="project.html">About the project</a>
         <a href="learn.html">How it was built</a>
         <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
@@ -152,7 +152,7 @@ def render() -> str:
   <main id="content">
     <div class="column">
       <h1>IPL 2027 bid ceilings: the most each team should pay</h1>
-      <p class="lede">For each of the ten teams at the Mini Auction on 16 December 2026, the players its best squad plan would buy and the highest bid at which each still makes sense. Looking for one player? The <a href="ipl-2027-predictions.html">2027 predictions page</a> has a card for every player, with his chance to sell and our price call.</p>
+      <p class="lede">For each of the ten teams at the Mini Auction on 16 December 2026, the players its best squad plan would buy and the highest bid at which each still makes sense. Looking for one player? The <a href="./">2027 predictions</a> have a card for every player, with our price call and which teams want him.</p>
       <div class="finding">
         <p><strong>Untested: read these as walk-away prices, not forecasts.</strong> No part of the pipeline behind them has an independent test. A look back at 2026 kept every replayed squad legal, but 2026 had already been seen. The <a href="{REPO}reports/readiness-2027.md">readiness note</a> lists what the ceilings rest on and where they are weak.</p>
       </div>

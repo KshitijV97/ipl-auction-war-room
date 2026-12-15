@@ -25,7 +25,7 @@ Most public price models train on player statistics and stop. This project treat
 
 Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>
 
-**New here?** Read [How this was built](docs/learning-pathway.md), the textbook walkthrough of the maths and models, with the scores and the lessons.
+**New here?** Read [How this was built](docs/learning-pathway.md), the textbook walkthrough of the maths and models, with the scores and the lessons. For every formula in one place, read [the mathematics of the 2027 predictions](docs/methodology.md).
 
 **The 2027 ceilings:** [`reports/ceilings-2027.md`](reports/ceilings-2027.md) (and [CSV](reports/ceilings-2027.csv)) gives every team's bid ceilings in three tiers (its best plan, then backups as rivals take its targets) and a band-only ceiling for each player with no usable history. Read the [readiness note](reports/readiness-2027.md) first: the sheet is an untested walk-away guide, and the note says what it rests on and where it is weak.
 
