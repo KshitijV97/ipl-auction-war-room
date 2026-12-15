@@ -48,6 +48,11 @@
     .teamgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; max-width: 40rem; }
     .teamgrid a { display: block; text-align: center; background: var(--tc); color: var(--tf); font-family: var(--display); font-weight: 900; font-size: 1.25rem; letter-spacing: .04em; padding: .45rem 0; text-decoration: none; border: 2px solid rgba(255,255,255,.35); }
     .teamgrid a:hover { border-color: var(--willow); color: var(--tf); }
+    .hl-more { display: none; text-align: center; margin: 1rem 0 0; }
+    @media (max-width: 40rem) {
+      .hls:not(.hls--open) > li:nth-child(n+4) { display: none; }
+      .hl-more { display: block; }
+    }
     .hls { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
     .hl { background: #fff; border: 1px solid var(--rule); border-top: 5px solid var(--willow); padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
     .hl-faces { display: flex; gap: .35rem; align-items: center; min-height: 3rem; }
@@ -200,6 +205,7 @@
         <li class="hl"><div class="hl-faces"><span class="avatar avatar--md" data-photo="Shimron Hetmyer" style="--tc:#2a1f72"><span class="avatar-initials">SH</span></span><span class="avatar avatar--md" data-photo="Jake Fraser-McGurk" style="--tc:#2a1f72"><span class="avatar-initials">JM</span></span><span class="avatar avatar--md" data-photo="Bevon Jacobs" style="--tc:#2a1f72"><span class="avatar-initials">BJ</span></span></div><span class="hl-k">Big names, no plan</span><h3>20 of 25 players at ₹2.00&nbsp;Cr are in no team's plan</h3><p>Shimron Hetmyer, Jake Fraser-McGurk, Bevon Jacobs and Gerald Coetzee are expected to cost around ₹5.60&nbsp;Cr; at that price the same money buys more predicted points elsewhere.</p><button type="button" class="hl-go" data-preset="stars">See the ₹2.00&nbsp;Cr players</button></li>
         <li class="hl hl--team"><div class="hl-faces"><span class="teamtag" style="--tc:#0b6fb0;--tf:#fff">LSG</span> <span class="teamtag" style="--tc:#1c2c5b;--tf:#fff">GT</span></div><span class="hl-k">Purse watch</span><h3>Lucknow Super Giants bring ₹47.45&nbsp;Cr</h3><p>The biggest purse, for 7 open slots. Gujarat Titans have just ₹8.75&nbsp;Cr for 3.</p><button type="button" class="hl-go" data-pick="LSG">See LSG's targets</button></li>
         </ul>
+        <p class="hl-more"><button type="button" class="showmore" data-hl-more>Show more headlines</button></p>
       </section>
     </div>
 
@@ -3480,7 +3486,9 @@
   </main>
   <script>
   (function () {
-    var ROOT = "", FIRST = 48;
+    // A phone shows one card per row, so it starts with a few and adds a few per tap.
+    var NARROW = !!(window.matchMedia && window.matchMedia("(max-width: 40rem)").matches);
+    var ROOT = "", FIRST = NARROW ? 8 : 48, STEP = NARROW ? 12 : 48;
     var grid = document.querySelector("[data-grid]");
     var cards = Array.prototype.slice.call(grid.children);
     var q = document.getElementById("q"), sortBy = document.getElementById("sort");
@@ -3488,7 +3496,7 @@
     var more = document.querySelector("[data-more]"), count = document.querySelector("[data-count]");
     var reset = document.querySelector("[data-reset]"), empty = document.querySelector("[data-empty]");
     var title = document.querySelector("[data-grid-title]");
-    var state = { team: "", role: "", os: "", cap: "", all: false };
+    var state = { team: "", role: "", os: "", cap: "", all: false, limit: FIRST };
     var plans = new Map();
     cards.forEach(function (c) {
       var m = {};
@@ -3525,13 +3533,15 @@
           (!planOnly.checked || inPlan(c)) &&
           (!teamOnly || state.all || inPlan(c));
         if (ok) matched++;
-        var visible = ok && (state.all || text || shown < FIRST || teamOnly);
+        var visible = ok && (state.all || text || shown < state.limit || teamOnly);
         if (visible) shown++;
         c.hidden = !visible;
       });
-      var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > FIRST);
+      var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > state.limit);
       more.hidden = !hiddenRest;
-      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first" : "Show all " + matched + " players";
+      var left = matched - state.limit;
+      more.textContent = teamOnly ? "Show every player, " + state.team + "'s targets first"
+        : (left > STEP ? "Show " + STEP + " more (" + left + " to go)" : "Show the last " + left);
       count.innerHTML = "<b>" + matched + "</b> of " + cards.length + " players";
       empty.hidden = matched !== 0;
       reset.hidden = !(filtered() || state.team);
@@ -3543,12 +3553,12 @@
     function press(attr, value) {
       document.querySelectorAll("[" + attr + "]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute(attr) === value)); });
     }
-    function setTeam(t) { state.team = t; state.all = false; press("data-team", t); }
+    function setTeam(t) { state.team = t; state.all = false; state.limit = FIRST; press("data-team", t); }
     function group(attr, field) {
       document.querySelectorAll("[" + attr + "]").forEach(function (b) {
         b.addEventListener("click", function () {
           state[field] = b.getAttribute(attr); press(attr, state[field]);
-          if (field === "team") state.all = false;
+          if (field === "team") { state.all = false; state.limit = FIRST; }
           apply();
         });
       });
@@ -3589,7 +3599,15 @@
     [sortBy, base, planOnly].forEach(function (el) { el.addEventListener("change", function () { apply(); }); });
     document.querySelector("[data-clear]").addEventListener("click", function () { q.value = ""; q.focus(); apply(); });
     reset.addEventListener("click", function () { clearAll(); setTeam(""); apply(); });
-    more.addEventListener("click", function () { state.all = true; apply(); });
+    more.addEventListener("click", function () {
+      if (state.team && !filtered()) state.all = true; else state.limit += STEP;
+      apply();
+    });
+    var hlMore = document.querySelector("[data-hl-more]");
+    if (hlMore) hlMore.addEventListener("click", function () {
+      document.querySelector(".hls").classList.add("hls--open");
+      hlMore.parentNode.remove();
+    });
     document.querySelectorAll("[data-find]").forEach(function (b) {
       b.addEventListener("click", function () { clearAll(); q.value = b.getAttribute("data-find"); apply(); toGrid(); });
     });
