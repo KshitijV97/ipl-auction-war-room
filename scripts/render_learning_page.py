@@ -116,6 +116,7 @@ TEMPLATE = """<!DOCTYPE html>
         <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
         <a href="ipl-auction-results.html">Past auction results</a>
         <a href="project.html">About the project</a>
+        <a href="for-teams.html">For teams</a>
         <a href="learn.html" aria-current="page">How it was built</a>
         <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
       </nav>
@@ -135,7 +136,7 @@ TEMPLATE = """<!DOCTYPE html>
 __BODY__
 
       <div data-share data-share-label="Share this guide" data-share-text="How to model the IPL auction: the maths and machine learning behind the IPL 2027 Auction War Room, explained from scratch."></div>
-      <p class="footer">Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
+      <p class="footer"><strong>Independent fan project, not affiliated with or endorsed by the IPL, the BCCI or any IPL team. Team names only identify the teams; no team logos are used.</strong><br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script src="share.js" defer></script>
