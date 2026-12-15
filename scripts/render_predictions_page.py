@@ -77,7 +77,7 @@ TIER_WORDS = {
 }
 TITLE = (
     "IPL 2027 Auction Predictions: Price, Targets and Walk-Away Bids "
-    "for All 282 Players | IPL Auction War Room"
+    "for All 282 Players | IPL 2027 Auction War Room"
 )
 DESCRIPTION = (
     "IPL 2027 auction predictions for every player at the mini auction on "
@@ -399,6 +399,10 @@ def team_panels(players: dict, teams: list[dict]) -> str:
             f'        <p class="tp-lede">The squad plan with the most predicted fantasy points {code} can afford, '
             f"and the backups if rivals take those players. Each price is the most {code} should bid.</p>\n"
             f'        <div class="tp-cols">{"".join(cols)}</div>\n'
+            f'        <div class="tp-share" data-share data-share-team="{code}" '
+            f'data-share-label="Share {code}\'s plan" '
+            f'data-share-text="{esc(NAMES[code])} at the IPL 2027 auction: who to chase, the backups, '
+            f'and the most to bid for each."></div>\n'
             f"      </section>"
         )
     return "\n".join(out)
@@ -493,6 +497,7 @@ CSS = """
     .reset { font: inherit; font-size: .92rem; font-weight: 600; background: none; border: 0; color: var(--leather); text-decoration: underline; cursor: pointer; padding: .2rem; }
     .reset[hidden] { display: none; }
     .tpanel { margin: 1.25rem 0 .5rem; background: #fff; border: 1px solid var(--rule); border-left: 8px solid var(--tc); }
+    .tp-share { padding: 0 1rem .2rem; }
     .tp-head { background: var(--tc); color: var(--tf); padding: .7rem 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
     .wide .tp-head h3 { margin: 0; color: var(--tf); font-size: 1.7rem; }
     .wide .tp-head p { margin: 0; font-size: 1rem; }
@@ -727,7 +732,7 @@ def render(root: str = "") -> str:
             {
                 "@type": "WebSite",
                 "@id": SITE + "#website",
-                "name": "IPL Auction War Room",
+                "name": "IPL 2027 Auction War Room",
                 "url": SITE,
                 "inLanguage": "en-IN",
             },
@@ -761,7 +766,7 @@ def render(root: str = "") -> str:
   <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
   <link rel="manifest" href="{root}site.webmanifest">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IPL Auction War Room">
+  <meta property="og:site_name" content="IPL 2027 Auction War Room">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="IPL 2027 auction predictions for all {n} players">
   <meta property="og:description" content="{esc(DESCRIPTION)}">
@@ -791,7 +796,7 @@ def render(root: str = "") -> str:
   <a class="skip" href="#content">Skip to content</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="wordmark" href="{root or "./"}" aria-label="IPL Auction War Room, home"><span>IPL Auction <em>War Room</em></span></a>
+      <a class="wordmark" href="{root or "./"}" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
         <a href="{root or "./"}" aria-current="page">2027 predictions</a>
         <a href="{root}ipl-2027-auction.html">2027 purses &amp; slots</a>
@@ -813,6 +818,7 @@ def render(root: str = "") -> str:
         <div class="teamgrid">{hero_teams}</div>
       </div>
       <p class="hero-sub">Or <a href="#headlines">read the headlines</a> · <a href="#players">search any player</a></p>
+      <div class="share--dark" data-share data-share-label="Share with your group" data-share-text="IPL 2027 auction predictions: a price call and a walk-away bid for all {n} players, and who each team should chase."></div>
     </div>
   </section>
 
@@ -916,6 +922,7 @@ def render(root: str = "") -> str:
           <li class="weak"><strong>Predicted points and fair value</strong>: a recent-form baseline. A rough guide: for players with a record, the real price was typically three to four times away from the fair value in either direction.</li>
           <li class="weak"><strong>Buyer</strong>: slightly better than an even one-in-ten split.</li>
         </ul>
+        <div data-share data-share-label="Lock in the call: share it before the auction" data-share-text="These IPL 2027 auction predictions were frozen before the first bid. Check back after 16 Dec to see how they did."></div>
         <p>These predictions were frozen before the auction (git tag <code>m6-freeze</code>). After 16 December we will score every one of them against what really happened and publish the result here, hits and misses alike. The method, data and code are all open: the <a href="{REPO}docs/methodology.md">full mathematical method</a>, <a href="{root}learn.html">how it was built</a>, the <a href="{REPO}reports/readiness-2027.md">readiness note</a>, and the downloads: <a href="{root}ceilings-2027.csv">ceilings and predictions (CSV)</a>, <a href="{root}buyer-forecast-2027.csv">buyer forecast (CSV)</a>.</p>
       </section>
 
@@ -933,6 +940,7 @@ def render(root: str = "") -> str:
     </div>
   </main>
   <script>{js}  </script>
+  <script src="{root}share.js" defer></script>
   <script data-goatcounter="https://kshitijv97.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
@@ -947,7 +955,7 @@ def redirect() -> str:
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>IPL 2027 auction predictions have moved | IPL Auction War Room</title>
+  <title>IPL 2027 auction predictions have moved | IPL 2027 Auction War Room</title>
   <link rel="canonical" href="{url}">
   <meta name="robots" content="noindex, follow">
   <meta http-equiv="refresh" content="0; url={SLUG}">

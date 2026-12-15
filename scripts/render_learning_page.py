@@ -29,7 +29,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How to Model the IPL Auction: Maths and Machine Learning Guide | IPL Auction War Room</title>
+  <title>How to Model the IPL Auction: Maths and Machine Learning Guide | IPL 2027 Auction War Room</title>
   <meta name="description" content="A free, beginner-friendly textbook on modelling the IPL player auction: rules, probability, valuation, market models and backtesting, with worked examples.">
   <meta name="keywords" content="IPL auction model, IPL auction machine learning, cricket analytics, IPL player valuation">
   <meta name="author" content="Kshitij Vengurlekar">
@@ -40,7 +40,7 @@ TEMPLATE = """<!DOCTYPE html>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IPL Auction War Room">
+  <meta property="og:site_name" content="IPL 2027 Auction War Room">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="How to model the IPL auction: a free maths and ML guide">
   <meta property="og:description" content="A free, beginner-friendly textbook on modelling the IPL player auction: rules, probability, valuation, market models and backtesting, with worked examples.">
@@ -60,7 +60,7 @@ TEMPLATE = """<!DOCTYPE html>
     {
       "@type": "WebSite",
       "@id": "https://kshitijv97.github.io/ipl-auction-war-room/#website",
-      "name": "IPL Auction War Room",
+      "name": "IPL 2027 Auction War Room",
       "alternateName": "Auction War Room IPL",
       "url": "https://kshitijv97.github.io/ipl-auction-war-room/",
       "description": "Open data and models for the IPL player auction.",
@@ -109,7 +109,7 @@ TEMPLATE = """<!DOCTYPE html>
   <a class="skip" href="#content">Skip to content</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="wordmark" href="./" aria-label="IPL Auction War Room, home"><span>IPL Auction <em>War Room</em></span></a>
+      <a class="wordmark" href="./" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
         <a href="./">2027 predictions</a>
         <a href="ipl-2027-auction.html">2027 purses &amp; slots</a>
@@ -133,9 +133,11 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="column textbook">
 __BODY__
 
+      <div data-share data-share-label="Share this guide" data-share-text="How to model the IPL auction: the maths and machine learning behind the IPL 2027 Auction War Room, explained from scratch."></div>
       <p class="footer">Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
     </div>
   </main>
+  <script src="share.js" defer></script>
   <script data-goatcounter="https://kshitijv97.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

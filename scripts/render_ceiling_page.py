@@ -32,7 +32,9 @@ TIER_LABELS = {
     2: ", if every tier 1 target goes elsewhere",
     3: ", if every tier 1 and tier 2 target goes elsewhere",
 }
-TITLE = "IPL 2027 Bid Ceilings: The Most Each Team Should Pay | IPL Auction War Room"
+TITLE = (
+    "IPL 2027 Bid Ceilings: The Most Each Team Should Pay | IPL 2027 Auction War Room"
+)
 DESCRIPTION = (
     "Bid ceilings for every team at the IPL 2027 Mini Auction (16 December 2026): "
     "three tiers of targets from a squad-planning integer program, with the limit "
@@ -122,7 +124,7 @@ def render() -> str:
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IPL Auction War Room">
+  <meta property="og:site_name" content="IPL 2027 Auction War Room">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="IPL 2027 bid ceilings: the most each team should pay">
   <meta property="og:description" content="{esc(DESCRIPTION)}">
@@ -136,7 +138,7 @@ def render() -> str:
   <a class="skip" href="#content">Skip to content</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="wordmark" href="./" aria-label="IPL Auction War Room, home"><span>IPL Auction <em>War Room</em></span></a>
+      <a class="wordmark" href="./" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
         <a href="./">2027 predictions</a>
         <a href="ipl-2027-auction.html">2027 purses &amp; slots</a>
@@ -166,12 +168,16 @@ def render() -> str:
       </ul>
       <p>Every team values players the same way, so the plans overlap: across the league there are only {distinct} different tier 1 players. Most teams will lose most of them, so each team has three tiers: <strong>tier 2</strong> is the best plan once every tier 1 target has gone elsewhere, and <strong>tier 3</strong> once every tier 1 and tier 2 target has. During the auction, the project's <code>replan</code> command re-solves a team from its live purse and slots.</p>
 
+      <div data-share data-share-label="Share the ceilings" data-share-text="IPL 2027 bid ceilings: the most each of the ten teams should pay for every target at the mini auction."></div>
+
       <h2>Ceilings by team</h2>
       <p>{jump}</p>
 {chr(10).join(sections)}
 
       <h2>Players with no usable history</h2>
       <p>{len(band_only)} of the {len(players)} listed players have no ball-by-ball record, or too few recent matches, so their value is only an average for similar players. They are left out of every plan and get a <strong>band-only</strong> ceiling: the 90th percentile of past prices for players at the same base price, or the team's legal limit if lower. It says how far the market has gone for players at that base price, not what he is worth. The full table, with every player's points range, price band and P(sold), is in the <a href="ceilings-2027.csv">CSV download</a>.</p>
+
+      <div data-share data-share-label="Know a fan who'd argue with these?" data-share-text="IPL 2027 bid ceilings: the walk-away price for every target, team by team."></div>
 
       <div class="results-teaser">
         <p>See every team's purse and open slots before the auction.</p>
@@ -180,6 +186,7 @@ def render() -> str:
       <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Last updated 14 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
     </div>
   </main>
+  <script src="share.js" defer></script>
   <script data-goatcounter="https://kshitijv97.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
