@@ -813,12 +813,12 @@ def render(root: str = "") -> str:
     <div class="hero-inner">
       <h1>IPL 2027 auction predictions: who your team should chase, and for how much</h1>
       <p>All {n} players going under the hammer at the mini auction on Wednesday 16 December 2026, from 11:00 IST. A price call for every one, from models trained on the 2023 to 2026 auctions and ball-by-ball records of recent T20 cricket.</p>
+      <div class="share--dark share--hero" data-share data-share-label="Share with your group" data-share-text="IPL 2027 auction predictions: a price call and a walk-away bid for all {n} players, and who each team should chase."></div>
       <div class="pick">
         <span class="pick-label">Pick your team</span>
         <div class="teamgrid">{hero_teams}</div>
       </div>
       <p class="hero-sub">Or <a href="#headlines">read the headlines</a> · <a href="#players">search any player</a></p>
-      <div class="share--dark" data-share data-share-label="Share with your group" data-share-text="IPL 2027 auction predictions: a price call and a walk-away bid for all {n} players, and who each team should chase."></div>
     </div>
   </section>
 
@@ -936,7 +936,7 @@ def render(root: str = "") -> str:
         <p>Player photos from Wikimedia Commons, used under the licences shown.</p>
         <ul data-credit-list></ul>
       </details>
-      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
+      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script>{js}  </script>

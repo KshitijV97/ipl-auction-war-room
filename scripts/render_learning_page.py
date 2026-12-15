@@ -126,6 +126,7 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="board-inner">
       <h1 id="learn-title">How this was built</h1>
       <p class="lede">The mathematics of an IPL auction model, from the first rule to the last backtest. No machine-learning or Python background assumed.</p>
+      <div class="share--dark share--hero" data-share data-share-label="Share this guide" data-share-text="How to model the IPL auction: the maths and machine learning behind the IPL 2027 Auction War Room, explained from scratch."></div>
     </div>
   </section>
 
@@ -134,7 +135,7 @@ TEMPLATE = """<!DOCTYPE html>
 __BODY__
 
       <div data-share data-share-label="Share this guide" data-share-text="How to model the IPL auction: the maths and machine learning behind the IPL 2027 Auction War Room, explained from scratch."></div>
-      <p class="footer">Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
+      <p class="footer">Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script src="share.js" defer></script>

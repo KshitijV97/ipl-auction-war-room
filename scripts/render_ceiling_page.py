@@ -155,6 +155,7 @@ def render() -> str:
     <div class="column">
       <h1>IPL 2027 bid ceilings: the most each team should pay</h1>
       <p class="lede">For each of the ten teams at the Mini Auction on 16 December 2026, the players its best squad plan would buy and the highest bid at which each still makes sense. Looking for one player? The <a href="./">2027 predictions</a> have a card for every player, with our price call and which teams want him.</p>
+      <div class="share--hero" data-share data-share-label="Share the ceilings" data-share-text="IPL 2027 bid ceilings: the most each of the ten teams should pay for every target at the mini auction."></div>
       <div class="finding">
         <p><strong>Untested: read these as walk-away prices, not forecasts.</strong> No part of the pipeline behind them has an independent test. A look back at 2026 kept every replayed squad legal, but 2026 had already been seen. The <a href="{REPO}reports/readiness-2027.md">readiness note</a> lists what the ceilings rest on and where they are weak.</p>
       </div>
@@ -183,7 +184,7 @@ def render() -> str:
         <p>See every team's purse and open slots before the auction.</p>
         <a href="ipl-2027-auction.html">Open the 2027 auction page</a>
       </div>
-      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Last updated 14 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a></p>
+      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Last updated 14 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script src="share.js" defer></script>
