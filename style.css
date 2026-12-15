@@ -656,6 +656,18 @@ body.results main { padding: 0 1.5rem; }
 .share--hero .share-label { font-size: 1.1rem; }
 .share--hero a.share-btn { padding: .65rem 1.1rem; font-size: 1.05rem; }
 .share--hero a.share-btn svg { width: 1.25rem; height: 1.25rem; }
+/* Phones: the share row shrinks to one slim line of round icons (each keeps its aria-label),
+   and on the predictions page it moves below the team picker, the page's main action. */
+@media (max-width: 40rem) {
+  .share--hero { width: auto; flex-wrap: nowrap; gap: .45rem; margin: .9rem 0; padding: 0; background: none; border: 0; border-radius: 0; }
+  .share--hero:not(.share--dark) { background: none; }
+  .share--hero .share-label { font-size: 1rem; margin-right: auto; line-height: 1.15; }
+  .share--hero a.share-btn { width: 2.6rem; height: 2.6rem; padding: 0; justify-content: center; flex: none; }
+  .share--hero a.share-btn span { display: none; }
+  .share--hero a.share-btn svg { width: 1.2rem; height: 1.2rem; }
+  .hero-inner:has(.pick) { display: flex; flex-direction: column; }
+  .hero-inner:has(.pick) > .share--hero { order: 1; margin-bottom: 0; padding-top: .9rem; border-top: 1px solid rgba(255, 255, 255, .16); }
+}
 @media (prefers-reduced-motion: reduce) {
   .share a.share-btn { transition: none; }
   .share a.share-btn:hover { transform: none; }
