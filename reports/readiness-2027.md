@@ -87,7 +87,7 @@ How to read these:
 - **Tier 1:** for each team, the calibrated players in its best squad plan (at most one per open slot), each with a ceiling and the limit that set it (plan, market cap or legal limit).
 - **Tiers 2 and 3:** the best plan once every tier 1 target has gone elsewhere, then once every tier 1 and tier 2 target has, each with ceilings from its own plan. The ten opening plans overlap heavily (10 distinct tier 1 players across the league) because every team values players the same way, so most teams will lose most of their tier 1 targets.
 - **Band-only ceilings** for the 100 uncalibrated players: the band's 90th percentile, or the legal limit if lower. It is how far the market has gone for players at that base price, not a value for the player.
-- **Re-planning on the day:** `python -m auction replan 2027 <team> --purse <lakh> --open-slots <n> --open-overseas <n> --gone "<names or ids>"` re-solves one team from its live state and the players still to come, in about a minute.
+- **Re-planning on the day:** `python -m auction replan 2027 <team> --purse <lakh> --open-slots <n> --open-overseas <n> --gone "<names or ids>"` re-solves one team from its live state and the players still to come, in about 35 seconds. It checks the team, purse, slots and names before fitting, accepts a gone file and a unique last name, and suggests the closest name for a typo. See the [auction-day cheat sheet](../docs/auction-day.md).
 
 ## Assumptions and open questions
 

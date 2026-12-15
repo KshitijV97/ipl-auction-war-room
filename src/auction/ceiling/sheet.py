@@ -11,11 +11,12 @@ best plans once every earlier tier's targets have gone elsewhere.
 """
 
 import csv
+import difflib
 import io
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
-from ..market.features import DATA, TeamRow
+from ..market.features import DATA, TeamRow, load_target_pool
 from ..money import format_cr
 from ..rules import RuleSet, load_rules
 from ..serving import COMPONENTS, ServingManifest, load_manifest, manifest_path
@@ -117,16 +118,99 @@ def build(year: int, data_dir: Path = DATA) -> Sheet:
     return Sheet(year, manifest, rules, rows, teams, *solve(rows, teams, rules))
 
 
+def _key(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def resolve_names(names: dict[str, str], wanted: list[str]) -> dict[str, str]:
+    """Player id -> listed name for each entry of ``wanted``.
+
+    ``names`` maps every pool player id to his listed name. An entry may be a
+    player id, a full name, or a last name that only one player has; case and
+    spacing do not matter. Anything else is an error that lists every problem
+    at once, with the closest names, so a typo costs one retry, not one per name.
+    """
+    by_key: dict[str, str] = {}
+    last: dict[str, list[str]] = {}
+    for pid, name in names.items():
+        by_key[_key(pid)] = pid
+        by_key.setdefault(_key(name), pid)
+        last.setdefault(_key(name).split()[-1], []).append(pid)
+    found, problems = {}, []
+    for entry in wanted:
+        key = _key(entry)
+        if not key:
+            continue
+        if key in by_key:
+            pid = by_key[key]
+        elif len(last.get(key, ())) == 1:
+            pid = last[key][0]
+        elif key in last:
+            options = ", ".join(sorted(names[p] for p in last[key]))
+            problems.append(f"{entry.strip()} could be any of: {options}")
+            continue
+        else:
+            close = difflib.get_close_matches(
+                key, [_key(n) for n in names.values()], n=3, cutoff=0.7
+            )
+            listed = {_key(n): n for n in names.values()}
+            hint = (
+                f" (did you mean {' or '.join(listed[c] for c in close)}?)"
+                if close
+                else ""
+            )
+            problems.append(f"{entry.strip()} is not in the pool{hint}")
+            continue
+        found[pid] = names[pid]
+    if problems:
+        raise ValueError("; ".join(problems))
+    return found
+
+
 def _resolve(rows: tuple[CeilingInput, ...], names: list[str]) -> set[str]:
-    """Player ids for ``names``, each a player id or a full name (any case)."""
-    by_key = {}
-    for r in rows:
-        by_key[r.player_id.casefold()] = r.player_id
-        by_key.setdefault(r.name.casefold(), r.player_id)
-    unknown = [n for n in names if n.strip().casefold() not in by_key]
-    if unknown:
-        raise ValueError(f"not in the pool: {', '.join(unknown)}")
-    return {by_key[n.strip().casefold()] for n in names}
+    """Player ids for ``names`` among ``rows`` (see ``resolve_names``)."""
+    return set(resolve_names({r.player_id: r.name for r in rows}, names))
+
+
+def check_state(team: TeamRow, opening: tuple[TeamRow, ...], rules: RuleSet) -> TeamRow:
+    """``team`` with its listed code, or a ValueError naming what cannot be right.
+
+    A team's state during the auction can only move one way from its opening
+    state: purse and open slots fall. Anything else is a typing slip, as is a
+    purse too small to fill the squad's remaining minimum slots.
+    """
+    by_code = {t.team.casefold(): t for t in opening}
+    start = by_code.get(team.team.strip().casefold())
+    if start is None:
+        codes = ", ".join(t.team for t in opening)
+        raise ValueError(f"unknown team {team.team!r}; use one of {codes}")
+    team = replace(team, team=start.team)
+    problems = []
+    if not 0 <= team.purse <= start.purse:
+        problems.append(
+            f"purse {team.purse} lakh is outside 0 to {start.purse} lakh, "
+            f"{start.team}'s purse before the auction"
+        )
+    if not 0 <= team.open_slots <= start.open_slots:
+        problems.append(
+            f"open slots {team.open_slots} is outside 0 to {start.open_slots}, "
+            f"{start.team}'s open slots before the auction"
+        )
+    if not 0 <= team.open_overseas_slots <= start.open_overseas_slots:
+        problems.append(
+            f"open overseas slots {team.open_overseas_slots} is outside 0 to "
+            f"{start.open_overseas_slots}, {start.team}'s before the auction"
+        )
+    if not problems:
+        reserve = need(team, rules) * rules.min_base_price_lakh
+        if team.purse < reserve:
+            problems.append(
+                f"purse {team.purse} lakh cannot cover the {reserve} lakh reserve for "
+                f"the {need(team, rules)} players {start.team} must still buy"
+            )
+    if problems:
+        raise ValueError("; ".join(problems))
+    return team
 
 
 def replan(
@@ -141,10 +225,13 @@ def replan(
     players already sold or withdrawn (ids or names). Fits the served models
     as ``build`` does, then plans from the players still to come.
     """
+    # Check the typed state and names before the slow part (fitting, ~30 s).
+    rules = load_rules(year)
+    pool = load_target_pool(year, data_dir)
+    team = check_state(team, pool.teams, rules)
+    drop = resolve_names(pool.names, gone)
     manifest = load_manifest(year, data_dir)
     rows, _ = target_inputs(year, manifest, data_dir)
-    rules = load_rules(year)
-    drop = _resolve(tuple(rows), gone)
     rest = tuple(r for r in rows if r.player_id not in drop)
     sheet = Sheet(year, manifest, rules, rest, (team,), *solve(rest, (team,), rules))
     lines = [
@@ -157,7 +244,9 @@ def replan(
         ),
         "",
     ]
-    return "\n".join(lines + _team_section(sheet, team))
+    if drop:
+        lines += [f"Read as gone: {', '.join(sorted(drop.values()))}.", ""]
+    return "\n".join(lines + _team_section(sheet, team, player_table=False))
 
 
 def _cr(lakh: int | None) -> str:
@@ -221,7 +310,7 @@ def _table(picked: list[tuple[CeilingInput, Ceiling, int | None]]) -> list[str]:
     ]
 
 
-def _team_section(sheet: Sheet, team: TeamRow) -> list[str]:
+def _team_section(sheet: Sheet, team: TeamRow, player_table: bool = True) -> list[str]:
     rules = sheet.rules
     size = rules.squad_max - team.open_slots
     rows = sheet.choices(team.team)
@@ -251,9 +340,15 @@ def _team_section(sheet: Sheet, team: TeamRow) -> list[str]:
                 "",
                 *_table(tiers[tier]),
             ]
+    where = (
+        "see the player table"
+        if player_table
+        else "the published sheet's player table lists them; this team's legal "
+        "limit now caps each"
+    )
     lines += [
         "",
-        f"Band-only ceilings: {band_only} uncalibrated players (see the player table).",
+        f"Band-only ceilings: {band_only} uncalibrated players ({where}).",
         "",
     ]
     return lines
