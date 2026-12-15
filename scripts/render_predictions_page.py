@@ -586,6 +586,7 @@ CSS = """
     .toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--board); }
     .reset { font: inherit; font-size: .92rem; font-weight: 600; background: none; border: 0; color: var(--leather); text-decoration: underline; cursor: pointer; padding: .2rem; }
     .reset[hidden] { display: none; }
+    .showmore[hidden] { display: none; }
     .tpanel { margin: 1.25rem 0 .5rem; background: #fff; border: 1px solid var(--rule); border-left: 8px solid var(--tc); }
     .tp-share { padding: 0 1rem .2rem; }
     .tp-head { background: var(--tc); color: var(--tf); padding: .7rem 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
@@ -715,13 +716,16 @@ JS = """
       });
       var hiddenRest = teamOnly ? !state.all : (!state.all && !text && matched > state.limit);
       more.hidden = !hiddenRest;
-      var left = matched - state.limit;
+      var left = Math.max(0, matched - state.limit);
       more.textContent = teamOnly ? say("more_team", { team: state.team })
         : (left > STEP ? say("more_n", { step: STEP, left: left }) : say("more_last", { left: left }));
       count.innerHTML = say("count", { m: matched, total: cards.length });
       empty.hidden = matched !== 0;
       reset.hidden = !(filtered() || state.team);
-      title.textContent = state.team ? say("title_team", { team: state.team }) : say(key === "lot" ? "title_lot" : "title_all", {});
+      // With a search or filter on, the grid is not just the team's plan: say so.
+      title.textContent = state.team && !filtered() ? say("title_team", { team: state.team })
+        : state.team && key === "lot" ? say("title_team_search", { team: state.team })
+        : say(key === "lot" ? "title_lot" : "title_all", {});
       if (state.team) document.body.setAttribute("data-team", state.team); else document.body.removeAttribute("data-team");
       document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== state.team; });
       if (write !== false) writeURL();
