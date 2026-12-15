@@ -5,11 +5,20 @@ import io
 
 import pytest
 
-from auction.__main__ import main
+from auction.__main__ import gone_list, main, purse_arg
 from auction.ceiling.ilp import backup_tiers, ladder
 from auction.ceiling.inputs import LINKED, NO_RECORD, CeilingInput
-from auction.ceiling.sheet import CSV_FIELDS, Sheet, _resolve, csv_text, render, solve
-from auction.market.features import PlayerRow, TeamRow
+from auction.ceiling.sheet import (
+    CSV_FIELDS,
+    Sheet,
+    _resolve,
+    check_state,
+    csv_text,
+    render,
+    resolve_names,
+    solve,
+)
+from auction.market.features import PlayerRow, TeamRow, load_target_pool
 from auction.rules import load_rules
 from auction.serving import load_manifest
 
@@ -124,8 +133,93 @@ def test_three_tiers_when_the_pool_is_deep_enough():
 
 def test_gone_players_resolve_by_id_or_name():
     assert _resolve(ROWS, ["a", " player b "]) == {"a", "b"}
-    with pytest.raises(ValueError, match="not in the pool: Nobody"):
+    with pytest.raises(ValueError, match="Nobody is not in the pool"):
         _resolve(ROWS, ["Nobody"])
+
+
+NAMES = {
+    "1": "Allah Mohammad Ghazanfar",
+    "2": "Deepak Chahar",
+    "3": "Rahul Chahar",
+    "4": "Shai Hope",
+}
+
+
+def test_a_unique_last_name_is_enough_but_a_shared_one_is_not():
+    assert resolve_names(NAMES, ["ghazanfar", "  shai   HOPE "]) == {
+        "1": "Allah Mohammad Ghazanfar",
+        "4": "Shai Hope",
+    }
+    with pytest.raises(
+        ValueError, match="Chahar could be any of: Deepak Chahar, Rahul Chahar"
+    ):
+        resolve_names(NAMES, ["Chahar"])
+
+
+def test_every_bad_name_is_reported_at_once_with_the_closest_names():
+    with pytest.raises(ValueError) as err:
+        resolve_names(NAMES, ["Deepak Chahr", "Nobody At All", "Shai Hope"])
+    assert "Deepak Chahr is not in the pool (did you mean Deepak Chahar?)" in str(
+        err.value
+    )
+    assert "Nobody At All is not in the pool;" not in str(err.value)
+    assert str(err.value).endswith("Nobody At All is not in the pool")
+
+
+def test_the_2027_pool_resolves_the_names_typed_in_the_rehearsal():
+    names = load_target_pool(2027).names
+    found = resolve_names(names, ["Ghazanfar", "deepak chahar", "Nissanka"])
+    assert sorted(found.values()) == [
+        "Allah Mohammad Ghazanfar",
+        "Deepak Chahar",
+        "Pathum Nissanka",
+    ]
+    with pytest.raises(ValueError, match="did you mean Deepak Chahar"):
+        resolve_names(names, ["Deepak Chahr"])
+
+
+OPENING = (TeamRow("CSK", 2805, 6, 2), TeamRow("DC", 3950, 9, 4))
+
+
+def test_a_team_state_is_checked_against_its_opening_state():
+    assert check_state(TeamRow("csk", 1305, 3, 1), OPENING, RULES) == TeamRow(
+        "CSK", 1305, 3, 1
+    )
+    with pytest.raises(ValueError, match="unknown team 'XYZ'; use one of CSK, DC"):
+        check_state(TeamRow("XYZ", 1305, 3, 1), OPENING, RULES)
+    with pytest.raises(ValueError) as err:
+        check_state(TeamRow("CSK", 130500, 7, -1), OPENING, RULES)
+    text = str(err.value)
+    assert "purse 130500 lakh is outside 0 to 2805" in text
+    assert "open slots 7 is outside 0 to 6" in text
+    assert "open overseas slots -1 is outside 0 to 2" in text
+
+
+def test_a_purse_below_the_reserve_is_refused():
+    # DC with 9 open slots has a squad of 16 and must still buy 2 at 30 lakh.
+    assert check_state(TeamRow("DC", 60, 9, 4), OPENING, RULES).purse == 60
+    with pytest.raises(
+        ValueError, match="cannot cover the 60 lakh reserve for the 2 players"
+    ):
+        check_state(TeamRow("DC", 50, 9, 4), OPENING, RULES)
+
+
+def test_a_purse_can_be_typed_in_lakh_or_crore():
+    assert purse_arg("1305") == 1305
+    assert purse_arg("13.05cr") == 1305
+    assert purse_arg(" ₹13.05 Cr ") == 1305
+    with pytest.raises(Exception, match="not a purse"):
+        purse_arg("13.05")
+
+
+def test_the_gone_file_adds_one_player_per_line(tmp_path):
+    path = tmp_path / "gone.txt"
+    path.write_text(
+        "Ghazanfar\n\n# sold to DC\nDeepak Chahar  # MI\n", encoding="utf-8"
+    )
+    assert gone_list("Shai Hope, ", path) == ["Shai Hope", "Ghazanfar", "Deepak Chahar"]
+    with pytest.raises(ValueError, match="cannot read the gone file"):
+        gone_list("", tmp_path / "missing.txt")
 
 
 def _csv(sheet):

@@ -17,6 +17,34 @@ def _write(text: str, out: Path | None) -> int:
     return 0
 
 
+def purse_arg(text: str) -> int:
+    """A purse in lakh, typed as lakh (``1305``) or crore (``13.05cr``)."""
+    raw = text.strip().casefold().replace("₹", "").replace(" ", "")
+    try:
+        if raw.endswith("cr"):
+            return round(float(raw[:-2]) * 100)
+        return int(raw)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a purse: give lakh (1305) or crore with cr (13.05cr)"
+        ) from None
+
+
+def gone_list(gone: str, path: Path | None) -> list[str]:
+    """Names from ``--gone`` (comma-separated) and ``--gone-file`` (one per line)."""
+    entries = gone.split(",")
+    if path is not None:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ValueError(
+                f"cannot read the gone file {path}: {exc.strerror}"
+            ) from None
+        for line in text.splitlines():
+            entries += line.split("#", 1)[0].split(",")
+    return [e.strip() for e in entries if e.strip()]
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="auction")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -77,13 +105,25 @@ def main(argv=None) -> int:
     )
     rp.add_argument("target", type=int)
     rp.add_argument("team")
-    rp.add_argument("--purse", type=int, required=True, help="purse left, in lakh")
+    rp.add_argument(
+        "--purse",
+        type=purse_arg,
+        required=True,
+        help="purse left: lakh (1305) or crore with cr (13.05cr)",
+    )
     rp.add_argument("--open-slots", type=int, required=True)
     rp.add_argument("--open-overseas", type=int, required=True)
     rp.add_argument(
         "--gone",
         default="",
-        help="players already sold or withdrawn: ids or full names, comma-separated",
+        help="players already sold or withdrawn: ids, full names or unique last "
+        "names, comma-separated",
+    )
+    rp.add_argument(
+        "--gone-file",
+        type=Path,
+        help="a file of players already gone, one per line (# starts a comment); "
+        "added to --gone",
     )
     rp.add_argument("--out", type=Path, help="output path (default: stdout)")
     sp = sub.add_parser(
@@ -139,8 +179,8 @@ def main(argv=None) -> int:
         from .serving import ManifestError
 
         team = TeamRow(args.team, args.purse, args.open_slots, args.open_overseas)
-        gone = [g for g in args.gone.split(",") if g.strip()]
         try:
+            gone = gone_list(args.gone, args.gone_file)
             text = replan(args.target, team, gone)
         except (ManifestError, ValueError) as exc:
             print(f"replan error: {exc}", file=sys.stderr)
