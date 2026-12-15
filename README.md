@@ -9,13 +9,15 @@
 </p>
 
 <p align="center">
-  <a href="https://kshitijv97.github.io/ipl-auction-war-room/">IPL auction results 2023 to 2026</a> ·
-  <a href="https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-auction.html">IPL 2027 auction purses and slots</a> ·
-  <a href="https://kshitijv97.github.io/ipl-auction-war-room/project.html">About the project</a> ·
+  <a href="https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-auction-predictions/">IPL 2027 auction predictions</a> ·
+  <a href="https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-bid-ceilings.html">Bid ceilings by team</a> ·
+  <a href="https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-auction.html">Purses and slots</a> ·
+  <a href="https://kshitijv97.github.io/ipl-auction-war-room/ipl-auction-results.html">Results 2023 to 2026</a> ·
+  <a href="https://kshitijv97.github.io/ipl-auction-war-room/for-teams.html">For team analysts</a> ·
   <a href="https://kshitijv97.github.io/ipl-auction-war-room/learn.html">How to model the IPL auction</a>
 </p>
 
-An independent fan project; no figure here is an official IPL or BCCI statement.
+An independent fan project, not affiliated with the IPL, the BCCI or any team; no figure here is an official statement.
 
 ## What it does
 
@@ -23,11 +25,11 @@ Models the IPL player auction: which players sell, for roughly how much, who is 
 
 Most public price models train on player statistics and stop. This project treats the auction as a sequential game under hard rules (purse, squad size, overseas cap, bid ladder), tests every model against a plain baseline, and keeps the 2026 auction locked away until one recorded backtest.
 
-Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>
+Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>. The home page shows the 2027 predictions for all 282 players: a price call if he sells, the price range for players at his base price, predicted fantasy points, which teams have him as a first choice, and a walk-away bid, with a team picker for each team's own ceilings. It is also in Hindi and Marathi (at `hi/` and `mr/`). Every page is rendered from the committed reports, so the site cannot drift from the frozen sheet.
 
 **New here?** Read [How this was built](docs/learning-pathway.md), the textbook walkthrough of the maths and models, with the scores and the lessons. For every formula in one place, read [the mathematics of the 2027 predictions](docs/methodology.md).
 
-**The 2027 ceilings:** [`reports/ceilings-2027.md`](reports/ceilings-2027.md) (and [CSV](reports/ceilings-2027.csv)) gives every team's bid ceilings in three tiers (its best plan, then backups as rivals take its targets) and a band-only ceiling for each player with no usable history. Read the [readiness note](reports/readiness-2027.md) first: the sheet is an untested walk-away guide, and the note says what it rests on and where it is weak.
+**The 2027 ceilings:** [`reports/ceilings-2027.md`](reports/ceilings-2027.md) (and [CSV](reports/ceilings-2027.csv)) gives every team's bid ceilings in three tiers (its best plan, then backups as rivals take its targets) and a band-only ceiling for each player with no usable history. Read the [readiness note](reports/readiness-2027.md) first: the sheet is an untested walk-away guide, and the note says what it rests on and where it is weak. The sheet is frozen at the git tag `m6-freeze`, the pipeline as it stood before the auction; the official pool was rechecked on 14 December 2026 and had not changed. The per-player buyer forecast is in [`reports/buyer-forecast-2027.csv`](reports/buyer-forecast-2027.csv), and the [auction-day cheat sheet](docs/auction-day.md) explains how to re-plan a team during the auction.
 
 ## Status
 
@@ -38,7 +40,9 @@ Public site: <https://kshitijv97.github.io/ipl-auction-war-room/>
 | Market model | Built | Buyer and P(sold \| shortlisted) are narrowly usable (pools reconciled player by player with the official lists); the 2026 record predates the P(sold) model. Price is no better than a base-price lookup. |
 | One-shot 2026 backtest | Recorded | See [`reports/backtest-2026.md`](reports/backtest-2026.md). |
 | Bid-ceiling allocation engine | Built (integer program) | A ceiling for every player and team, with history labels. A retrospective 2026 replay keeps every squad legal. Monte Carlo not built: three tiers of targets and a `replan` command cover backups instead. |
-| 2027 ceiling sheet | Published, untested | Three tiers of targets for all ten teams, 282 players; see the [readiness note](reports/readiness-2027.md). |
+| 2027 ceiling sheet | Published and frozen (`m6-freeze`), untested | Three tiers of targets for all ten teams, 282 players; see the [readiness note](reports/readiness-2027.md). |
+| Public site | Live | 2027 predictions home page with a team picker, bid ceilings, purses and slots, 2023 to 2026 results, a page for team analysts, and the learning pathway. Player photos are limited to Wikimedia Commons files with an independently confirmed licence; everyone else gets an initials avatar. |
+| 2027 scorecard | Not started | After the auction on 16 December 2026, the frozen predictions will be scored against the real results and published, hits and misses alike. |
 
 ## What has been tested
 
@@ -100,7 +104,17 @@ How it is built and the decisions behind it.
 Also useful:
 
 - [Concepts](CONCEPTS.md): glossary of project terms (verdict, FMV rate, no-history prior, backtest record).
-- [Lessons learned](docs/solutions/logic-errors/): [no-history flag](docs/solutions/logic-errors/baseline-no-history-flag.md) and [unique name matching](docs/solutions/logic-errors/pool-unique-name-matching.md).
+- [The mathematics of the 2027 predictions](docs/methodology.md): every formula behind the sheet and the site, with a worked example.
+- [Auction-day cheat sheet](docs/auction-day.md): using `replan` during the auction.
+- [Lessons learned](docs/solutions/logic-errors/):
+  - [no-history flag](docs/solutions/logic-errors/baseline-no-history-flag.md)
+  - [FMV from points flattens](docs/solutions/logic-errors/fmv-from-points-flattens.md)
+  - [P(sold) conditions on the shortlist](docs/solutions/logic-errors/p-sold-conditions-on-the-shortlist.md)
+  - [unique name matching](docs/solutions/logic-errors/pool-unique-name-matching.md)
+  - [a role-prior cell can hold one player](docs/solutions/logic-errors/role-prior-cells-can-hold-one-player.md)
+  - [scorecard names need alternate names](docs/solutions/logic-errors/scorecard-names-need-alternate-names.md)
+  - [the served FMV curve holds 2026 prices](docs/solutions/logic-errors/served-fmv-curve-holds-2026-prices.md)
+  - [the served model must follow the verdict](docs/solutions/logic-errors/served-model-must-follow-verdict.md)
 - [Rule files](rules/): purse, squad bounds, overseas cap and bid ladder per year, each with a source.
 
 ### Results and reports
@@ -114,6 +128,7 @@ Also useful:
 | [2026 retrospective](reports/2026-retrospective-current.md) | Current market-code diagnostic; separate from the frozen test |
 | [Ceiling replay check](reports/ceiling-replay-2026.md) | The M5 ceilings against naive strategies on 2026; retrospective |
 | [2027 ceiling sheet](reports/ceilings-2027.md) | Every team's ceilings, in three tiers, for the 2027 auction ([CSV](reports/ceilings-2027.csv)) |
+| [2027 buyer forecast](reports/buyer-forecast-2027.csv) | Each team's chance of buying each player if he sells (a pre-auction prior; it does not enter the ceilings) |
 | [2027 readiness note](reports/readiness-2027.md) | Inputs, coverage and error by history status, and the open assumptions behind the sheet |
 
 ### Learning pathway
@@ -151,6 +166,12 @@ uv run --extra model python -m auction ceiling-sheet 2027 --out reports/ceilings
 uv run --extra model python -m auction replan 2027 CSK --purse 2805 --open-slots 6 --open-overseas 2 --gone "Pathum Nissanka,Allah Mohammad Ghazanfar"
 ```
 
+The site lives on the `gh-pages` branch. Its pages are rendered from the committed reports, for example the predictions home page:
+
+```bash
+uv run python scripts/render_predictions_page.py --site ../auction-war-room-pages
+```
+
 `backtest` refuses to run once `data/backtest/2026.json` exists, so it will not run again.
 
 ## Repository map
@@ -161,7 +182,7 @@ uv run --extra model python -m auction replan 2027 CSK --purse 2805 --open-slots
 | `data/<year>/` | Replay inputs per auction; `data/valuation/` holds match history and the verdict; `data/backtest/` holds the 2026 record |
 | `data/raw/` | Raw downloads, kept so builds are reproducible |
 | `rules/` | Sourced rule values per year |
-| `scripts/` | Dataset builds, cross-checks, and the learning-page renderer |
+| `scripts/` | Dataset builds, cross-checks, and the site renderers (predictions home page, bid ceilings, learning page, results data, player photos) |
 | `reports/` | Committed, CI-checked reports |
 | `docs/` | Diagrams, plans and lessons learned |
 | `tests/` | Unit tests and small fixtures |
