@@ -318,11 +318,15 @@ def render() -> str:
   <meta property="og:title" content="IPL 2027 auction predictions for all 282 players">
   <meta property="og:description" content="{esc(DESCRIPTION)}">
   <meta property="og:url" content="{SITE}{PAGE}">
-  <meta property="og:image" content="{SITE}assets/og-image.png">
+  <meta property="og:image" content="{SITE}assets/og-predictions.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="All 10 teams want Ghazanfar: IPL 2027 auction predictions for all 282 players, with chance to sell, price call and which teams want each player.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="IPL 2027 auction predictions for all 282 players">
   <meta name="twitter:description" content="{esc(DESCRIPTION)}">
-  <meta name="twitter:image" content="{SITE}assets/og-image.png">
+  <meta name="twitter:image" content="{SITE}assets/og-predictions.png">
+  <meta name="twitter:image:alt" content="All 10 teams want Ghazanfar: IPL 2027 auction predictions for all 282 players, with chance to sell, price call and which teams want each player.">
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">{json.dumps(ld)}</script>
   <style>
