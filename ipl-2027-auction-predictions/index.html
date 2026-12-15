@@ -145,7 +145,19 @@
       .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
       .filters::-webkit-scrollbar { display: none; }
       .seg { flex: 0 0 auto; }
-      .buyers th, .buyers td { padding: .4rem .45rem; font-size: .92rem; }
+      /* The buyer table: a card per team (team and purse, open slots across, then the two
+         chances side by side). Labels come from each cell's data-label; the header row stays
+         in the markup for screen readers. */
+      table.buyers, table.buyers tbody { display: block; background: none; }
+      table.buyers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      table.buyers tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: .6rem; }
+      table.buyers tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .75rem; align-items: center; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: .7rem .85rem .8rem; }
+      table.buyers th, table.buyers td { display: block; padding: 0; border: 0; font-size: 1rem; }
+      table.buyers td:nth-of-type(1) { text-align: right; font-weight: 700; }
+      table.buyers td:nth-of-type(2) { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: .5rem; padding: .45rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+      table.buyers td:nth-of-type(n+2)::before { content: attr(data-label); font-family: var(--display); font-size: .95rem; font-weight: 600; letter-spacing: .01em; color: var(--muted); }
+      table.buyers td:nth-of-type(n+3)::before { display: block; margin-bottom: .05rem; }
+      table.buyers td:nth-of-type(n+3) { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
       .fc-line { flex-wrap: wrap; }
       .pcard-top { grid-template-columns: auto minmax(0, 1fr); }
       .pcard-top .pcard-price { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; text-align: left; }
@@ -3443,16 +3455,16 @@
         <table class="buyers">
           <thead><tr><th scope="col">Team</th><th scope="col">Purse</th><th scope="col">Open slots</th><th scope="col">Indian, ₹30&nbsp;L</th><th scope="col">Overseas, ₹2&nbsp;Cr</th></tr></thead>
           <tbody>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#17479e;--tf:#fff">DC</span></th><td>₹39.50&nbsp;Cr</td><td>9 (4 overseas)</td><td>11%</td><td>14%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#004ba0;--tf:#fff">MI</span></th><td>₹30.25&nbsp;Cr</td><td>9 (2 overseas)</td><td>11%</td><td>10%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#3a225d;--tf:#fff">KKR</span></th><td>₹41.65&nbsp;Cr</td><td>8 (3 overseas)</td><td>11%</td><td>12%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#0b6fb0;--tf:#fff">LSG</span></th><td>₹47.45&nbsp;Cr</td><td>7 (3 overseas)</td><td>11%</td><td>12%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#d9480f;--tf:#fff">SRH</span></th><td>₹40.15&nbsp;Cr</td><td>7 (3 overseas)</td><td>10%</td><td>12%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#f9cd05;--tf:#1a1a1a">CSK</span></th><td>₹28.05&nbsp;Cr</td><td>6 (2 overseas)</td><td>10%</td><td>9%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#b4145a;--tf:#fff">RR</span></th><td>₹27.05&nbsp;Cr</td><td>6 (3 overseas)</td><td>10%</td><td>10%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#b3122a;--tf:#fff">PBKS</span></th><td>₹18.60&nbsp;Cr</td><td>6 (2 overseas)</td><td>9%</td><td>8%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#c4161c;--tf:#fff">RCB</span></th><td>₹14.15&nbsp;Cr</td><td>5 (1 overseas)</td><td>9%</td><td>7%</td></tr>
-          <tr><th scope="row"><span class="teamtag" style="--tc:#1c2c5b;--tf:#fff">GT</span></th><td>₹8.75&nbsp;Cr</td><td>3 (2 overseas)</td><td>8%</td><td>6%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#17479e;--tf:#fff">DC</span></th><td data-label="Purse">₹39.50&nbsp;Cr</td><td data-label="Open slots">9 (4 overseas)</td><td data-label="Indian, ₹30 L">11%</td><td data-label="Overseas, ₹2 Cr">14%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#004ba0;--tf:#fff">MI</span></th><td data-label="Purse">₹30.25&nbsp;Cr</td><td data-label="Open slots">9 (2 overseas)</td><td data-label="Indian, ₹30 L">11%</td><td data-label="Overseas, ₹2 Cr">10%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#3a225d;--tf:#fff">KKR</span></th><td data-label="Purse">₹41.65&nbsp;Cr</td><td data-label="Open slots">8 (3 overseas)</td><td data-label="Indian, ₹30 L">11%</td><td data-label="Overseas, ₹2 Cr">12%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#0b6fb0;--tf:#fff">LSG</span></th><td data-label="Purse">₹47.45&nbsp;Cr</td><td data-label="Open slots">7 (3 overseas)</td><td data-label="Indian, ₹30 L">11%</td><td data-label="Overseas, ₹2 Cr">12%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#d9480f;--tf:#fff">SRH</span></th><td data-label="Purse">₹40.15&nbsp;Cr</td><td data-label="Open slots">7 (3 overseas)</td><td data-label="Indian, ₹30 L">10%</td><td data-label="Overseas, ₹2 Cr">12%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#f9cd05;--tf:#1a1a1a">CSK</span></th><td data-label="Purse">₹28.05&nbsp;Cr</td><td data-label="Open slots">6 (2 overseas)</td><td data-label="Indian, ₹30 L">10%</td><td data-label="Overseas, ₹2 Cr">9%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#b4145a;--tf:#fff">RR</span></th><td data-label="Purse">₹27.05&nbsp;Cr</td><td data-label="Open slots">6 (3 overseas)</td><td data-label="Indian, ₹30 L">10%</td><td data-label="Overseas, ₹2 Cr">10%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#b3122a;--tf:#fff">PBKS</span></th><td data-label="Purse">₹18.60&nbsp;Cr</td><td data-label="Open slots">6 (2 overseas)</td><td data-label="Indian, ₹30 L">9%</td><td data-label="Overseas, ₹2 Cr">8%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#c4161c;--tf:#fff">RCB</span></th><td data-label="Purse">₹14.15&nbsp;Cr</td><td data-label="Open slots">5 (1 overseas)</td><td data-label="Indian, ₹30 L">9%</td><td data-label="Overseas, ₹2 Cr">7%</td></tr>
+          <tr><th scope="row"><span class="teamtag" style="--tc:#1c2c5b;--tf:#fff">GT</span></th><td data-label="Purse">₹8.75&nbsp;Cr</td><td data-label="Open slots">3 (2 overseas)</td><td data-label="Indian, ₹30 L">8%</td><td data-label="Overseas, ₹2 Cr">6%</td></tr>
           </tbody>
         </table>
         </div>
