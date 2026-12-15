@@ -821,6 +821,7 @@ def render(root: str = "") -> str:
         <a href="{root}ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
         <a href="{root}{RESULTS}">Past auction results</a>
         <a href="{root}project.html">About the project</a>
+        <a href="{root}for-teams.html">For teams</a>
         <a href="{root}learn.html">How it was built</a>
         <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code</a>
       </nav>
@@ -955,7 +956,7 @@ def render(root: str = "") -> str:
         <p>Player photos from Wikimedia Commons, used under the licences shown.</p>
         <ul data-credit-list></ul>
       </details>
-      <p class="footer">Independent fan project. Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
+      <p class="footer"><strong>Independent fan project, not affiliated with or endorsed by the IPL, the BCCI or any IPL team. Team names only identify the teams; no team logos are used.</strong> Figures come from iplt20.com and published media coverage; no figure here is an official IPL or BCCI statement. Fantasy points follow the project's own scoring (<a href="{REPO}rules/fantasy_points.json">rules</a>). Last updated {UPDATED}.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script>{js}  </script>
