@@ -409,6 +409,24 @@ def team_panels(players: dict, teams: list[dict]) -> str:
     return "\n".join(out)
 
 
+# The buyer table's columns. On phones each row becomes a card and every cell shows
+# its header as a label (data-label), so the two always read the same.
+BUYER_COLS = (
+    "Team",
+    "Purse",
+    "Open slots",
+    "Indian, ₹30\u00a0L",
+    "Overseas, ₹2\u00a0Cr",
+)
+
+
+def buyer_head() -> str:
+    return "".join(
+        f'<th scope="col">{esc(c).replace(chr(0xA0), "&nbsp;")}</th>'
+        for c in BUYER_COLS
+    )
+
+
 def buyer_rows(players: dict, teams: list[dict]) -> str:
     def example(base: int, overseas: bool):
         for p in sorted(players.values(), key=lambda p: p["lot"]):
@@ -420,14 +438,16 @@ def buyer_rows(players: dict, teams: list[dict]) -> str:
     rows = []
     for t in sorted(teams, key=lambda t: -indian.get(t["team"], 0)):
         code = t["team"]
+        values = (
+            money(int(t["starting_purse"])),
+            f"{t['slots']} ({t['os_slots']} overseas)",
+            *(f"{probs.get(code, 0) * 100:.0f}%" for probs in (indian, overseas)),
+        )
         cells = "".join(
-            f"<td>{probs.get(code, 0) * 100:.0f}%</td>" for probs in (indian, overseas)
+            f'<td data-label="{esc(label)}">{v}</td>'
+            for label, v in zip(BUYER_COLS[1:], values)
         )
-        rows.append(
-            f'          <tr><th scope="row">{team_tag(code)}</th>'
-            f"<td>{money(int(t['starting_purse']))}</td><td>{t['slots']} ({t['os_slots']} overseas)</td>"
-            f"{cells}</tr>"
-        )
+        rows.append(f'          <tr><th scope="row">{team_tag(code)}</th>{cells}</tr>')
     return "\n".join(rows)
 
 
@@ -544,7 +564,19 @@ CSS = """
       .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
       .filters::-webkit-scrollbar { display: none; }
       .seg { flex: 0 0 auto; }
-      .buyers th, .buyers td { padding: .4rem .45rem; font-size: .92rem; }
+      /* The buyer table: a card per team (team and purse, open slots across, then the two
+         chances side by side). Labels come from each cell's data-label; the header row stays
+         in the markup for screen readers. */
+      table.buyers, table.buyers tbody { display: block; background: none; }
+      table.buyers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      table.buyers tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: .6rem; }
+      table.buyers tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .75rem; align-items: center; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: .7rem .85rem .8rem; }
+      table.buyers th, table.buyers td { display: block; padding: 0; border: 0; font-size: 1rem; }
+      table.buyers td:nth-of-type(1) { text-align: right; font-weight: 700; }
+      table.buyers td:nth-of-type(2) { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: .5rem; padding: .45rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+      table.buyers td:nth-of-type(n+2)::before { content: attr(data-label); font-family: var(--display); font-size: .95rem; font-weight: 600; letter-spacing: .01em; color: var(--muted); }
+      table.buyers td:nth-of-type(n+3)::before { display: block; margin-bottom: .05rem; }
+      table.buyers td:nth-of-type(n+3) { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
       .fc-line { flex-wrap: wrap; }
       .pcard-top { grid-template-columns: auto minmax(0, 1fr); }
       .pcard-top .pcard-price { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; text-align: left; }
@@ -924,7 +956,7 @@ def render(root: str = "") -> str:
         <p>If a player sells, the chance each team is the buyer, for a typical Indian player at ₹30&nbsp;L and an overseas player at ₹2&nbsp;Cr. The model only knows each team's purse and open slots and the player's base price and nationality, not who he is, so the odds stay close to an even one in ten. Teams with more money and more empty slots buy more often.</p>
         <div class="tablescroll">
         <table class="buyers">
-          <thead><tr><th scope="col">Team</th><th scope="col">Purse</th><th scope="col">Open slots</th><th scope="col">Indian, ₹30&nbsp;L</th><th scope="col">Overseas, ₹2&nbsp;Cr</th></tr></thead>
+          <thead><tr>{buyer_head()}</tr></thead>
           <tbody>
 {buyer_rows(players, teams)}
           </tbody>
