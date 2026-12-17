@@ -44,6 +44,10 @@ jobs:
         run: |
           uv run --with pdfplumber python scripts/build_2027_dataset.py
           git diff --exit-code data/2027
+      - name: 2027 results rebuild from the committed official files
+        run: |
+          uv run python scripts/build_2027_results.py
+          git diff --exit-code data/2027
       - name: Market dataset cross-checks
         run: uv run python scripts/check_market_datasets.py
       - name: Committed replay report is current
@@ -67,6 +71,10 @@ jobs:
         run: |
           uv run --python 3.12 --extra model python -m auction buyer-forecast 2027 --csv "$RUNNER_TEMP/buyers.csv"
           diff reports/buyer-forecast-2027.csv "$RUNNER_TEMP/buyers.csv"
+      - name: Committed 2027 scorecard is current
+        run: |
+          uv run --python 3.12 --extra model python -m auction scorecard --out "$RUNNER_TEMP/scorecard.md"
+          diff reports/scorecard-2027.md "$RUNNER_TEMP/scorecard.md"
       - name: 2027 serving manifest matches code, verdicts and pinned inputs
         run: |
           uv run --python 3.12 --extra model python -c "

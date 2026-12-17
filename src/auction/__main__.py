@@ -133,6 +133,12 @@ def main(argv=None) -> int:
     )
     bf.add_argument("target", type=int)
     bf.add_argument("--csv", type=Path, help="output path (default: stdout)")
+    sc = sub.add_parser(
+        "scorecard",
+        help="score the predictions published before the 2027 auction against "
+        "its results (needs the model extra)",
+    )
+    sc.add_argument("--out", type=Path, help="output path (default: stdout)")
     sp = sub.add_parser(
         "serving-pin",
         help="re-pin a serving manifest's input hashes after a deliberate data change",
@@ -204,6 +210,15 @@ def main(argv=None) -> int:
             print(f"buyer-forecast error: {exc}", file=sys.stderr)
             return 1
         return _write(text, args.csv)
+
+    if args.command == "scorecard":
+        from .scorecard import FrozenFileError, render, score
+
+        try:
+            return _write(render(score()), args.out)
+        except FrozenFileError as exc:
+            print(f"scorecard refused: {exc}", file=sys.stderr)
+            return 1
 
     if args.command == "ceiling-replay":
         from .ceiling.replay import run as run_ceiling_replay
