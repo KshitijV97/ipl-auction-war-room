@@ -1,0 +1,413 @@
+{
+  "year": 2027,
+  "auction_date": "2026-12-16",
+  "retrieved": "2026-12-17",
+  "sources": [
+    "sales SOLD rows: iplt20.com /api/bff/auction/2027/sold (official)",
+    "sales UNSOLD rows: iplt20.com /api/bff/auction/2027/unsold (official); every listed player not sold, called or not",
+    "teams: iplt20.com /api/bff/auction/2027/teams after the auction; starting purse = purseTotal - retainedSpent"
+  ],
+  "conventions": [
+    "seq is the published lot number (serialNo), not the order players were called; a late addition with no lot number gets 1001 upward.",
+    "Pool players keep the pool's role and capped status; role_relabelled lists where the results feed differs.",
+    "Prices in lakh; 1 crore = 100 lakh."
+  ],
+  "counts": {
+    "results": 295,
+    "sold": 68,
+    "unsold": 227,
+    "spend_lakh": 22325
+  },
+  "pool_changes": {
+    "withdrawn": [
+      {
+        "player_id": "1156",
+        "player": "Jake Fraser-McGurk",
+        "seq": 3
+      },
+      {
+        "player_id": "58071",
+        "player": "Kusal Mendis",
+        "seq": 17
+      },
+      {
+        "player_id": "58031",
+        "player": "Michael Bracewell",
+        "seq": 75
+      },
+      {
+        "player_id": "58060",
+        "player": "Will Sutherland",
+        "seq": 79
+      },
+      {
+        "player_id": "58043",
+        "player": "Riley Meredith",
+        "seq": 82
+      },
+      {
+        "player_id": "59537",
+        "player": "David Wiese",
+        "seq": 129
+      }
+    ],
+    "added": [
+      {
+        "player_id": "59798",
+        "player": "Mayank Agarwal",
+        "seq": 283,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "117349",
+        "player": "Shamim Hossain",
+        "seq": 284,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "256",
+        "player": "George Linde",
+        "seq": 285,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "60030",
+        "player": "Hasan Mahmud",
+        "seq": 286,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58085",
+        "player": "Nahid Rana",
+        "seq": 287,
+        "status": "SOLD"
+      },
+      {
+        "player_id": "58077",
+        "player": "Taskin Ahmed",
+        "seq": 288,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "59914",
+        "player": "Swastik Chhikara",
+        "seq": 289,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58199",
+        "player": "Utkarsh Singh",
+        "seq": 290,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58109",
+        "player": "Abhinav Tejrana",
+        "seq": 291,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "163",
+        "player": "Navdeep Saini",
+        "seq": 292,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58273",
+        "player": "Ajay Kookana",
+        "seq": 293,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58024",
+        "player": "Devon Conway",
+        "seq": 294,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "59894",
+        "player": "Jordan Hermann",
+        "seq": 295,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58069",
+        "player": "Tim Robinson",
+        "seq": 296,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "58040",
+        "player": "Rahmanullah Gurbaz",
+        "seq": 297,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "117350",
+        "player": "Sam Harper",
+        "seq": 298,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "60072",
+        "player": "Joshua Brown",
+        "seq": 299,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "117351",
+        "player": "Pavan Rathnayake",
+        "seq": 300,
+        "status": "UNSOLD"
+      },
+      {
+        "player_id": "117352",
+        "player": "Tawhid Hridoy",
+        "seq": 1001,
+        "status": "UNSOLD"
+      }
+    ]
+  },
+  "unsold_marked_retained": [
+    "Aman Bhadoriya"
+  ],
+  "role_relabelled": [
+    {
+      "player_id": "195",
+      "player": "Nehal Wadhera",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "80",
+      "player": "Ravi Singh",
+      "pool": "Wicketkeeper, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "161",
+      "player": "Rachin Ravindra",
+      "pool": "All-Rounder, capped",
+      "results": "Batter, capped"
+    },
+    {
+      "player_id": "168",
+      "player": "Rahul Tripathi",
+      "pool": "Wicketkeeper, capped",
+      "results": "Batter, capped"
+    },
+    {
+      "player_id": "111",
+      "player": "Prashant Veer",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "116",
+      "player": "Krish Bhagat",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "82",
+      "player": "Yudhvir Singh",
+      "pool": "All-Rounder, uncapped",
+      "results": "Bowler, uncapped"
+    },
+    {
+      "player_id": "149",
+      "player": "Daksh Kamra",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "100",
+      "player": "Aman Khan",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "238",
+      "player": "Aman Bhadoriya",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, capped"
+    },
+    {
+      "player_id": "114",
+      "player": "Atharva Ankolekar",
+      "pool": "All-Rounder, uncapped",
+      "results": "Bowler, uncapped"
+    },
+    {
+      "player_id": "219",
+      "player": "Swapnil Singh",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "133",
+      "player": "Mayank Rawat",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "179",
+      "player": "Praveen Dubey",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "221",
+      "player": "Mangesh Yadav",
+      "pool": "All-Rounder, uncapped",
+      "results": "Bowler, uncapped"
+    },
+    {
+      "player_id": "131",
+      "player": "Robin Minz",
+      "pool": "Wicketkeeper, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "113",
+      "player": "Ruchit Ahir",
+      "pool": "Wicketkeeper, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "75",
+      "player": "Vignesh Puthur",
+      "pool": "Bowler, uncapped",
+      "results": "Batter, uncapped"
+    },
+    {
+      "player_id": "35",
+      "player": "Ajay Mandal",
+      "pool": "Batter, uncapped",
+      "results": "All-Rounder, uncapped"
+    },
+    {
+      "player_id": "1",
+      "player": "R S Ambrish",
+      "pool": "All-Rounder, uncapped",
+      "results": "Batter, uncapped"
+    }
+  ],
+  "teams": {
+    "CSK": {
+      "starting_purse_lakh": 3405,
+      "frozen_starting_purse_lakh": 2805,
+      "retained": 18,
+      "frozen_retained": 19,
+      "spent_lakh": 1470,
+      "remaining_lakh": 1935,
+      "bought": 7,
+      "squad": 25,
+      "overseas": 6
+    },
+    "DC": {
+      "starting_purse_lakh": 3950,
+      "frozen_starting_purse_lakh": 3950,
+      "retained": 16,
+      "frozen_retained": 16,
+      "spent_lakh": 3680,
+      "remaining_lakh": 270,
+      "bought": 9,
+      "squad": 25,
+      "overseas": 7
+    },
+    "GT": {
+      "starting_purse_lakh": 905,
+      "frozen_starting_purse_lakh": 875,
+      "retained": 22,
+      "frozen_retained": 22,
+      "spent_lakh": 380,
+      "remaining_lakh": 525,
+      "bought": 3,
+      "squad": 25,
+      "overseas": 7
+    },
+    "KKR": {
+      "starting_purse_lakh": 4165,
+      "frozen_starting_purse_lakh": 4165,
+      "retained": 17,
+      "frozen_retained": 17,
+      "spent_lakh": 3140,
+      "remaining_lakh": 1025,
+      "bought": 8,
+      "squad": 25,
+      "overseas": 8
+    },
+    "LSG": {
+      "starting_purse_lakh": 5085,
+      "frozen_starting_purse_lakh": 4745,
+      "retained": 17,
+      "frozen_retained": 18,
+      "spent_lakh": 3405,
+      "remaining_lakh": 1680,
+      "bought": 8,
+      "squad": 25,
+      "overseas": 6
+    },
+    "MI": {
+      "starting_purse_lakh": 3025,
+      "frozen_starting_purse_lakh": 3025,
+      "retained": 16,
+      "frozen_retained": 16,
+      "spent_lakh": 3010,
+      "remaining_lakh": 15,
+      "bought": 8,
+      "squad": 24,
+      "overseas": 7
+    },
+    "PBKS": {
+      "starting_purse_lakh": 2460,
+      "frozen_starting_purse_lakh": 1860,
+      "retained": 18,
+      "frozen_retained": 19,
+      "spent_lakh": 1265,
+      "remaining_lakh": 1195,
+      "bought": 7,
+      "squad": 25,
+      "overseas": 8
+    },
+    "RCB": {
+      "starting_purse_lakh": 1415,
+      "frozen_starting_purse_lakh": 1415,
+      "retained": 20,
+      "frozen_retained": 20,
+      "spent_lakh": 450,
+      "remaining_lakh": 965,
+      "bought": 5,
+      "squad": 25,
+      "overseas": 8
+    },
+    "RR": {
+      "starting_purse_lakh": 2705,
+      "frozen_starting_purse_lakh": 2705,
+      "retained": 19,
+      "frozen_retained": 19,
+      "spent_lakh": 2570,
+      "remaining_lakh": 135,
+      "bought": 6,
+      "squad": 25,
+      "overseas": 8
+    },
+    "SRH": {
+      "starting_purse_lakh": 4015,
+      "frozen_starting_purse_lakh": 4015,
+      "retained": 18,
+      "frozen_retained": 18,
+      "spent_lakh": 2955,
+      "remaining_lakh": 1060,
+      "bought": 7,
+      "squad": 25,
+      "overseas": 8
+    }
+  },
+  "raw_sha256": {
+    "raw/2027/iplt20_api_sold.json": "ae7873f2606993bd062e941e9a1ea2146f308d673c207c0873877e8221c0bc61",
+    "raw/2027/iplt20_api_unsold.json": "061aa9d7921355bd033e4aae27230f0a04d41c4e1586fd43260c0f8d8878cf03",
+    "raw/2027/iplt20_api_teams_final.json": "d5a8d7f83c6c7fd66070ecbba5581647bbf3f431ca59c230809493570d5a0af1"
+  }
+}

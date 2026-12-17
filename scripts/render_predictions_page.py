@@ -44,6 +44,9 @@ REPO = "https://github.com/KshitijV97/ipl-auction-war-room/blob/main/"
 SLUG = "ipl-2027-auction-predictions/"  # the canonical address
 OLD_PAGE = "ipl-2027-predictions.html"  # first published address; now redirects
 RESULTS = "ipl-auction-results.html"  # 2023 to 2026 results, formerly the home page
+SCORECARD = (
+    "ipl-2027-auction-scorecard.html"  # the 2027 predictions scored after the auction
+)
 # Cards shown before "Show more" on a wide screen; phones show fewer (see JS).
 FIRST_SHOWN = 48
 LIKELY = 0.5  # a chance to sell at or above this earns a "Likely to sell" chip
@@ -616,6 +619,8 @@ CSS = """
     .tablescroll { overflow-x: auto; max-width: 100%; }
     .hero-sub { margin-top: .6rem !important; font-size: 1rem; }
     .hero-sub a { color: var(--willow); }
+    .hero p.hero-over { display: inline-block; margin: 0 0 .9rem !important; padding: .35rem .75rem; background: var(--willow); color: #1f1b5e; font-weight: 600; font-size: .98rem; border-radius: 3px; }
+    .hero p.hero-over a { color: #1f1b5e; text-decoration: underline; font-weight: 800; }
     .searchbox input:placeholder-shown + .clear { display: none; }
     @media (min-width: 64rem) and (min-height: 50rem) {
       .finder { position: sticky; top: 0; z-index: 20; }
@@ -1058,19 +1063,21 @@ def render(root: str = "", lang: str = "en") -> str:
       <a class="wordmark" href="{page_home}" aria-label="{tx["home_label"]}" lang="en"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
         <a href="{page_home}" aria-current="page">{nav[0]}</a>
-        <a href="{root}ipl-2027-auction.html">{nav[1]}</a>
-        <a href="{root}ipl-2027-bid-ceilings.html">{nav[2]}</a>
-        <a href="{root}{RESULTS}">{nav[3]}</a>
-        <a href="{root}project.html">{nav[4]}</a>
-        <a href="{root}for-teams.html">{nav[5]}</a>
-        <a href="{root}learn.html">{nav[6]}</a>
-        <a href="https://github.com/KshitijV97/ipl-auction-war-room">{nav[7]}</a>
+        <a href="{root}{SCORECARD}">{nav[1]}</a>
+        <a href="{root}ipl-2027-auction.html">{nav[2]}</a>
+        <a href="{root}ipl-2027-bid-ceilings.html">{nav[3]}</a>
+        <a href="{root}{RESULTS}">{nav[4]}</a>
+        <a href="{root}project.html">{nav[5]}</a>
+        <a href="{root}for-teams.html">{nav[6]}</a>
+        <a href="{root}learn.html">{nav[7]}</a>
+        <a href="https://github.com/KshitijV97/ipl-auction-war-room">{nav[8]}</a>
       </nav>
     </div>
   </header>
 {lang_bar(root, lang)}
   <section class="hero">
     <div class="hero-inner">
+      <p class="hero-over">{tx["over"].format(root=root)}</p>
       <h1>{tx["h1"]}</h1>
       <p>{tx["hero_p"].format(n=n)}</p>
       <div class="share--dark share--hero" data-share data-share-label="{esc(tx["hero_share_label"])}" data-share-text="{esc(tx["hero_share_text"].format(n=n))}"></div>

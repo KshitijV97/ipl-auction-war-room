@@ -15,6 +15,10 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "auction"
 # module -> (number of __file__ lookups, why they are allowed)
 ALLOWED = {
     "rules.py": (1, "rule files: the bundled auction/_rules, else the checkout"),
+    "scorecard.py": (
+        1,
+        "reports/ and data/2027: checkout inputs, scored in a checkout",
+    ),
     "serving.py": (1, "data/serving and pinned inputs: checkout input"),
     "backtest/record.py": (1, "data/backtest: checkout input"),
     "market/features.py": (1, "data/<year>: checkout input"),
