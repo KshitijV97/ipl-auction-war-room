@@ -53,6 +53,7 @@ EN = {
     "home_label": "IPL 2027 Auction War Room, home",
     "nav": (
         "2027 predictions",
+        "2027 scorecard",
         "2027 purses &amp; slots",
         "2027 bid ceilings",
         "Past auction results",
@@ -118,6 +119,7 @@ EN = {
     "buyer_cols": ("Team", "Purse", "Open slots", "Indian, {m30}", "Overseas, {m200}"),
     "slots_cell": "{slots} ({os} overseas)",
     # Hero
+    "over": 'The auction is over. <a href="{root}ipl-2027-auction-scorecard.html">See how these predictions did</a>.',
     "h1": "IPL 2027 auction predictions: who your team should chase, and for how much",
     "hero_p": "All {n} players going under the hammer at the mini auction on Wednesday 16 December 2026, from 11:00 IST. A price call for every one, from models trained on the 2023 to 2026 auctions and ball-by-ball records of recent T20 cricket.",
     "hero_share_label": "Share with your group",
@@ -255,6 +257,7 @@ HI = {
     "home_label": "IPL 2027 Auction War Room, होम",
     "nav": (
         "2027 अनुमान",
+        "2027 स्कोरकार्ड",
         "2027 पर्स और स्लॉट",
         "2027 अधिकतम बोलियां",
         "पिछले ऑक्शन के नतीजे",
@@ -315,6 +318,7 @@ HI = {
     "tp_share_text": "IPL 2027 ऑक्शन में {team}: किसके पीछे जाएं, विकल्प कौन, और हर एक के लिए अधिकतम बोली।",
     "buyer_cols": ("टीम", "पर्स", "खाली स्लॉट", "भारतीय, {m30}", "विदेशी, {m200}"),
     "slots_cell": "{slots} ({os} विदेशी)",
+    "over": 'ऑक्शन हो चुका है। <a href="{root}ipl-2027-auction-scorecard.html">देखें ये अनुमान कितने सही रहे</a> (अंग्रेज़ी में)।',
     "h1": "IPL 2027 ऑक्शन अनुमान: आपकी टीम किसे खरीदे, और कितने तक",
     "hero_p": "बुधवार, 16 दिसंबर 2026 को सुबह 11:00 बजे (IST) से होने वाले मिनी ऑक्शन में बोली पर आने वाले सभी {n} खिलाड़ी। हर खिलाड़ी का अनुमानित भाव, 2023 से 2026 के ऑक्शन और हाल के T20 क्रिकेट के गेंद-दर-गेंद आंकड़ों पर बने मॉडलों से।",
     "hero_share_label": "अपने ग्रुप में शेयर करें",
@@ -447,6 +451,7 @@ MR = {
     "home_label": "IPL 2027 Auction War Room, मुख्यपान",
     "nav": (
         "2027 अंदाज",
+        "2027 स्कोअरकार्ड",
         "2027 पर्स आणि स्लॉट",
         "2027 कमाल बोली",
         "मागील ऑक्शनचे निकाल",
@@ -507,6 +512,7 @@ MR = {
     "tp_share_text": "IPL 2027 ऑक्शनमध्ये {team}: कोणाच्या मागे जायचे, पर्याय कोण, आणि प्रत्येकासाठी कमाल बोली.",
     "buyer_cols": ("संघ", "पर्स", "रिकामे स्लॉट", "भारतीय, {m30}", "परदेशी, {m200}"),
     "slots_cell": "{slots} ({os} परदेशी)",
+    "over": 'ऑक्शन झाला आहे. <a href="{root}ipl-2027-auction-scorecard.html">हे अंदाज किती बरोबर ठरले ते पाहा</a> (इंग्रजीत).',
     "h1": "IPL 2027 ऑक्शन अंदाज: तुमच्या संघाने कोणाला घ्यावे, आणि किती पर्यंत",
     "hero_p": "बुधवार, 16 डिसेंबर 2026 रोजी सकाळी 11:00 (IST) पासून होणाऱ्या मिनी ऑक्शनमध्ये बोलीसाठी येणारे सर्व {n} खेळाडू. प्रत्येकाचा अंदाजित भाव, 2023 ते 2026 चे ऑक्शन आणि अलीकडील T20 क्रिकेटच्या चेंडू-दर-चेंडू आकडेवारीवर आधारित मॉडेल्सकडून.",
     "hero_share_label": "तुमच्या ग्रुपमध्ये शेअर करा",
