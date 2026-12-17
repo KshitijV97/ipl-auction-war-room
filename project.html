@@ -76,6 +76,7 @@
       <a class="wordmark" href="./" aria-label="IPL 2027 Auction War Room, home"><span>IPL 2027 Auction <em>War Room</em></span></a>
       <nav aria-label="Site">
         <a href="./">2027 predictions</a>
+        <a href="ipl-2027-auction-scorecard.html">2027 scorecard</a>
         <a href="ipl-2027-auction.html">2027 purses &amp; slots</a>
         <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a>
         <a href="ipl-auction-results.html">Past auction results</a>
@@ -131,6 +132,12 @@
         <li class="done">
           <strong>Choose the bid ceiling.</strong> An integer program picks the best squad a team can still afford under every rule, and each player's ceiling is the highest price at which that plan still wants him, capped at the top of what the market has paid for players like him (or his fair value, if higher) and by the rules. Every team gets three tiers of targets, because the ten plans want many of the same players. <a href="ipl-2027-bid-ceilings.html">See the 2027 ceilings.</a>
         </li>
+        <li class="done">
+          <strong>Score the predictions against the auction.</strong> The predictions were frozen before the 2027 mini auction and scored against the official results, without refitting. The price range held, but the headline price call did worse than guessing base price, and the models could not tell which players would sell. <a href="ipl-2027-auction-scorecard.html">See the scorecard.</a>
+        </li>
+        <li>
+          <strong>Score the value claims after the season.</strong> Predicted season points, fair values and bid ceilings are scored once the IPL 2027 season ends.
+        </li>
       </ol>
 
       <h3>The rules every answer must respect</h3>
@@ -146,7 +153,7 @@
       </table>
 
       <h2>Where it stands</h2>
-      <p>The rules replay, first market and valuation models, one-time backtest and bid-ceiling engine are built, and the <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a> are published. Replaying all 77 sales from the 2026 Mini Auction reproduces every team's published final purse to the lakh, and every squad ends at 25 players. The dataset lacks true lot order, so order-dependent checks are estimates.</p>
+      <p>The rules replay, first market and valuation models, one-time backtest and bid-ceiling engine are built, and the <a href="ipl-2027-bid-ceilings.html">2027 bid ceilings</a> are published. The 2027 auction is over, and the frozen predictions have been <a href="ipl-2027-auction-scorecard.html">scored against it</a>: right on the size of the auction, wrong on which players. Replaying all 77 sales from the 2026 Mini Auction reproduces every team's published final purse to the lakh, and every squad ends at 25 players. The dataset lacks true lot order, so order-dependent checks are estimates.</p>
       <div class="finding">
         <p><strong>The replay caught a wrong rule on its first run.</strong> The published bid ladder said steps rise to ₹25 L above ₹5 Cr. Under that ladder, nine real 2026 prices were impossible, including Cameron Green's ₹25.20 Cr.</p>
         <p>All 77 prices fit a ladder that stays at ₹20 L from ₹2 Cr upward. The project uses that inferred ladder and marks it as an assumption because an official rulebook was not found.</p>
@@ -222,7 +229,7 @@
       </div>
 
       <div data-share data-share-label="Share the project" data-share-text="IPL 2027 Auction War Room: an open, fan-built model of the IPL auction, with every prediction frozen before the first bid."></div>
-      <p class="footer"><strong>Independent fan project, not affiliated with or endorsed by the IPL, the BCCI or any IPL team. Team names only identify the teams; no team logos are used.</strong> Built in the open. Figures come from iplt20.com and published media coverage; no figure here is an official IPL statement. Last updated 14 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
+      <p class="footer"><strong>Independent fan project, not affiliated with or endorsed by the IPL, the BCCI or any IPL team. Team names only identify the teams; no team logos are used.</strong> Built in the open. Figures come from iplt20.com and published media coverage; no figure here is an official IPL statement. Last updated 17 December 2026.<br>Built by Kshitij Vengurlekar · <a href="https://kshitijv.vercel.app/" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/kshitijv97/" rel="noopener">LinkedIn</a> · <a href="https://github.com/KshitijV97/ipl-auction-war-room">Code on GitHub</a></p>
     </div>
   </main>
   <script src="share.js" defer></script>
