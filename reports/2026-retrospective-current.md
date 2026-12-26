@@ -15,4 +15,4 @@ The market fits below use 2023, 2024 and 2025 as training auctions and score 202
 
 The deterministic 2026 replay was also regenerated with `python -m auction replay data/2026`; it was byte-for-byte identical to `reports/2026-mini-auction-replay.md`.
 
-The current FMV curve is **not scored here**: its served parameters were fitted with 2026 sale prices after the frozen record. Scoring it on those same prices would be in-sample evidence. The complete current pipeline and any M5 bid ceiling still lack a fresh prospective test. The [pre-M5 remediation gate](../docs/plans/2026-12-07-pre-m5-remediation-plan.md) lists what must be settled before using these outputs for ceilings.
+The current FMV curve is **not scored here**: its served parameters were fitted with 2026 sale prices after the frozen record. Scoring it on those same prices would be in-sample evidence. The complete current pipeline and any M5 bid ceiling still lack a fresh prospective test. The pre-M5 remediation gate lists what must be settled before using these outputs for ceilings.

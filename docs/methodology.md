@@ -2,7 +2,7 @@
 
 This is the complete method behind every number on the [predictions site](https://kshitijv97.github.io/ipl-auction-war-room/ipl-2027-auction-predictions/) and in [`reports/ceilings-2027.csv`](../reports/ceilings-2027.csv): what is modelled, the exact formulas, how each model was chosen, and where it is weak. The 2027 sheet was frozen at git tag `m6-freeze` before the auction on 16 December 2026. Every formula below names the code that implements it.
 
-For a gentler, textbook-style walk through the same ideas, read [How this was built](learning-pathway.md). For the vocabulary, see [CONCEPTS.md](../CONCEPTS.md).
+For a gentler, textbook-style walk through the same ideas, read [How this was built](learning-pathway.md). For the vocabulary, see CONCEPTS.md.
 
 ## Contents
 

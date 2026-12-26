@@ -7,3 +7,35 @@ data/raw/cricsheet/
 
 # auction-day gone lists (docs/auction-day.md)
 gone-*.txt
+
+# >>> vault-context (private docs live in Obsidian)
+/AGENTS.md
+/CONCEPTS.md
+/STRATEGY.md
+/docs/diagrams/01-system-overview.md
+/docs/diagrams/02-package-architecture.md
+/docs/diagrams/03-data-pipeline.md
+/docs/diagrams/04-rules-engine-and-replay.md
+/docs/diagrams/05-valuation-pipeline.md
+/docs/diagrams/06-market-model.md
+/docs/diagrams/07-backtest-and-holdout-guard.md
+/docs/diagrams/08-ci-and-testing.md
+/docs/diagrams/README.md
+/docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md
+/docs/plans/2026-12-06-1837-feat-market-model-baseline-plan.md
+/docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md
+/docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md
+/docs/plans/2026-12-07-0200-fix-remediation-plan.md
+/docs/plans/2026-12-07-pre-m5-remediation-plan.md
+/docs/plans/2026-12-12-p1-5-p1-6-decisions.md
+/docs/plans/2026-12-14-m5-ilp-ceilings-plan.md
+/docs/solutions/logic-errors/baseline-no-history-flag.md
+/docs/solutions/logic-errors/fmv-from-points-flattens.md
+/docs/solutions/logic-errors/p-sold-conditions-on-the-shortlist.md
+/docs/solutions/logic-errors/pool-unique-name-matching.md
+/docs/solutions/logic-errors/role-prior-cells-can-hold-one-player.md
+/docs/solutions/logic-errors/scorecard-names-need-alternate-names.md
+/docs/solutions/logic-errors/served-fmv-curve-holds-2026-prices.md
+/docs/solutions/logic-errors/served-model-must-follow-verdict.md
+/ipl_auction_system_specification.md
+# <<< vault-context

@@ -1,6 +1,6 @@
 # 2027 ceiling sheet: readiness note
 
-Written 14 December 2026, two days before the 2027 Mini Auction (16 December 2026). It records what the published sheet ([`ceilings-2027.md`](ceilings-2027.md), [`ceilings-2027.csv`](ceilings-2027.csv)) rests on, what has and has not been tested, and the assumptions a reader should know before using a ceiling. It closes the readiness note asked for by the [pre-M5 remediation gate](../docs/plans/2026-12-07-pre-m5-remediation-plan.md).
+Written 14 December 2026, two days before the 2027 Mini Auction (16 December 2026). It records what the published sheet ([`ceilings-2027.md`](ceilings-2027.md), [`ceilings-2027.csv`](ceilings-2027.csv)) rests on, what has and has not been tested, and the assumptions a reader should know before using a ceiling. It closes the readiness note asked for by the pre-M5 remediation gate.
 
 ## Verdict
 

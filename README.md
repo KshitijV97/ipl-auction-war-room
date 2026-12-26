@@ -63,32 +63,32 @@ Start with [How this was built](docs/learning-pathway.md) for the maths and the 
 
 ### Diagrams
 
-[`docs/diagrams`](docs/diagrams/README.md) holds the full set, written in Mermaid and rendered by GitHub.
+`docs/diagrams` holds the full set, written in Mermaid and rendered by GitHub.
 
 | Diagram | What it shows |
 |---|---|
-| [1. System overview](docs/diagrams/01-system-overview.md) | Inputs, layers, outputs and milestone progress |
-| [2. Package architecture](docs/diagrams/02-package-architecture.md) | Module dependencies in `src/auction` |
-| [3. Data pipeline](docs/diagrams/03-data-pipeline.md) | Raw sources to committed datasets, plus the replay schema |
-| [4. Rules engine and replay](docs/diagrams/04-rules-engine-and-replay.md) | Rule checks and the replay loop |
-| [5. Player valuation](docs/diagrams/05-valuation-pipeline.md) | Ball-by-ball history to season points and FMV |
-| [6. Market model](docs/diagrams/06-market-model.md) | Price, sale and buyer models and their evaluation |
-| [7. Backtest and hold-out guard](docs/diagrams/07-backtest-and-holdout-guard.md) | How 2026 stays clean and is scored once |
-| [8. CI and testing](docs/diagrams/08-ci-and-testing.md) | What runs on every pull request |
+| 1. System overview | Inputs, layers, outputs and milestone progress |
+| 2. Package architecture | Module dependencies in `src/auction` |
+| 3. Data pipeline | Raw sources to committed datasets, plus the replay schema |
+| 4. Rules engine and replay | Rule checks and the replay loop |
+| 5. Player valuation | Ball-by-ball history to season points and FMV |
+| 6. Market model | Price, sale and buyer models and their evaluation |
+| 7. Backtest and hold-out guard | How 2026 stays clean and is scored once |
+| 8. CI and testing | What runs on every pull request |
 
 ### Functional requirements
 
 What the system must do and why.
 
-- [System specification](ipl_auction_system_specification.md): the auction mechanism, participants, hard constraints, prior approaches, literature, predictable targets and the two-stage pipeline.
+- System specification: the auction mechanism, participants, hard constraints, prior approaches, literature, predictable targets and the two-stage pipeline.
 - Product requirements per layer, from each plan's Requirements section:
 
 | Layer | Requirements | Acceptance examples |
 |---|---|---|
-| Rules engine and replay | [Requirements](docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md#requirements) | [Examples](docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md#acceptance-examples) |
-| Market model | [Requirements](docs/plans/2026-12-06-1837-feat-market-model-baseline-plan.md#requirements) | [Examples](docs/plans/2026-12-06-1837-feat-market-model-baseline-plan.md#acceptance-examples) |
-| Player valuation | [Requirements](docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md#requirements) | [Examples](docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md#acceptance-examples) |
-| 2026 backtest | [Requirements](docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md#requirements) | [Examples](docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md#acceptance-examples) |
+| Rules engine and replay | Requirements | Examples |
+| Market model | Requirements | Examples |
+| Player valuation | Requirements | Examples |
+| 2026 backtest | Requirements | Examples |
 
 ### Technical requirements
 
@@ -96,25 +96,25 @@ How it is built and the decisions behind it.
 
 | Layer | Technical decisions | Design and units | Verification |
 |---|---|---|---|
-| Rules engine and replay | [Key technical decisions](docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md#key-technical-decisions) | [Design](docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md#high-level-technical-design), [units](docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md#implementation-units) | [Contract](docs/plans/2026-12-05-1712-feat-auction-legality-engine-plan.md#verification-contract) |
-| Market model | [Key technical decisions](docs/plans/2026-12-06-1837-feat-market-model-baseline-plan.md#key-technical-decisions) | [Units](docs/plans/2026-12-06-1837-feat-market-model-baseline-plan.md#implementation-units) | [Contract](docs/plans/2026-12-06-1837-feat-market-model-baseline-plan.md#verification-contract) |
-| Player valuation | [Key technical decisions](docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md#key-technical-decisions) | [Design](docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md#high-level-technical-design), [units](docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md#implementation-units) | [Contract](docs/plans/2026-12-06-2047-feat-stage1-valuation-plan.md#verification-contract) |
-| 2026 backtest | [Key technical decisions](docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md#key-technical-decisions) | [Design](docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md#high-level-technical-design), [units](docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md#implementation-units) | [Contract](docs/plans/2026-12-06-2327-feat-backtest-2026-plan.md#verification-contract) |
+| Rules engine and replay | Key technical decisions | Design, units | Contract |
+| Market model | Key technical decisions | Units | Contract |
+| Player valuation | Key technical decisions | Design, units | Contract |
+| 2026 backtest | Key technical decisions | Design, units | Contract |
 
 Also useful:
 
-- [Concepts](CONCEPTS.md): glossary of project terms (verdict, FMV rate, no-history prior, backtest record).
+- Concepts: glossary of project terms (verdict, FMV rate, no-history prior, backtest record).
 - [The mathematics of the 2027 predictions](docs/methodology.md): every formula behind the sheet and the site, with a worked example.
 - [Auction-day cheat sheet](docs/auction-day.md): using `replan` during the auction.
-- [Lessons learned](docs/solutions/logic-errors/):
-  - [no-history flag](docs/solutions/logic-errors/baseline-no-history-flag.md)
-  - [FMV from points flattens](docs/solutions/logic-errors/fmv-from-points-flattens.md)
-  - [P(sold) conditions on the shortlist](docs/solutions/logic-errors/p-sold-conditions-on-the-shortlist.md)
-  - [unique name matching](docs/solutions/logic-errors/pool-unique-name-matching.md)
-  - [a role-prior cell can hold one player](docs/solutions/logic-errors/role-prior-cells-can-hold-one-player.md)
-  - [scorecard names need alternate names](docs/solutions/logic-errors/scorecard-names-need-alternate-names.md)
-  - [the served FMV curve holds 2026 prices](docs/solutions/logic-errors/served-fmv-curve-holds-2026-prices.md)
-  - [the served model must follow the verdict](docs/solutions/logic-errors/served-model-must-follow-verdict.md)
+- Lessons learned:
+  - no-history flag
+  - FMV from points flattens
+  - P(sold) conditions on the shortlist
+  - unique name matching
+  - a role-prior cell can hold one player
+  - scorecard names need alternate names
+  - the served FMV curve holds 2026 prices
+  - the served model must follow the verdict
 - [Rule files](rules/): purse, squad bounds, overseas cap and bid ladder per year, each with a source.
 
 ### Results and reports
